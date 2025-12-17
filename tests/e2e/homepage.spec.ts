@@ -12,7 +12,7 @@ test.describe('Homepage', () => {
   });
 
   test('should display navigation', async ({ page }) => {
-    await page.goto('/es');
+    await page.goto('/');
     const nav = page.locator('nav');
     await expect(nav).toBeVisible();
   });
@@ -20,7 +20,7 @@ test.describe('Homepage', () => {
 
 test.describe('Accessibility', () => {
   test('should not have any automatically detectable accessibility issues', async ({ page }) => {
-    await page.goto('/es');
+    await page.goto('/');
     // Add accessibility testing with axe-core if needed
   });
 });

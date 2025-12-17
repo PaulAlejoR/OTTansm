@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-export default function LocalePage() {
+export default function Home() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50">
       <main className="mx-auto max-w-4xl px-4 py-16 text-center">
