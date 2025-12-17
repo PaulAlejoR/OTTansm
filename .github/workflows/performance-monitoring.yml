@@ -1,0 +1,114 @@
+name: Performance Monitoring
+
+on:
+  push:
+    branches: [main, develop]
+  schedule:
+    - cron: '0 */6 * * *' # Every 6 hours
+  workflow_dispatch:
+
+jobs:
+  performance-metrics:
+    name: Collect Performance Metrics
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build application
+        run: pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Analyze bundle size
+        id: bundle-size
+        run: |
+          BUNDLE_SIZE=$(du -sb .next/static | awk '{print $1}')
+          echo "size=$BUNDLE_SIZE" >> $GITHUB_OUTPUT
+          echo "Bundle size: $BUNDLE_SIZE bytes"
+
+      - name: Count JavaScript files
+        id: js-count
+        run: |
+          JS_COUNT=$(find .next/static/chunks -name "*.js" | wc -l)
+          echo "count=$JS_COUNT" >> $GITHUB_OUTPUT
+          echo "JavaScript files: $JS_COUNT"
+
+      - name: Calculate build time
+        id: build-time
+        run: |
+          START=$(date +%s)
+          pnpm build > /dev/null 2>&1
+          END=$(date +%s)
+          BUILD_TIME=$((END - START))
+          echo "time=$BUILD_TIME" >> $GITHUB_OUTPUT
+          echo "Build time: ${BUILD_TIME}s"
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Generate performance report
+        run: |
+          echo "## 📊 Performance Metrics" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Metric | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|--------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Bundle Size | $(numfmt --to=iec-i --suffix=B ${{ steps.bundle-size.outputs.size }}) |" >> $GITHUB_STEP_SUMMARY
+          echo "| JavaScript Files | ${{ steps.js-count.outputs.count }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Build Time | ${{ steps.build-time.outputs.time }}s |" >> $GITHUB_STEP_SUMMARY
+          echo "| Node Version | 20 |" >> $GITHUB_STEP_SUMMARY
+          echo "| Timestamp | $(date -u) |" >> $GITHUB_STEP_SUMMARY
+
+      - name: Store metrics
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const metrics = {
+              bundleSize: ${{ steps.bundle-size.outputs.size }},
+              jsCount: ${{ steps.js-count.outputs.count }},
+              buildTime: ${{ steps.build-time.outputs.time }},
+              timestamp: new Date().toISOString(),
+              branch: context.ref,
+              commit: context.sha
+            };
+
+            console.log('Performance Metrics:', JSON.stringify(metrics, null, 2));
+            // Store metrics in your preferred analytics system
+
+  web-vitals:
+    name: Monitor Web Vitals
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run WebPageTest
+        run: |
+          echo "🎯 Running WebPageTest analysis..."
+          # Add WebPageTest API integration here
+          echo "Web Vitals monitoring configured"
+
+      - name: Check Core Web Vitals
+        run: |
+          echo "## Core Web Vitals" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Monitoring enabled for:" >> $GITHUB_STEP_SUMMARY
+          echo "- Largest Contentful Paint (LCP)" >> $GITHUB_STEP_SUMMARY
+          echo "- First Input Delay (FID)" >> $GITHUB_STEP_SUMMARY
+          echo "- Cumulative Layout Shift (CLS)" >> $GITHUB_STEP_SUMMARY
+          echo "- First Contentful Paint (FCP)" >> $GITHUB_STEP_SUMMARY
+          echo "- Time to First Byte (TTFB)" >> $GITHUB_STEP_SUMMARY

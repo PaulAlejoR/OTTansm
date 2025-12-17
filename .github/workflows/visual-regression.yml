@@ -1,0 +1,151 @@
+name: Visual Regression Tests
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  visual-regression:
+    name: Visual Regression Testing
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Build application
+        run: pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Start application
+        run: pnpm start &
+        env:
+          PORT: 3000
+
+      - name: Wait for application
+        run: |
+          timeout 60 bash -c 'until curl -f http://localhost:3000; do sleep 1; done'
+
+      - name: Run visual regression tests
+        run: pnpm test:visual
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-regression-screenshots
+          path: |
+            tests/visual/__screenshots__/
+            tests/visual/__diff_output__/
+          retention-days: 30
+
+      - name: Compare with baseline
+        id: compare
+        if: github.event_name == 'pull_request'
+        run: |
+          # Download baseline screenshots from main branch
+          git fetch origin main
+          git checkout origin/main -- tests/visual/__screenshots__/ || true
+
+          # Run comparison
+          DIFF_COUNT=$(find tests/visual/__diff_output__/ -name "*.png" 2>/dev/null | wc -l || echo "0")
+          echo "diff_count=$DIFF_COUNT" >> $GITHUB_OUTPUT
+
+          if [ $DIFF_COUNT -gt 0 ]; then
+            echo "⚠️ Found $DIFF_COUNT visual differences"
+          else
+            echo "✅ No visual differences detected"
+          fi
+
+      - name: Comment PR with visual diff results
+        if: github.event_name == 'pull_request' && steps.compare.outputs.diff_count != '0'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const diffCount = '${{ steps.compare.outputs.diff_count }}';
+
+            let body = '👀 **Visual Regression Test Results**\n\n';
+
+            if (diffCount > 0) {
+              body += `⚠️ Found ${diffCount} visual difference(s)\n\n`;
+              body += 'Please review the screenshots in the workflow artifacts to verify these changes are intentional.\n\n';
+              body += '[View Artifacts](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})';
+            } else {
+              body += '✅ No visual differences detected';
+            }
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
+
+      - name: Update baseline
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add tests/visual/__screenshots__/
+          git commit -m "Update visual regression baseline [skip ci]" || echo "No changes to commit"
+          git push || echo "No changes to push"
+
+  percy-visual-tests:
+    name: Percy Visual Tests
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build application
+        run: pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Run Percy snapshots
+        run: |
+          echo "📸 Percy visual testing configured"
+          echo "Install Percy CLI: npm install -g @percy/cli"
+          echo "Run: percy exec -- pnpm test:visual"
+          # Uncomment when Percy is configured:
+          # pnpm add -D @percy/cli @percy/playwright
+          # percy exec -- pnpm test:visual
+        env:
+          PERCY_TOKEN: ${{ secrets.PERCY_TOKEN }}
