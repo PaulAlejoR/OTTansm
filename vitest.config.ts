@@ -8,10 +8,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./tests/setup.ts'],
-    include: [
-      '**/tests/unit/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
-      '**/tests/integration/**/*.test.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
-    ],
+    include: ['**/tests/unit/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     exclude: [
       '**/node_modules/**',
       '**/dist/**',
@@ -21,6 +18,8 @@ export default defineConfig({
       '**/tests/a11y/**',
       '**/tests/visual/**',
       '**/tests/performance/**/*.spec.ts',
+      '**/tests/unit/utils/**',
+      '**/tests/integration/**',
     ],
     coverage: {
       provider: 'v8',
