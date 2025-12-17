@@ -46,7 +46,6 @@ jobs:
   deploy-production:
     name: Deploy to Production
     runs-on: ubuntu-latest
-    if: ${{ secrets.VERCEL_TOKEN != '' }}
     needs: pre-deployment-checks
     environment:
       name: production
