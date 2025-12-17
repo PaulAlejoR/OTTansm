@@ -1,0 +1,5 @@
+# Husky Git Hooks
+.husky/_
+!.husky/pre-commit
+!.husky/commit-msg
+!.husky/pre-push
