@@ -39,17 +39,10 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: 1
 
-      - name: Start application
-        run: pnpm start &
-        env:
-          PORT: 3000
-
-      - name: Wait for application
-        run: |
-          timeout 60 bash -c 'until curl -f http://localhost:3000; do sleep 1; done'
-
       - name: Run visual regression tests
         run: pnpm test:visual
+        env:
+          CI: true
 
       - name: Upload screenshots
         if: always()
