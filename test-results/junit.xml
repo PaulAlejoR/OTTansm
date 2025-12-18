@@ -1,10 +1,42 @@
-<testsuites id="" name="" tests="3" failures="0" skipped="0" errors="0" time="15.061892000000002">
-<testsuite name="homepage.spec.ts" timestamp="2025-12-18T02:10:41.360Z" hostname="chromium" tests="3" failures="0" skipped="0" time="4.823" errors="0">
-<testcase name="Homepage › should load successfully" classname="homepage.spec.ts" time="1.661">
+<testsuites id="" name="" tests="15" failures="0" skipped="0" errors="0" time="38.367245">
+<testsuite name="homepage.spec.ts" timestamp="2025-12-18T02:13:13.526Z" hostname="chromium" tests="3" failures="0" skipped="0" time="7.411" errors="0">
+<testcase name="Homepage › should load successfully" classname="homepage.spec.ts" time="2.665">
 </testcase>
-<testcase name="Homepage › should display page heading" classname="homepage.spec.ts" time="1.487">
+<testcase name="Homepage › should display page heading" classname="homepage.spec.ts" time="2.366">
 </testcase>
-<testcase name="Accessibility › should not have any automatically detectable accessibility issues" classname="homepage.spec.ts" time="1.675">
+<testcase name="Accessibility › should not have any automatically detectable accessibility issues" classname="homepage.spec.ts" time="2.38">
+</testcase>
+</testsuite>
+<testsuite name="homepage.spec.ts" timestamp="2025-12-18T02:13:13.526Z" hostname="firefox" tests="3" failures="0" skipped="0" time="18.232" errors="0">
+<testcase name="Homepage › should load successfully" classname="homepage.spec.ts" time="6.437">
+</testcase>
+<testcase name="Homepage › should display page heading" classname="homepage.spec.ts" time="5.377">
+</testcase>
+<testcase name="Accessibility › should not have any automatically detectable accessibility issues" classname="homepage.spec.ts" time="6.418">
+</testcase>
+</testsuite>
+<testsuite name="homepage.spec.ts" timestamp="2025-12-18T02:13:13.526Z" hostname="webkit" tests="3" failures="0" skipped="0" time="14.501" errors="0">
+<testcase name="Homepage › should load successfully" classname="homepage.spec.ts" time="5.401">
+</testcase>
+<testcase name="Homepage › should display page heading" classname="homepage.spec.ts" time="4.661">
+</testcase>
+<testcase name="Accessibility › should not have any automatically detectable accessibility issues" classname="homepage.spec.ts" time="4.439">
+</testcase>
+</testsuite>
+<testsuite name="homepage.spec.ts" timestamp="2025-12-18T02:13:13.526Z" hostname="Mobile Chrome" tests="3" failures="0" skipped="0" time="7.738" errors="0">
+<testcase name="Homepage › should load successfully" classname="homepage.spec.ts" time="2.03">
+</testcase>
+<testcase name="Homepage › should display page heading" classname="homepage.spec.ts" time="2.137">
+</testcase>
+<testcase name="Accessibility › should not have any automatically detectable accessibility issues" classname="homepage.spec.ts" time="3.571">
+</testcase>
+</testsuite>
+<testsuite name="homepage.spec.ts" timestamp="2025-12-18T02:13:13.526Z" hostname="Mobile Safari" tests="3" failures="0" skipped="0" time="10.006" errors="0">
+<testcase name="Homepage › should load successfully" classname="homepage.spec.ts" time="3.671">
+</testcase>
+<testcase name="Homepage › should display page heading" classname="homepage.spec.ts" time="3.163">
+</testcase>
+<testcase name="Accessibility › should not have any automatically detectable accessibility issues" classname="homepage.spec.ts" time="3.172">
 </testcase>
 </testsuite>
 </testsuites>
