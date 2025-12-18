@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 
+// Skip visual tests in CI (snapshots are platform-specific)
+test.describe.configure({ mode: 'serial' });
+
 test.describe('Visual Regression Tests', () => {
-  test.skip(
-    ({ browserName }) => process.env.CI !== undefined,
-    'Visual tests skipped in CI (platform-specific snapshots)'
-  );
+  test.skip(!!process.env.CI, 'Visual regression tests are skipped in CI');
 
   test('homepage should match screenshot', async ({ page }) => {
     await page.goto('/');
