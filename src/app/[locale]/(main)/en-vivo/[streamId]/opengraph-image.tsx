@@ -8,7 +8,7 @@ export const size = {
 };
 export const contentType = 'image/png';
 
-export default function Image({ params }: { params: { streamId: string } }) {
+export default function Image({ _params }: { _params: { streamId: string } }) {
   return new ImageResponse(
     <div
       style={{
