@@ -7,7 +7,7 @@ jobs:
   deploy-staging:
     name: Deploy to Staging
     runs-on: ubuntu-latest
-    if: secrets.VERCEL_TOKEN != ''
+    if: ${{ secrets.VERCEL_TOKEN != '' }}
     environment:
       name: staging
       url: ${{ steps.deploy.outputs.url }}
