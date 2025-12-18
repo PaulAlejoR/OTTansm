@@ -15,7 +15,7 @@ export default function Home() {
           </Link>
           <Link
             href="/en-vivo"
-            className="rounded-lg bg-orange-600 px-6 py-3 text-white transition-colors hover:bg-orange-700"
+            className="rounded-lg bg-red-700 px-6 py-3 text-white transition-colors hover:bg-red-800"
           >
             En Vivo
           </Link>

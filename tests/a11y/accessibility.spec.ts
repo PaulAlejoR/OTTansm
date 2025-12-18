@@ -12,10 +12,10 @@ test.describe('Accessibility Tests', () => {
     expect(accessibilityScanResults.violations).toEqual([]);
   });
 
-  test('navigation should be accessible', async ({ page }) => {
+  test('main content should be accessible', async ({ page }) => {
     await page.goto('/');
 
-    const accessibilityScanResults = await new AxeBuilder({ page }).include('nav').analyze();
+    const accessibilityScanResults = await new AxeBuilder({ page }).include('main').analyze();
 
     expect(accessibilityScanResults.violations).toEqual([]);
   });
