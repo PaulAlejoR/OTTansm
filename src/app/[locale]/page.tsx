@@ -1,413 +1,108 @@
-'use client';
+import HeroCarousel from '@/components/features/carousel';
+import Image from 'next/image';
+import Link from 'next/link';
+import Footer from '@/components/layout/Footer';
 
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Navigation, Pagination, Autoplay, EffectFade, EffectCoverflow } from 'swiper/modules';
-
-export default function HomePage() {
-  const videos = [
-    {
-      id: 1,
-      title: 'Video Destacado 1',
-      thumbnail: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg',
-      description: 'Una descripción increíble del video',
-    },
-    {
-      id: 2,
-      title: 'Video Destacado 2',
-      thumbnail: 'https://i.ytimg.com/vi/9bZkp7q19f0/maxresdefault.jpg',
-      description: 'Contenido de alta calidad',
-    },
-    {
-      id: 3,
-      title: 'Video Destacado 3',
-      thumbnail: 'https://i.ytimg.com/vi/M7lc1UVf-VE/maxresdefault.jpg',
-      description: 'Disfruta de este contenido',
-    },
-    {
-      id: 4,
-      title: 'Video Destacado 4',
-      thumbnail: 'https://i.ytimg.com/vi/kJQP7kiw5Fk/maxresdefault.jpg',
-      description: 'El mejor entretenimiento',
-    },
-    {
-      id: 5,
-      title: 'Video Destacado 5',
-      thumbnail: 'https://i.ytimg.com/vi/ZZ5LpwO-An4/maxresdefault.jpg',
-      description: 'No te lo pierdas',
-    },
+export default function Home() {
+  const wallImages = [
+    '/Recursos_home/anesma_not_home.png',
+    '/Recursos_home/anesma_not_home.png',
+    '/Recursos_home/anesma_not_home.png',
+    '/Recursos_home/anesma_not_home.png',
+    '/Recursos_home/anesma_not_home.png',
+    '/Recursos_home/anesma_not_home.png',
+    '/Recursos_home/anesma_not_home.png',
+    '/Recursos_home/anesma_not_home.png',
+    '/Recursos_home/anesma_not_home.png',
   ];
 
   return (
-    <div className="bg-background min-h-screen p-8">
-      <h1 className="text-foreground mb-8 text-center text-4xl font-bold">Ejemplos de Swiper</h1>
-
-      {/* Ejemplo 1: Carrusel Hero con autoplay */}
-      <section className="mb-16">
-        <h2 className="text-foreground mb-4 text-2xl font-semibold">Carrusel Hero con Autoplay</h2>
-        <Swiper
-          modules={[Navigation, Pagination, Autoplay]}
-          spaceBetween={0}
-          slidesPerView={1}
-          navigation
-          pagination={{ clickable: true }}
-          autoplay={{
-            delay: 3000,
-            disableOnInteraction: false,
-          }}
-          loop={true}
-          className="rounded-lg shadow-xl"
-        >
-          {videos.map((video) => (
-            <SwiperSlide key={video.id}>
-              <div className="relative h-[500px] w-full">
-                <img
-                  src={video.thumbnail}
-                  alt={video.title}
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
-                  <div className="absolute bottom-0 left-0 p-8">
-                    <h3 className="mb-2 text-3xl font-bold text-white">{video.title}</h3>
-                    <p className="text-lg text-gray-200">{video.description}</p>
-                  </div>
-                </div>
-              </div>
-            </SwiperSlide>
-          ))}
-        </Swiper>
-      </section>
-
-      {/* Ejemplo 2: Carrusel de tarjetas múltiples */}
-      <section className="mb-16">
-        <h2 className="text-foreground mb-4 text-2xl font-semibold">
-          Carrusel de Tarjetas (Responsive)
-        </h2>
-        <Swiper
-          modules={[Navigation, Pagination]}
-          spaceBetween={20}
-          slidesPerView={1}
-          navigation
-          pagination={{ clickable: true }}
-          breakpoints={{
-            640: {
-              slidesPerView: 2,
-              spaceBetween: 20,
-            },
-            768: {
-              slidesPerView: 3,
-              spaceBetween: 30,
-            },
-            1024: {
-              slidesPerView: 4,
-              spaceBetween: 30,
-            },
-          }}
-          className="rounded-lg"
-        >
-          {videos.map((video) => (
-            <SwiperSlide key={video.id}>
-              <div className="group cursor-pointer overflow-hidden rounded-lg bg-white shadow-lg transition-transform hover:scale-105 dark:bg-gray-800">
-                <div className="aspect-video w-full overflow-hidden">
-                  <img
-                    src={video.thumbnail}
-                    alt={video.title}
-                    className="h-full w-full object-cover transition-transform group-hover:scale-110"
-                  />
-                </div>
-                <div className="p-4">
-                  <h3 className="mb-2 text-lg font-bold text-gray-900 dark:text-white">
-                    {video.title}
-                  </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-300">{video.description}</p>
-                </div>
-              </div>
-            </SwiperSlide>
-          ))}
-        </Swiper>
-      </section>
-
-      {/* Ejemplo 3: Efecto Coverflow */}
-      <section className="mb-16">
-        <h2 className="text-foreground mb-4 text-2xl font-semibold">Efecto Coverflow 3D</h2>
-        <Swiper
-          modules={[Navigation, Pagination, EffectCoverflow]}
-          effect="coverflow"
-          grabCursor={true}
-          centeredSlides={true}
-          slidesPerView="auto"
-          coverflowEffect={{
-            rotate: 50,
-            stretch: 0,
-            depth: 100,
-            modifier: 1,
-            slideShadows: true,
-          }}
-          pagination={{ clickable: true }}
-          navigation
-          className="rounded-lg py-12"
-        >
-          {videos.map((video) => (
-            <SwiperSlide key={video.id} style={{ width: '400px' }}>
-              <div className="overflow-hidden rounded-lg shadow-2xl">
-                <img
-                  src={video.thumbnail}
-                  alt={video.title}
-                  className="h-[300px] w-full object-cover"
-                />
-                <div className="bg-white p-4 dark:bg-gray-800">
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white">{video.title}</h3>
-                </div>
-              </div>
-            </SwiperSlide>
-          ))}
-        </Swiper>
-      </section>
-
-      {/* Ejemplo 4: Fade Effect */}
-      <section className="mb-16">
-        <h2 className="text-foreground mb-4 text-2xl font-semibold">Efecto Fade</h2>
-        <Swiper
-          modules={[Navigation, Pagination, Autoplay, EffectFade]}
-          effect="fade"
-          spaceBetween={0}
-          slidesPerView={1}
-          navigation
-          pagination={{ clickable: true }}
-          autoplay={{
-            delay: 4000,
-            disableOnInteraction: false,
-          }}
-          fadeEffect={{
-            crossFade: true,
-          }}
-          className="rounded-lg shadow-xl"
-        >
-          {videos.map((video) => (
-            <SwiperSlide key={video.id}>
-              <div className="relative h-[400px] w-full">
-                <img
-                  src={video.thumbnail}
-                  alt={video.title}
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                  <div className="text-center">
-                    <h3 className="mb-4 text-4xl font-bold text-white">{video.title}</h3>
-                    <p className="text-xl text-gray-200">{video.description}</p>
-                  </div>
-                </div>
-              </div>
-            </SwiperSlide>
-          ))}
-        </Swiper>
-      </section>
-
-      {/* Ejemplo 5: Carrusel vertical */}
-      <section className="mb-16">
-        <h2 className="text-foreground mb-4 text-2xl font-semibold">Carrusel Vertical</h2>
-        <div className="mx-auto max-w-md">
-          <Swiper
-            modules={[Navigation, Pagination]}
-            direction="vertical"
-            spaceBetween={20}
-            slidesPerView={3}
-            navigation
-            pagination={{ clickable: true }}
-            className="h-[600px] rounded-lg"
-          >
-            {videos.map((video) => (
-              <SwiperSlide key={video.id}>
-                <div className="flex h-full items-center overflow-hidden rounded-lg bg-white shadow-lg dark:bg-gray-800">
-                  <img
-                    src={video.thumbnail}
-                    alt={video.title}
-                    className="h-full w-1/2 object-cover"
-                  />
-                  <div className="w-1/2 p-4">
-                    <h3 className="mb-2 text-lg font-bold text-gray-900 dark:text-white">
-                      {video.title}
-                    </h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-300">{video.description}</p>
-                  </div>
-                </div>
-              </SwiperSlide>
-            ))}
-          </Swiper>
+    // CAMBIO 1: Fondo alineado al color del Dashboard (Dark Blue/Gray)
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#0f111a] font-sans text-white">
+      {/* NAVBAR LANDING */}
+      <nav className="absolute top-0 z-50 flex w-full items-center justify-between px-6 py-6 md:px-12">
+        <div className="flex items-center gap-2">
+          {/* CAMBIO 2: Logo con los colores de la marca (Azul + Naranja) */}
+          <h1 className="text-3xl font-black tracking-tighter text-blue-500 drop-shadow-md select-none">
+            ANESMA<span className="text-orange-500">8.4</span>
+          </h1>
         </div>
-      </section>
+      </nav>
 
-      {/* Estilos de Swiper sin importar CSS */}
-      <style jsx global>{`
-        /* Estilos base de Swiper */
-        .swiper {
-          margin-left: auto;
-          margin-right: auto;
-          position: relative;
-          overflow: hidden;
-          list-style: none;
-          padding: 0;
-          z-index: 1;
-        }
+      {/* CONTENIDO PRINCIPAL */}
+      <main className="relative flex flex-grow flex-col lg:flex-row">
+        {/* === IZQUIERDA: TEXTOS Y CTA === */}
+        <div className="relative z-20 flex w-full flex-col justify-center px-6 py-32 md:px-16 lg:w-[50%] lg:px-24 lg:py-0">
+          {/* Degradado de fondo para móvil */}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0f111a]/90 via-[#0f111a] to-[#0f111a] lg:hidden"></div>
 
-        .swiper-wrapper {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          z-index: 1;
-          display: flex;
-          transition-property: transform;
-          box-sizing: content-box;
-        }
+          <h1 className="mb-6 text-4xl leading-[1.1] font-extrabold md:text-5xl lg:text-6xl">
+            Películas, series y <br />
+            <span className="bg-gradient-to-r from-blue-400 to-orange-500 bg-clip-text text-transparent">
+              contenido en vivo.
+            </span>
+          </h1>
 
-        .swiper-slide {
-          flex-shrink: 0;
-          width: 100%;
-          height: 100%;
-          position: relative;
-          transition-property: transform;
-        }
+          <p className="mb-8 max-w-lg text-lg leading-relaxed text-gray-400">
+            Disfruta de la programación exclusiva de Anesma 8.4. Todo en un solo lugar. Cancela
+            cuando quieras.
+          </p>
 
-        /* Navegación */
-        .swiper-button-next,
-        .swiper-button-prev {
-          position: absolute;
-          top: 50%;
-          width: 40px;
-          height: 40px;
-          margin-top: -20px;
-          z-index: 10;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: white;
-          background: rgba(0, 0, 0, 0.5);
-          border-radius: 50%;
-          transition: background 0.3s;
-        }
+          {/* BOTONES */}
+          <div className="flex w-full max-w-md flex-col gap-4">
+            {/* CAMBIO 3: Botón Principal ahora es Azul (como 'Explorar Ahora') */}
+            <Link
+              href="/home"
+              className="flex items-center justify-center gap-2 rounded bg-blue-600 px-8 py-4 font-bold text-white shadow-[0_0_20px_rgba(37,99,235,0.3)] transition-all hover:bg-blue-700"
+            >
+              <svg className="h-5 w-5 fill-current" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              Explorar Ahora
+            </Link>
 
-        .swiper-button-next:hover,
-        .swiper-button-prev:hover {
-          background: rgba(0, 0, 0, 0.8);
-        }
+            <div className="my-1 flex items-center gap-4">
+              <div className="h-px flex-1 bg-gray-800"></div>
+              <span className="text-xs tracking-widest text-gray-500 uppercase">O</span>
+              <div className="h-px flex-1 bg-gray-800"></div>
+            </div>
 
-        .swiper-button-next {
-          right: 10px;
-        }
+            {/* CAMBIO 4: Botón Secundario con borde sutil */}
+            <button className="rounded border border-gray-700 bg-[#1a1f2e] px-8 py-4 font-bold text-white transition-colors hover:bg-[#252a3a]">
+              Empieza tu prueba gratis*
+            </button>
+          </div>
 
-        .swiper-button-prev {
-          left: 10px;
-        }
+          <p className="mt-6 max-w-sm text-[10px] text-gray-500">
+            *Solo se aplica para nuevos registros. Sujeto a términos y condiciones.
+          </p>
+        </div>
 
-        .swiper-button-next:after,
-        .swiper-button-prev:after {
-          font-family: swiper-icons;
-          font-size: 20px;
-          text-transform: none !important;
-          letter-spacing: 0;
-          font-variant: initial;
-          line-height: 1;
-        }
+        {/* === DERECHA: MURO DE IMÁGENES === */}
+        <div className="absolute inset-0 z-0 h-full w-full overflow-hidden opacity-30 lg:relative lg:z-10 lg:w-[50%] lg:opacity-100">
+          {/* CAMBIO 5: Degradado ajustado al nuevo color de fondo (#0f111a) */}
+          <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-b from-[#0f111a] via-transparent to-[#0f111a] lg:bg-gradient-to-r lg:from-[#0f111a] lg:via-transparent lg:to-transparent"></div>
 
-        .swiper-button-next:after {
-          content: 'next';
-        }
-
-        .swiper-button-prev:after {
-          content: 'prev';
-        }
-
-        .swiper-button-disabled {
-          opacity: 0.35;
-          cursor: auto;
-          pointer-events: none;
-        }
-
-        /* Paginación */
-        .swiper-pagination {
-          position: absolute;
-          text-align: center;
-          transition: 0.3s opacity;
-          transform: translate3d(0, 0, 0);
-          z-index: 10;
-        }
-
-        .swiper-pagination-bullets {
-          bottom: 10px;
-          left: 0;
-          width: 100%;
-        }
-
-        .swiper-pagination-bullet {
-          width: 8px;
-          height: 8px;
-          display: inline-block;
-          border-radius: 50%;
-          background: white;
-          opacity: 0.5;
-          margin: 0 4px;
-          cursor: pointer;
-          transition:
-            opacity 0.3s,
-            background 0.3s;
-        }
-
-        .swiper-pagination-bullet-active {
-          opacity: 1;
-          background: white;
-        }
-
-        .swiper-pagination-clickable .swiper-pagination-bullet {
-          cursor: pointer;
-        }
-
-        /* Efecto Fade */
-        .swiper-fade .swiper-slide {
-          pointer-events: none;
-          transition-property: opacity;
-        }
-
-        .swiper-fade .swiper-slide .swiper-slide {
-          pointer-events: none;
-        }
-
-        .swiper-fade .swiper-slide-active,
-        .swiper-fade .swiper-slide-active .swiper-slide-active {
-          pointer-events: auto;
-        }
-
-        /* Efecto Coverflow */
-        .swiper-coverflow .swiper-wrapper {
-          perspective: 1200px;
-        }
-
-        /* Vertical */
-        .swiper-vertical > .swiper-wrapper {
-          flex-direction: column;
-        }
-
-        .swiper-vertical > .swiper-pagination-bullets {
-          right: 10px;
-          top: 50%;
-          transform: translate3d(0px, -50%, 0);
-        }
-
-        .swiper-vertical > .swiper-pagination-bullets .swiper-pagination-bullet {
-          margin: 6px 0;
-          display: block;
-        }
-
-        /* Estilos personalizados para dark mode */
-        .dark .swiper-button-next,
-        .dark .swiper-button-prev {
-          background: rgba(255, 255, 255, 0.2);
-        }
-
-        .dark .swiper-button-next:hover,
-        .dark .swiper-button-prev:hover {
-          background: rgba(255, 255, 255, 0.4);
-        }
-      `}</style>
+          {/* Grid inclinado */}
+          <div className="grid scale-105 transform grid-cols-2 gap-4 p-4 opacity-60 transition-opacity duration-700 hover:opacity-100 md:grid-cols-3 lg:-rotate-2">
+            {wallImages.map((src, index) => (
+              <div
+                key={index}
+                className="relative aspect-[3/4] overflow-hidden rounded-lg border border-gray-800/50 bg-[#1a1f2e]"
+              >
+                <Image
+                  src={src}
+                  alt="Poster"
+                  fill
+                  className="object-cover grayscale transition-transform duration-500 hover:scale-110 hover:grayscale-0"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </main>
+      <HeroCarousel></HeroCarousel>
+      <Footer />
     </div>
   );
 }
