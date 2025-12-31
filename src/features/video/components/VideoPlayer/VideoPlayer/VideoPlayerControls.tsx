@@ -2,9 +2,10 @@
 
 import React from 'react';
 import { Play, Pause, SkipBack, SkipForward, Settings, Maximize } from 'lucide-react';
-import VolumeControl from '../VolumeControl';
-import PlaybackSpeed from '../PlaybackSpeed';
+
 import VideoPlayerProgress from './VideoPlayerProgress';
+import VolumeControl from '../../VolumeControl';
+import PlaybackSpeed from '../../PlaybackSpeed';
 
 interface VideoPlayerControlsProps {
   // Estados
