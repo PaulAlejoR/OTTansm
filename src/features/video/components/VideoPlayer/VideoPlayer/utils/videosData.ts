@@ -1,4 +1,4 @@
-import { Video } from '../../VideoList';
+import { Video } from '../../../VideoList';
 
 export const videosData: Video[] = [
   {

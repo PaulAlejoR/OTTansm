@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import VideoList, { Video } from '../VideoList';
+import VideoList, { Video } from '../../VideoList';
 
 interface VideoSidebarProps {
   isOpen: boolean;

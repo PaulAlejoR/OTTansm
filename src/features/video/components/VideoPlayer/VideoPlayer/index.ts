@@ -1,4 +1,4 @@
-export * from './VideoPlayer';
+// export * from './VideoPlayer';
 export { default as VideoPlayerControls } from './VideoPlayerControls';
 export { default as VideoPlayerProgress } from './VideoPlayerProgress';
 export { default as VideoPlayerOverlay } from './VideoPlayerOverlay';
