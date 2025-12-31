@@ -1,0 +1,232 @@
+// API Client base configuration
+
+import type { ApiResponse, RequestConfig } from './types';
+import { AppError } from '@/lib/validation/errors';
+import { ERROR_CODES } from '@/lib/validation/constants';
+
+/**
+ * Base API client class
+ */
+export class ApiClient {
+  private baseUrl: string;
+  private defaultHeaders: Record<string, string>;
+
+  constructor(baseUrl: string = process.env.NEXT_PUBLIC_API_URL || '/api') {
+    this.baseUrl = baseUrl;
+    this.defaultHeaders = {
+      'Content-Type': 'application/json',
+    };
+  }
+
+  /**
+   * Set authorization token
+   */
+  setAuthToken(token: string) {
+    this.defaultHeaders['Authorization'] = `Bearer ${token}`;
+  }
+
+  /**
+   * Remove authorization token
+   */
+  removeAuthToken() {
+    delete this.defaultHeaders['Authorization'];
+  }
+
+  /**
+   * Make HTTP request
+   */
+  private async request<T>(
+    method: string,
+    endpoint: string,
+    data?: unknown,
+    config?: RequestConfig
+  ): Promise<ApiResponse<T>> {
+    const url = `${this.baseUrl}${endpoint}`;
+    const headers = {
+      ...this.defaultHeaders,
+      ...config?.headers,
+    };
+
+    try {
+      const options: RequestInit = {
+        method,
+        headers,
+        credentials: config?.withCredentials ? 'include' : 'same-origin',
+        signal: config?.signal,
+      };
+
+      if (data && method !== 'GET') {
+        if (data instanceof FormData) {
+          delete headers['Content-Type']; // Let browser set it
+          options.body = data;
+        } else {
+          options.body = JSON.stringify(data);
+        }
+      }
+
+      const response = await fetch(url, options);
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new AppError(
+          result.error?.message || 'Error en la solicitud',
+          result.error?.code || ERROR_CODES.INTERNAL_ERROR,
+          response.status,
+          result.error?.details
+        );
+      }
+
+      return result;
+    } catch (error) {
+      if (error instanceof AppError) {
+        throw error;
+      }
+
+      // Network or parsing error
+      throw new AppError(
+        'Error de conexión con el servidor',
+        ERROR_CODES.SERVICE_UNAVAILABLE,
+        503,
+        error
+      );
+    }
+  }
+
+  /**
+   * GET request
+   */
+  async get<T>(
+    endpoint: string,
+    params?: Record<string, string | number | boolean | null | undefined>,
+    config?: RequestConfig
+  ): Promise<ApiResponse<T>> {
+    const queryString = params
+      ? '?' +
+        new URLSearchParams(
+          Object.entries(params)
+            .filter(([_, v]) => v !== undefined && v !== null)
+            .map(([k, v]) => [k, String(v)])
+        ).toString()
+      : '';
+
+    return this.request<T>('GET', endpoint + queryString, undefined, config);
+  }
+
+  /**
+   * POST request
+   */
+  async post<T>(endpoint: string, data?: unknown, config?: RequestConfig): Promise<ApiResponse<T>> {
+    return this.request<T>('POST', endpoint, data, config);
+  }
+
+  /**
+   * PUT request
+   */
+  async put<T>(endpoint: string, data?: unknown, config?: RequestConfig): Promise<ApiResponse<T>> {
+    return this.request<T>('PUT', endpoint, data, config);
+  }
+
+  /**
+   * PATCH request
+   */
+  async patch<T>(
+    endpoint: string,
+    data?: unknown,
+    config?: RequestConfig
+  ): Promise<ApiResponse<T>> {
+    return this.request<T>('PATCH', endpoint, data, config);
+  }
+
+  /**
+   * DELETE request
+   */
+  async delete<T>(
+    endpoint: string,
+    data?: unknown,
+    config?: RequestConfig
+  ): Promise<ApiResponse<T>> {
+    return this.request<T>('DELETE', endpoint, data, config);
+  }
+
+  /**
+   * Upload file with progress
+   */
+  async upload<T>(
+    endpoint: string,
+    formData: FormData,
+    config?: RequestConfig
+  ): Promise<ApiResponse<T>> {
+    const url = `${this.baseUrl}${endpoint}`;
+    const headers = {
+      ...this.defaultHeaders,
+      ...config?.headers,
+    };
+    delete headers['Content-Type']; // Let browser set it for FormData
+
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+
+      // Upload progress
+      if (config?.onUploadProgress) {
+        xhr.upload.addEventListener('progress', (event) => {
+          if (event.lengthComputable) {
+            const progress = Math.round((event.loaded / event.total) * 100);
+            config.onUploadProgress!(progress);
+          }
+        });
+      }
+
+      // Handle completion
+      xhr.addEventListener('load', () => {
+        try {
+          const result = JSON.parse(xhr.responseText);
+
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve(result);
+          } else {
+            reject(
+              new AppError(
+                result.error?.message || 'Error en la carga',
+                result.error?.code || ERROR_CODES.UPLOAD_FAILED,
+                xhr.status,
+                result.error?.details
+              )
+            );
+          }
+        } catch (error) {
+          reject(
+            new AppError('Error al procesar la respuesta', ERROR_CODES.INTERNAL_ERROR, 500, error)
+          );
+        }
+      });
+
+      // Handle error
+      xhr.addEventListener('error', () => {
+        reject(new AppError('Error de red durante la carga', ERROR_CODES.UPLOAD_FAILED, 0));
+      });
+
+      // Handle abort
+      if (config?.signal) {
+        config.signal.addEventListener('abort', () => {
+          xhr.abort();
+          reject(new AppError('Carga cancelada', ERROR_CODES.UPLOAD_FAILED, 0));
+        });
+      }
+
+      xhr.open('POST', url);
+
+      // Set headers
+      Object.entries(headers).forEach(([key, value]) => {
+        xhr.setRequestHeader(key, value);
+      });
+
+      xhr.send(formData);
+    });
+  }
+}
+
+// Create singleton instance
+export const apiClient = new ApiClient();
+
+// Export typed methods
+export default apiClient;

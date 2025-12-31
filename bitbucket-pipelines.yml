@@ -1,0 +1,201 @@
+image: node:20
+
+definitions:
+  caches:
+    pnpm: ~/.pnpm-store
+
+  services:
+    docker:
+      memory: 3072
+
+  steps:
+    - step: &install-dependencies
+        name: Install Dependencies
+        caches:
+          - pnpm
+          - node
+        script:
+          - npm install -g pnpm@latest
+          - pnpm install --frozen-lockfile
+        artifacts:
+          - node_modules/**
+          - .pnpm-store/**
+
+    - step: &lint
+        name: Lint Code
+        caches:
+          - node
+        script:
+          - npm install -g pnpm@latest
+          - pnpm lint
+
+    - step: &type-check
+        name: Type Check
+        caches:
+          - node
+        script:
+          - npm install -g pnpm@latest
+          - pnpm type-check
+
+    - step: &unit-tests
+        name: Unit Tests
+        caches:
+          - node
+        script:
+          - npm install -g pnpm@latest
+          - pnpm test:ci
+        artifacts:
+          - coverage/**
+
+    - step: &build
+        name: Build Application
+        caches:
+          - node
+        script:
+          - npm install -g pnpm@latest
+          - pnpm build
+        artifacts:
+          - .next/**
+          - out/**
+
+    - step: &e2e-tests
+        name: E2E Tests
+        image: mcr.microsoft.com/playwright:v1.57.0-jammy
+        caches:
+          - node
+        script:
+          - npm install -g pnpm@latest
+          - pnpm install --frozen-lockfile
+          - npx playwright install --with-deps
+          - pnpm test:e2e
+        artifacts:
+          - playwright-report/**
+          - test-results/**
+
+    - step: &accessibility-tests
+        name: Accessibility Tests
+        image: mcr.microsoft.com/playwright:v1.57.0-jammy
+        caches:
+          - node
+        script:
+          - npm install -g pnpm@latest
+          - pnpm install --frozen-lockfile
+          - npx playwright install --with-deps
+          - pnpm test:a11y
+        artifacts:
+          - playwright-report/a11y/**
+
+    - step: &security-check
+        name: Security Audit
+        caches:
+          - node
+        script:
+          - npm install -g pnpm@latest
+          - pnpm audit --audit-level=high || true
+
+    - step: &deploy-staging
+        name: Deploy to Staging
+        deployment: staging
+        script:
+          - echo "Deploying to staging environment..."
+          # Agregar comandos de despliegue según tu plataforma
+          # Ejemplo para Vercel:
+          # - npm install -g vercel
+          # - vercel --token=$VERCEL_TOKEN --prod=false
+          - echo "Deployment completed"
+
+    - step: &deploy-production
+        name: Deploy to Production
+        deployment: production
+        trigger: manual
+        script:
+          - echo "Deploying to production environment..."
+          # Agregar comandos de despliegue según tu plataforma
+          # Ejemplo para Vercel:
+          # - npm install -g vercel
+          # - vercel --token=$VERCEL_TOKEN --prod
+          - echo "Production deployment completed"
+
+pipelines:
+  default:
+    - step: *install-dependencies
+    - parallel:
+        - step: *lint
+        - step: *type-check
+        - step: *security-check
+    - step: *unit-tests
+    - step: *build
+
+  branches:
+    main:
+      - step: *install-dependencies
+      - parallel:
+          - step: *lint
+          - step: *type-check
+          - step: *security-check
+      - step: *unit-tests
+      - step: *build
+      - step: *e2e-tests
+      - step: *accessibility-tests
+      - step: *deploy-staging
+
+    production:
+      - step: *install-dependencies
+      - parallel:
+          - step: *lint
+          - step: *type-check
+          - step: *security-check
+      - step: *unit-tests
+      - step: *build
+      - step: *e2e-tests
+      - step: *accessibility-tests
+      - step: *deploy-production
+
+  pull-requests:
+    '**':
+      - step: *install-dependencies
+      - parallel:
+          - step: *lint
+          - step: *type-check
+      - step: *unit-tests
+      - step: *build
+
+  tags:
+    'v*':
+      - step: *install-dependencies
+      - parallel:
+          - step: *lint
+          - step: *type-check
+      - step: *unit-tests
+      - step: *build
+      - step: *e2e-tests
+      - step: *deploy-production
+
+  custom:
+    run-all-tests:
+      - step: *install-dependencies
+      - parallel:
+          - step: *lint
+          - step: *type-check
+      - step: *unit-tests
+      - step: *build
+      - step: *e2e-tests
+      - step: *accessibility-tests
+      - step:
+          name: Visual Regression Tests
+          image: mcr.microsoft.com/playwright:v1.57.0-jammy
+          caches:
+            - node
+          script:
+            - npm install -g pnpm@latest
+            - pnpm install --frozen-lockfile
+            - npx playwright install --with-deps
+            - pnpm test:visual
+
+    security-scan:
+      - step: *security-check
+      - step:
+          name: Dependency Check
+          script:
+            - npm install -g pnpm@latest
+            - pnpm outdated || true
