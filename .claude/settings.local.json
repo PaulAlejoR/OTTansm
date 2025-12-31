@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm list:*)",
+      "Bash(pnpm remove:*)",
+      "Bash(pnpm add:*)",
+      "Bash(pnpm type-check:*)",
+      "Bash(del \"c:\\Users\\Fabri\\Desktop\\proyectos-Emprsa\\version-ott\\frontend\\src\\types\\swiper.d.ts\")",
+      "Bash(dir:*)"
+    ]
+  }
+}
