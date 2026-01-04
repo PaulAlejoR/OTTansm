@@ -2,6 +2,18 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 const categories = {
+  noticias: { name: 'Noticias', description: 'Las últimas noticias y acontecimientos' },
+  deportes: { name: 'Deportes', description: 'Lo mejor del mundo deportivo' },
+  entretenimiento: { name: 'Entretenimiento', description: 'Diversión y espectáculos' },
+  novelas: { name: 'Novelas', description: 'Las mejores telenovelas y series dramáticas' },
+  series: { name: 'Series', description: 'Series completas y episodios' },
+  peliculas: { name: 'Películas', description: 'El mejor cine en un solo lugar' },
+  programas: { name: 'Programas', description: 'Programas de televisión variados' },
+  infantil: { name: 'Infantil', description: 'Contenido para los más pequeños' },
+  documentales: { name: 'Documentales', description: 'Documentales educativos y fascinantes' },
+  especiales: { name: 'Especiales', description: 'Contenido especial y exclusivo' },
+  variedades: { name: 'Variedades', description: 'Shows de variedades y entretenimiento' },
+  cultura: { name: 'Cultura', description: 'Arte, cultura y conocimiento' },
   accion: { name: 'Acción', description: 'Videos llenos de adrenalina y emoción' },
   comedia: { name: 'Comedia', description: 'Los mejores videos para reír' },
   drama: { name: 'Drama', description: 'Historias profundas y emotivas' },
