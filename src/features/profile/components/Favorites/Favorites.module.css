@@ -1,0 +1,461 @@
+/* src/components/profile/Favorites/Favorites.module.css */
+
+/* --- LAYOUT GENERAL --- */
+.container {
+  min-height: 100vh;
+  background-color: #050507; /* Fondo muy oscuro */
+  color: #e2e8f0;
+  padding: 2rem 2.5rem;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  padding-bottom: 5rem;
+}
+
+/* --- HEADER --- */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 2.5rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.titleContainer h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: white;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.titleContainer p {
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+
+.counterBadge {
+  background-color: #0f1014;
+  border: 1px solid #1e293b;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #3b82f6;
+  white-space: nowrap;
+}
+
+/* --- STATS GRID (Tarjetas de arriba) --- */
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* 4 columnas en desktop */
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.statCard {
+  background-color: #0f1014;
+  border: 1px solid #1f2937;
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.3s ease;
+}
+
+.statCard:hover {
+  transform: translateY(-3px);
+  border-color: #3b82f6; /* Color al pasar el mouse */
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.iconBox {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.statInfo .number {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: white;
+  line-height: 1;
+}
+
+.statInfo .label {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-top: 0.25rem;
+}
+
+/* Colores específicos para las tarjetas */
+.blueCard .iconBox {
+  background: rgba(59, 130, 246, 0.1);
+  color: #3b82f6;
+}
+.purpleCard:hover {
+  border-color: #a855f7;
+}
+.purpleCard .iconBox {
+  background: rgba(168, 85, 247, 0.1);
+  color: #a855f7;
+}
+.orangeCard:hover {
+  border-color: #f97316;
+}
+.orangeCard .iconBox {
+  background: rgba(249, 115, 22, 0.1);
+  color: #f97316;
+}
+.greenCard:hover {
+  border-color: #22c55e;
+}
+.greenCard .iconBox {
+  background: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+}
+
+/* --- TOOLBAR (Buscador y Filtros) --- */
+.toolbar {
+  background-color: #0f1014;
+  border: 1px solid #1f2937;
+  border-radius: 12px;
+  padding: 0.75rem;
+  margin-bottom: 2rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  position: sticky;
+  top: 1rem;
+  z-index: 40;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.searchContainer {
+  position: relative;
+  flex: 1; /* Ocupa el espacio disponible */
+}
+
+.searchIcon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+  width: 18px;
+  height: 18px;
+}
+
+.searchInput {
+  width: 100%;
+  background-color: #050507;
+  border: 1px solid #334155;
+  color: white;
+  padding: 0.75rem 1rem 0.75rem 2.5rem; /* Padding izq para el icono */
+  border-radius: 8px;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.searchInput:focus {
+  border-color: #3b82f6;
+}
+
+.clearButton {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.filtersContainer {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto; /* Scroll horizontal en móvil */
+  padding-bottom: 2px;
+  scrollbar-width: none; /* Ocultar scrollbar Firefox */
+}
+.filtersContainer::-webkit-scrollbar {
+  display: none;
+} /* Ocultar scrollbar Chrome */
+
+.filterBtn {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s;
+  background-color: #050507;
+  color: #94a3b8;
+  border: 1px solid #334155;
+}
+
+.filterBtn:hover {
+  border-color: #fff;
+  color: #fff;
+}
+
+.filterBtnActive {
+  background-color: #2563eb;
+  color: white;
+  border-color: #2563eb;
+}
+
+/* --- FAVORITES GRID (Contenido) --- */
+.contentGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); /* Responsive automático */
+  gap: 1.5rem;
+}
+
+.card {
+  background-color: #0f1014;
+  border: 1px solid #1f2937;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  border-color: #3b82f6;
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
+}
+
+.imageWrapper {
+  position: relative;
+  aspect-ratio: 13 / 9; /* Formato video */
+  overflow: hidden;
+}
+
+.coverImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.card:hover .coverImage {
+  transform: scale(1.1);
+}
+
+/* Etiquetas sobre la imagen */
+.categoryBadge {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+  color: #60a5fa;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  z-index: 20;
+}
+
+.deleteButton {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 30;
+  transition: all 0.2s;
+}
+
+.deleteButton:hover {
+  background: #ef4444; /* Rojo */
+  border-color: #ef4444;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: 10;
+}
+
+/* En Desktop hover, en movil visible si se quiere */
+.card:hover .overlay {
+  opacity: 1;
+}
+
+.playIcon {
+  background: white;
+  color: black;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+  transform: scale(0.8);
+  transition: transform 0.2s;
+}
+
+.card:hover .playIcon {
+  transform: scale(1);
+}
+
+.cardInfo {
+  padding: 1rem;
+}
+
+.cardTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  color: white;
+  margin-bottom: 0.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cardMeta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.rating {
+  color: #eab308; /* Amarillo */
+  font-weight: 700;
+}
+
+/* --- ESTADO VACÍO --- */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5rem 0;
+  color: #64748b;
+  text-align: center;
+}
+
+.emptyState h2 {
+  font-size: 1.5rem;
+  color: #e2e8f0;
+  margin-top: 1rem;
+  font-weight: 700;
+}
+
+.resetLink {
+  margin-top: 1rem;
+  color: #3b82f6;
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-weight: 600;
+}
+
+/* --- RESPONSIVE MEDIA QUERIES --- */
+@media (max-width: 1024px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 1rem;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .titleContainer h1 {
+    font-size: 1.8rem;
+  }
+  .counterBadge {
+    align-self: flex-start;
+  }
+
+  /* Stats en scroll horizontal en móvil */
+  .statsGrid {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+    gap: 1rem;
+    scrollbar-width: none;
+  }
+  .statCard {
+    min-width: 160px;
+    padding: 1rem;
+  }
+  .iconBox {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.2rem;
+  }
+  .statInfo .number {
+    font-size: 1.5rem;
+  }
+
+  /* Grid de contenido */
+  .contentGrid {
+    grid-template-columns: repeat(2, 1fr); /* 2 columnas en móvil */
+    gap: 0.75rem;
+  }
+
+  /* Ajustes tarjetas móvil */
+  .cardInfo {
+    padding: 0.75rem;
+  }
+  .cardTitle {
+    font-size: 0.9rem;
+  }
+
+  /* Botón eliminar siempre visible en móvil para accesibilidad */
+  .deleteButton {
+    background: rgba(0, 0, 0, 0.8);
+    opacity: 1;
+  }
+}
