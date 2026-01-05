@@ -2,8 +2,6 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { Play, Heart, MoreVertical, Share2, Download, Plus, Grid, List, Search, X, Trash2, Clock, Star, Calendar, Film, Tv, Radio, Video } from 'lucide-react';
-import Footer from '@/components/layout/Footer';
 
 export default function FavoritosPage() {
   const [selectedFilter, setSelectedFilter] = useState('all');

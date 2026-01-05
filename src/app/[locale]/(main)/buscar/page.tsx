@@ -21,7 +21,6 @@ export default function BuscarPage() {
   const searchParams = useSearchParams();
   const queryParam = searchParams.get('q') || '';
   const [searchQuery, setSearchQuery] = useState(queryParam);
-  const [selectedFilter, setSelectedFilter] = useState('all');
   const [isSearching, setIsSearching] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
@@ -522,7 +521,7 @@ export default function BuscarPage() {
             {/* Results Header */}
             <div className="mb-6 sm:mb-8">
               <h2 className="text-2xl sm:text-3xl font-bold mb-2">
-                Resultados para <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">"{searchQuery}"</span>
+                Resultados para <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">&quot;{searchQuery}&quot;</span>
               </h2>
               <p className="text-sm sm:text-base text-gray-400">
                 Se encontraron <span className="text-white font-semibold">{mockResults.length}</span> resultados
