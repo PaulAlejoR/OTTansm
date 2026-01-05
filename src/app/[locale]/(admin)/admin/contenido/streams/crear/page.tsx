@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 export default function CrearStreamPage() {
-  const [rtmpKey] = useState('rtmp-key-' + Math.random().toString(36).substr(2, 9));
+  const [rtmpKey] = useState(() => 'rtmp-key-' + Math.random().toString(36).substr(2, 9));
   const [isScheduled, setIsScheduled] = useState(false);
 
   return (

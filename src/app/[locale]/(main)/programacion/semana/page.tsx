@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Calendar, ChevronLeft, ChevronRight, Clock, Tv, Play } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, Clock, Tv } from 'lucide-react';
 import { useState } from 'react';
 import Footer from '@/components/layout/Footer';
 

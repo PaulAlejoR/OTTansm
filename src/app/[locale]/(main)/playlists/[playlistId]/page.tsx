@@ -19,7 +19,6 @@ interface Video {
 export default function PlaylistDetailPage({ params }: { params: Promise<{ playlistId: string }> }) {
   const { playlistId } = use(params);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
 
   // Datos simulados de la playlist
   const playlist = {
@@ -265,9 +264,7 @@ export default function PlaylistDetailPage({ params }: { params: Promise<{ playl
                   <Link
                     key={video.id}
                     href={`/video/${video.id}`}
-                    className={`group flex gap-4 rounded-xl p-3 transition-colors hover:bg-zinc-900 ${
-                      index === currentVideoIndex ? 'bg-zinc-900/50' : ''
-                    }`}
+                    className="group flex gap-4 rounded-xl p-3 transition-colors hover:bg-zinc-900"
                   >
                     {/* Index */}
                     <div className="flex w-8 flex-shrink-0 items-start justify-center pt-2">

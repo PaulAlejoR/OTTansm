@@ -47,7 +47,7 @@ export default function ProgramacionMesPage() {
       hasPrograms: true,
       isFeatured: [4, 10, 15, 20, 25, 31].includes(i), // Featured days
       isToday: i === 4,
-      programCount: Math.floor(Math.random() * 15) + 8,
+      programCount: 8 + (i % 15),
     });
   }
 
