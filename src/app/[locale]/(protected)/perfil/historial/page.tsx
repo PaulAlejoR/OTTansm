@@ -43,8 +43,8 @@ export default function HistoryPage() {
   const [activeFilter, setActiveFilter] = useState('Todos');
 
   return (
-    <div className="min-h-screen w-full bg-[#0a0a0a] px-4 py-8 text-white md:px-8">
-      <div className="mx-auto max-w-7xl space-y-8">
+    <div className="w-full min-h-full bg-[#0a0a0a] px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 pt-20 sm:pt-24 pb-8 sm:pb-12 md:pb-16 text-white">
+      <div className="mx-auto max-w-[2000px] space-y-6 sm:space-y-8">
         {/* 1. Header y Botón Volver */}
         <div>
           <Link
@@ -55,17 +55,17 @@ export default function HistoryPage() {
             <span>Volver al Perfil</span>
           </Link>
 
-          <div className="flex items-center gap-3">
-            <div className="rounded-full bg-white p-2 text-black">
-              <Clock className="h-6 w-6" />
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="rounded-full bg-white p-1.5 sm:p-2 text-black">
+              <Clock className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
-            <h1 className="text-3xl font-bold">Historial de Visualización</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold">Historial de Visualización</h1>
           </div>
-          <p className="mt-2 ml-14 text-gray-400">Todo el contenido que has visto</p>
+          <p className="mt-2 ml-0 sm:ml-14 text-sm sm:text-base text-gray-400">Todo el contenido que has visto</p>
         </div>
 
         {/* 2. Tarjetas de Estadísticas */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-4">
           {STATS.map((stat, idx) => (
             <div
               key={idx}

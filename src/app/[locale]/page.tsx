@@ -1,7 +1,7 @@
 import HeroCarousel from '@/components/features/carousel';
 import Image from 'next/image';
 import Link from 'next/link';
-import Footer from '@/components/layout/Footer';
+
 
 export default function Home() {
   const wallImages = [
@@ -47,7 +47,7 @@ export default function Home() {
           {/* BOTONES */}
           <div className="flex w-full max-w-md flex-col gap-4">
             <Link
-              href="/home"
+              href="./Inicio"
               className="flex items-center justify-center gap-2 rounded bg-blue-600 px-8 py-4 font-bold text-white shadow-[0_0_20px_rgba(37,99,235,0.3)] transition-all hover:bg-blue-700"
             >
               <svg className="h-5 w-5 fill-current" viewBox="0 0 24 24">
@@ -80,7 +80,6 @@ export default function Home() {
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

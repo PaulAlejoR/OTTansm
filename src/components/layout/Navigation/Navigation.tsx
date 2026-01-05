@@ -9,7 +9,7 @@ const navLinks = [
   { href: '/videos/categoria/peliculas', label: 'Películas' },
   { href: '/en-vivo', label: 'En Vivo' },
   { href: '/canales', label: 'Canales' },
-  { href: '/explorar', label: 'Explorar' },
+  { href: '/videos/categoria', label: 'Explorar' },
 ];
 
 const categories = [
@@ -344,7 +344,8 @@ export default function Navigation() {
             </svg>
           </Link>
 
-          <button
+          <Link
+            href="/perfil/favoritos"
             style={{
               background: 'none',
               border: 'none',
@@ -353,7 +354,8 @@ export default function Navigation() {
               color: '#FFFFFF',
               display: 'flex',
               alignItems: 'center',
-              transition: 'color 0.2s'
+              transition: 'color 0.2s',
+              textDecoration: 'none'
             }}
             onMouseEnter={(e) => e.currentTarget.style.color = '#0066CC'}
             onMouseLeave={(e) => e.currentTarget.style.color = '#FFFFFF'}
@@ -362,7 +364,7 @@ export default function Navigation() {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
             </svg>
-          </button>
+          </Link>
 
           <div ref={userMenuRef} style={{ position: 'relative' }}>
             <button

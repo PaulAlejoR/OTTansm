@@ -204,15 +204,15 @@ export default function NotificacionesPage() {
   const unreadCount = notifications.filter(n => !n.read).length;
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="w-full min-h-full bg-[#0a0a0a] text-white">
+      <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 pt-20 sm:pt-24 pb-8 sm:pb-12 md:pb-16 lg:pb-20">
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-6 sm:mb-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold">Notificaciones</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold">Notificaciones</h1>
               {unreadCount > 0 && (
-                <p className="mt-2 text-sm text-zinc-400">
+                <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-zinc-400">
                   Tienes {unreadCount} notificación{unreadCount !== 1 ? 'es' : ''} sin leer
                 </p>
               )}

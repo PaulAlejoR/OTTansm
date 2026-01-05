@@ -132,13 +132,13 @@ export default function SuscripcionesPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-black via-zinc-950 to-black text-white">
+    <main className="w-full min-h-full bg-gradient-to-b from-black via-zinc-950 to-black text-white">
       {/* Hero Section */}
-      <div className="relative overflow-hidden pt-24 pb-16">
+      <div className="relative overflow-hidden pt-20 sm:pt-24 pb-8 sm:pb-12 md:pb-16">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(168,85,247,0.15),transparent_50%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_60%,rgba(59,130,246,0.15),transparent_50%)]" />
         
-        <div className="relative mx-auto max-w-7xl px-4 text-center">
+        <div className="relative max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 text-center">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-purple-600/20 border border-purple-600/30 px-4 py-2 backdrop-blur-sm">
             <svg className="w-4 h-4 text-purple-400" fill="currentColor" viewBox="0 0 20 20">
               <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
@@ -146,10 +146,10 @@ export default function SuscripcionesPage() {
             <span className="text-sm font-semibold text-purple-400">PLANES PREMIUM</span>
           </div>
 
-          <h1 className="mb-6 text-5xl md:text-6xl font-bold text-white leading-tight">
+          <h1 className="mb-4 sm:mb-6 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight">
             Elige el plan <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-500 to-blue-500">perfecto</span> para ti
           </h1>
-          <p className="text-xl text-gray-300 mb-10 max-w-3xl mx-auto">
+          <p className="text-base sm:text-lg md:text-xl text-gray-300 mb-6 sm:mb-8 md:mb-10 max-w-3xl mx-auto">
             Disfruta de contenido ilimitado sin publicidad, en cualquier dispositivo y cancela cuando quieras.
           </p>
 
@@ -181,8 +181,8 @@ export default function SuscripcionesPage() {
       </div>
 
       {/* Plans Grid */}
-      <div className="relative mx-auto max-w-7xl px-4 pb-20">
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+      <div className="relative max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 pb-10 sm:pb-16 md:pb-20">
+        <div className="grid gap-4 sm:gap-6 md:gap-8 md:grid-cols-2 lg:grid-cols-4">
           {plans.map((plan) => (
             <div
               key={plan.id}
@@ -299,10 +299,10 @@ export default function SuscripcionesPage() {
       </div>
 
       {/* Comparison Table */}
-      <div className="mx-auto max-w-7xl px-4 pb-20">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Comparación Detallada</h2>
-          <p className="text-gray-400">Encuentra el plan que mejor se adapte a tus necesidades</p>
+      <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 pb-10 sm:pb-16 md:pb-20">
+        <div className="text-center mb-8 sm:mb-12">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3 sm:mb-4">Comparación Detallada</h2>
+          <p className="text-sm sm:text-base text-gray-400">Encuentra el plan que mejor se adapte a tus necesidades</p>
         </div>
 
         <div className="overflow-x-auto rounded-2xl border border-zinc-800">
@@ -353,13 +353,13 @@ export default function SuscripcionesPage() {
       </div>
 
       {/* Benefits Section */}
-      <div className="mx-auto max-w-7xl px-4 pb-20">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Beneficios de Suscribirse</h2>
-          <p className="text-gray-400">Disfruta de la mejor experiencia de streaming</p>
+      <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 pb-10 sm:pb-16 md:pb-20">
+        <div className="text-center mb-8 sm:mb-12">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3 sm:mb-4">Beneficios de Suscribirse</h2>
+          <p className="text-sm sm:text-base text-gray-400">Disfruta de la mejor experiencia de streaming</p>
         </div>
 
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:gap-6 md:gap-8 md:grid-cols-2 lg:grid-cols-3">
           {[
             {
               icon: '🎬',
@@ -408,10 +408,10 @@ export default function SuscripcionesPage() {
       </div>
 
       {/* FAQs */}
-      <div className="mx-auto max-w-4xl px-4 pb-20">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Preguntas Frecuentes</h2>
-          <p className="text-gray-400">Todo lo que necesitas saber sobre nuestros planes</p>
+      <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 pb-10 sm:pb-16 md:pb-20">
+        <div className="text-center mb-8 sm:mb-12">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3 sm:mb-4">Preguntas Frecuentes</h2>
+          <p className="text-sm sm:text-base text-gray-400">Todo lo que necesitas saber sobre nuestros planes</p>
         </div>
 
         <div className="space-y-4">
@@ -447,8 +447,8 @@ export default function SuscripcionesPage() {
       </div>
 
       {/* CTA Section */}
-      <div className="mx-auto max-w-7xl px-4 pb-20">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-purple-600 to-blue-600 p-12 text-center">
+      <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 pb-10 sm:pb-16 md:pb-20">
+        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-purple-600 to-blue-600 p-6 sm:p-8 md:p-10 lg:p-12 text-center">
           <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10" />
           <div className="relative space-y-6">
             <h2 className="text-3xl md:text-4xl font-bold text-white">¿Listo para comenzar?</h2>

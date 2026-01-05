@@ -345,7 +345,7 @@ export default function ExplorarPage() {
   );
 
   return (
-    <div className="min-h-screen bg-black text-white pb-20">
+    <div className="w-full min-h-full bg-[#0a0a0a] text-white pb-8 sm:pb-12 md:pb-16 lg:pb-20">
       {/* Hero Section */}
       <div className="relative overflow-hidden">
         {/* Animated Background */}
@@ -355,7 +355,7 @@ export default function ExplorarPage() {
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-blue-500/30 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
         </div>
 
-        <div className="relative container mx-auto px-4 py-16">
+        <div className="relative max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 pt-20 sm:pt-24 pb-8 sm:pb-12 md:pb-16">
           <div className="max-w-4xl mx-auto text-center space-y-6">
             <div className="inline-flex items-center gap-2 bg-purple-500/20 backdrop-blur-sm border border-purple-500/30 rounded-full px-6 py-2 text-sm font-semibold">
               <span className="animate-pulse">🔍</span>
@@ -373,17 +373,17 @@ export default function ExplorarPage() {
             </p>
 
             {/* Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 pt-6 sm:pt-8">
               {[
                 { label: 'Películas', value: '2,500+', icon: '🎬' },
                 { label: 'Series', value: '800+', icon: '📺' },
                 { label: 'Documentales', value: '450+', icon: '🎥' },
                 { label: 'En Vivo', value: '50+', icon: '🔴' },
               ].map((stat) => (
-                <div key={stat.label} className="bg-zinc-900/50 backdrop-blur-sm border border-zinc-800 rounded-xl p-4 hover:border-purple-500/50 transition-all duration-300">
-                  <div className="text-3xl mb-2">{stat.icon}</div>
-                  <div className="text-2xl font-bold text-purple-400">{stat.value}</div>
-                  <div className="text-sm text-gray-400">{stat.label}</div>
+                <div key={stat.label} className="bg-zinc-900/50 backdrop-blur-sm border border-zinc-800 rounded-xl p-3 sm:p-4 hover:border-purple-500/50 transition-all duration-300">
+                  <div className="text-2xl sm:text-3xl mb-1 sm:mb-2">{stat.icon}</div>
+                  <div className="text-xl sm:text-2xl font-bold text-purple-400">{stat.value}</div>
+                  <div className="text-xs sm:text-sm text-gray-400">{stat.label}</div>
                 </div>
               ))}
             </div>
@@ -392,8 +392,8 @@ export default function ExplorarPage() {
       </div>
 
       {/* Type Filter */}
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-hide">
+      <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 py-4 sm:py-6 md:py-8">
+        <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto pb-2 scrollbar-hide">
           {types.map((type) => (
             <button
               key={type.id}
@@ -412,12 +412,12 @@ export default function ExplorarPage() {
       </div>
 
       {/* Category Filter */}
-      <div className="container mx-auto px-4 py-4">
-        <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-          <span className="text-3xl">🎭</span>
+      <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 py-3 sm:py-4">
+        <h2 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4 flex items-center gap-2">
+          <span className="text-2xl sm:text-3xl">🎭</span>
           Categorías
         </h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3">
           {categories.map((category) => (
             <button
               key={category.id}
@@ -436,10 +436,10 @@ export default function ExplorarPage() {
       </div>
 
       {/* Featured Content */}
-      <div className="container mx-auto px-4 py-12">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-3xl font-bold flex items-center gap-3">
-            <span className="text-4xl">⭐</span>
+      <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 py-6 sm:py-8 md:py-10 lg:py-12">
+        <div className="flex items-center justify-between mb-4 sm:mb-6">
+          <h2 className="text-2xl sm:text-3xl font-bold flex items-center gap-2 sm:gap-3">
+            <span className="text-3xl sm:text-4xl">⭐</span>
             Destacados
           </h2>
           <Link
@@ -452,7 +452,7 @@ export default function ExplorarPage() {
             </svg>
           </Link>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4 md:gap-5 lg:gap-6">
           {featuredContent.map((content) => (
             <ContentCard key={content.id} content={content} />
           ))}
@@ -460,7 +460,7 @@ export default function ExplorarPage() {
       </div>
 
       {/* Trending Now */}
-      <div className="container mx-auto px-4 py-12">
+      <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 py-6 sm:py-8 md:py-10 lg:py-12">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-3xl font-bold flex items-center gap-3">
             <span className="text-4xl animate-pulse">🔥</span>
@@ -476,7 +476,7 @@ export default function ExplorarPage() {
             </svg>
           </Link>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4 md:gap-5 lg:gap-6">
           {trendingContent.map((content) => (
             <ContentCard key={content.id} content={content} />
           ))}
@@ -484,7 +484,7 @@ export default function ExplorarPage() {
       </div>
 
       {/* Recommended */}
-      <div className="container mx-auto px-4 py-12">
+      <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 py-6 sm:py-8 md:py-10 lg:py-12">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-3xl font-bold flex items-center gap-3">
             <span className="text-4xl">💎</span>
@@ -500,7 +500,7 @@ export default function ExplorarPage() {
             </svg>
           </Link>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4 md:gap-5 lg:gap-6">
           {recommendedContent.map((content) => (
             <ContentCard key={content.id} content={content} />
           ))}
@@ -508,7 +508,7 @@ export default function ExplorarPage() {
       </div>
 
       {/* Call to Action */}
-      <div className="container mx-auto px-4 py-12">
+      <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 py-6 sm:py-8 md:py-10 lg:py-12">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-purple-900/50 via-blue-900/50 to-pink-900/50 border border-purple-500/30">
           <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMzLjMxNCAwIDYgMi42ODYgNiA2cy0yLjY4NiA2LTYgNi02LTIuNjg2LTYtNiAyLjY4Ni02IDYtNiIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMSkiLz48L2c+PC9zdmc+')] opacity-20" />
           

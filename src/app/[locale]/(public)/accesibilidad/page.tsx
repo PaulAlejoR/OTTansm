@@ -4,23 +4,23 @@ import Link from 'next/link';
 
 export default function AccessibilityPage() {
   return (
-    <div className="min-h-screen bg-white transition-colors duration-300 dark:bg-[#0F1419]">
+    <div className="w-full min-h-full bg-white transition-colors duration-300 dark:bg-[#0F1419]">
       {/* Hero Header with Blue Gradient */}
       <header className="bg-gradient-to-r from-[#0066CC] to-[#004C99]">
-        <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-          <h1 className="text-center text-2xl font-light tracking-wide text-white sm:text-3xl md:text-4xl">
+        <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 pt-20 sm:pt-24 pb-8 sm:pb-12 md:pb-16">
+          <h1 className="text-center text-xl sm:text-2xl md:text-3xl lg:text-4xl font-light tracking-wide text-white">
             Accesibilidad
           </h1>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+      <main className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 py-8 sm:py-10 md:py-12">
         <article className="prose prose-lg max-w-none">
           {/* General Section */}
-          <section className="mb-10">
-            <h2 className="mb-4 text-lg font-bold text-[#111827] dark:text-[#F9FAFB]">General</h2>
-            <p className="mb-4 text-base leading-relaxed text-[#374151] dark:text-[#D1D5DB]">
+          <section className="mb-8 sm:mb-10">
+            <h2 className="mb-3 sm:mb-4 text-base sm:text-lg font-bold text-[#111827] dark:text-[#F9FAFB]">General</h2>
+            <p className="mb-3 sm:mb-4 text-sm sm:text-base leading-relaxed text-[#374151] dark:text-[#D1D5DB]">
               Esta declaración de accesibilidad aplica a este sitio web y a la familia de sitios web
               informativos, educativos y de entretenimiento, aplicaciones, servicios y contenido
               proporcionados por ANESMA y sus subsidiarias y afiliados.
@@ -36,8 +36,8 @@ export default function AccessibilityPage() {
           </section>
 
           {/* Disclaimer Section */}
-          <section className="mb-10">
-            <h2 className="mb-4 text-lg font-bold text-[#111827] dark:text-[#F9FAFB]">
+          <section className="mb-8 sm:mb-10">
+            <h2 className="mb-3 sm:mb-4 text-base sm:text-lg font-bold text-[#111827] dark:text-[#F9FAFB]">
               Descargo de Responsabilidad
             </h2>
             <p className="mb-4 text-base leading-relaxed text-[#374151] dark:text-[#D1D5DB]">
@@ -212,7 +212,7 @@ export default function AccessibilityPage() {
 
       {/* Footer */}
       <footer className="border-t border-[#E5E7EB] bg-[#F9FAFB] transition-colors duration-300 dark:border-[#2D3748] dark:bg-[#1A1F26]">
-        <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 py-6 sm:py-8">
           <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
             <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF]">
               © 2025 ANESMA. Todos los derechos reservados.

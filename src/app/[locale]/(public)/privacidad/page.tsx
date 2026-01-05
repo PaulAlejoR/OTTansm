@@ -2,26 +2,26 @@ import Link from 'next/link';
 
 export default function PrivacidadPage() {
   return (
-    <div className="min-h-screen bg-black text-white pt-24 pb-20">
-      <div className="container mx-auto px-4 max-w-4xl">
+    <div className="w-full min-h-full bg-[#0a0a0a] text-white pb-8 sm:pb-12 md:pb-16 lg:pb-20">
+      <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 pt-20 sm:pt-24">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-5xl font-bold mb-4">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4">
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400">
               Política de Privacidad
             </span>
           </h1>
-          <p className="text-gray-400 text-lg">
+          <p className="text-zinc-400 text-base sm:text-lg">
             Última actualización: 1 de enero de 2026
           </p>
         </div>
 
         {/* Content */}
-        <div className="space-y-8">
+        <div className="space-y-6 sm:space-y-8">
           {/* Introducción */}
-          <section className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-8">
-            <h2 className="text-2xl font-bold text-white mb-4">1. Introducción</h2>
-            <p className="text-gray-300 leading-relaxed mb-4">
+          <section className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-4 sm:p-6 md:p-8">
+            <h2 className="text-xl sm:text-2xl font-bold text-white mb-3 sm:mb-4">1. Introducción</h2>
+            <p className="text-sm sm:text-base text-gray-300 leading-relaxed mb-3 sm:mb-4">
               En ANESMA 8.4, valoramos y respetamos tu privacidad. Esta Política de Privacidad describe
               cómo recopilamos, usamos, almacenamos y protegemos tu información personal cuando utilizas
               nuestra plataforma de streaming.
@@ -33,11 +33,11 @@ export default function PrivacidadPage() {
           </section>
 
           {/* Información que Recopilamos */}
-          <section className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-8">
-            <h2 className="text-2xl font-bold text-white mb-4">2. Información que Recopilamos</h2>
+          <section className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-4 sm:p-6 md:p-8">
+            <h2 className="text-xl sm:text-2xl font-bold text-white mb-3 sm:mb-4">2. Información que Recopilamos</h2>
             
-            <h3 className="text-xl font-semibold text-purple-400 mb-3">2.1 Información de Cuenta</h3>
-            <ul className="list-disc list-inside text-gray-300 space-y-2 mb-4 ml-4">
+            <h3 className="text-lg sm:text-xl font-semibold text-purple-400 mb-2 sm:mb-3">2.1 Información de Cuenta</h3>
+            <ul className="list-disc list-inside text-sm sm:text-base text-gray-300 space-y-1.5 sm:space-y-2 mb-3 sm:mb-4 ml-2 sm:ml-4">
               <li>Nombre completo y nombre de usuario</li>
               <li>Dirección de correo electrónico</li>
               <li>Contraseña (encriptada)</li>
@@ -203,7 +203,7 @@ export default function PrivacidadPage() {
             <p className="text-gray-300 leading-relaxed">
               Podemos actualizar esta Política de Privacidad ocasionalmente. Te notificaremos de cambios
               significativos por correo electrónico o mediante un aviso destacado en la plataforma. La
-              fecha de "Última actualización" al inicio del documento indica cuándo se realizó la última
+              fecha de Última actualización al inicio del documento indica cuándo se realizó la última
               modificación.
             </p>
           </section>
@@ -232,10 +232,10 @@ export default function PrivacidadPage() {
         </div>
 
         {/* Back Button */}
-        <div className="mt-12 text-center">
+        <div className="mt-8 sm:mt-10 md:mt-12 text-center">
           <Link
             href="/"
-            className="inline-block bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300 hover:scale-105 shadow-lg shadow-purple-500/50"
+            className="inline-block bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-base sm:text-lg transition-all duration-300 hover:scale-105 shadow-lg shadow-purple-500/50"
           >
             Volver al Inicio
           </Link>

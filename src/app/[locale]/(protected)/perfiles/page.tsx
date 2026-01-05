@@ -159,25 +159,25 @@ export default function PerfilesPage() {
   );
 
   return (
-    <div className="min-h-screen bg-black text-white pt-24 pb-20">
-      <div className="container mx-auto px-4 max-w-6xl">
+    <div className="w-full min-h-full bg-[#0a0a0a] text-white pb-8 sm:pb-12 md:pb-16 lg:pb-20">
+      <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 pt-20 sm:pt-24">
         {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold mb-4">
+        <div className="text-center mb-8 sm:mb-10 md:mb-12">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4">
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400">
               ¿Quién está viendo?
             </span>
           </h1>
-          <p className="text-gray-400 text-lg">
+          <p className="text-zinc-400 text-base sm:text-lg">
             Administra los perfiles de tu cuenta
           </p>
         </div>
 
         {/* Edit Mode Toggle */}
-        <div className="flex justify-center mb-8">
+        <div className="flex justify-center mb-6 sm:mb-8">
           <button
             onClick={() => setIsEditing(!isEditing)}
-            className={`px-8 py-3 rounded-xl font-semibold transition-all duration-300 ${
+            className={`px-6 sm:px-8 py-2.5 sm:py-3 rounded-xl font-semibold transition-all duration-300 text-sm sm:text-base ${
               isEditing
                 ? 'bg-gradient-to-r from-red-600 to-orange-600 text-white shadow-lg shadow-red-500/50'
                 : 'bg-zinc-900 text-gray-400 hover:text-white hover:bg-zinc-800 border border-zinc-800'
@@ -188,7 +188,7 @@ export default function PerfilesPage() {
         </div>
 
         {/* Profiles Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 mb-12">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6 md:gap-8 mb-8 sm:mb-10 md:mb-12">
           {profiles.map((profile) => (
             <ProfileCard key={profile.id} profile={profile} />
           ))}
