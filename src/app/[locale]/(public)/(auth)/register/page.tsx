@@ -2,9 +2,16 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Mail, Lock, Eye, EyeOff, AlertCircle, User, CheckCircle2 } from 'lucide-react';
+import { useAuthContext } from '@/contexts/AuthContext';
+import { GuestGuard } from '@/components/common/AuthGuard';
 
-export default function RegisterPage() {
+function RegisterForm() {
+  const router = useRouter();
+  const { register, loginWithGoogle, loginWithFacebook, isLoading, error, clearError } =
+    useAuthContext();
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -14,8 +21,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [localErrors, setLocalErrors] = useState<Record<string, string>>({});
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -46,37 +52,54 @@ export default function RegisterPage() {
       newErrors.terms = 'Debes aceptar los términos y condiciones';
     }
 
-    setErrors(newErrors);
+    setLocalErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+    clearError();
+
     if (!validateForm()) {
       return;
     }
 
-    setIsLoading(true);
+    try {
+      // Separar el nombre completo en firstName y lastName
+      const nameParts = formData.name.trim().split(' ');
+      const firstName = nameParts[0];
+      const lastName = nameParts.slice(1).join(' ') || undefined;
 
-    // Simulate API call
-    setTimeout(() => {
-      console.log('Registration successful', formData);
-      setIsLoading(false);
-      // Redirect to verify email or dashboard
-    }, 1500);
+      await register({
+        email: formData.email,
+        username: formData.email.split('@')[0], // Generar username del email
+        password: formData.password,
+        firstName,
+        lastName,
+      });
+
+      // Redirigir a la página de verificación de email o login
+      router.push('/login?registered=true');
+    } catch (err) {
+      // El error ya se maneja en el contexto
+      console.error('Registration failed:', err);
+    }
   };
 
-  const handleSocialRegister = (provider: string) => {
-    console.log(`Register with ${provider}`);
+  const handleGoogleRegister = () => {
+    loginWithGoogle();
+  };
+
+  const handleFacebookRegister = () => {
+    loginWithFacebook();
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
     // Clear error when user starts typing
-    if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }));
+    if (localErrors[name]) {
+      setLocalErrors((prev) => ({ ...prev, [name]: '' }));
     }
   };
 
@@ -92,13 +115,22 @@ export default function RegisterPage() {
 
   const strength = passwordStrength(formData.password);
   const strengthLabels = ['Muy débil', 'Débil', 'Regular', 'Buena', 'Fuerte'];
-  const strengthColors = ['bg-red-500', 'bg-orange-500', 'bg-yellow-500', 'bg-blue-500', 'bg-green-500'];
+  const strengthColors = [
+    'bg-red-500',
+    'bg-orange-500',
+    'bg-yellow-500',
+    'bg-blue-500',
+    'bg-green-500',
+  ];
+
+  // Combinar errores locales con errores del contexto
+  const displayError = error || localErrors.terms;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-zinc-950 via-zinc-900 to-black p-4 py-8">
       <div className="w-full max-w-md">
         {/* Card */}
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 backdrop-blur-xl p-6 shadow-2xl">
+        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6 shadow-2xl backdrop-blur-xl">
           {/* Header */}
           <div className="mb-6 text-center">
             <div className="mb-3 flex justify-center">
@@ -106,19 +138,17 @@ export default function RegisterPage() {
                 <User className="h-7 w-7 text-white" />
               </div>
             </div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
+            <h1 className="bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-2xl font-bold text-transparent">
               Crear Cuenta
             </h1>
-            <p className="mt-1 text-sm text-zinc-400">
-              Únete a ANESMA hoy mismo
-            </p>
+            <p className="mt-1 text-sm text-zinc-400">Únete a ANESMA hoy mismo</p>
           </div>
 
           {/* General Error Message */}
-          {errors.terms && (
-            <div className="mb-4 flex items-center gap-2 rounded-xl bg-red-500/10 border border-red-500/50 p-3">
-              <AlertCircle className="h-5 w-5 text-red-500 flex-shrink-0" />
-              <p className="text-sm text-red-400">{errors.terms}</p>
+          {displayError && (
+            <div className="mb-4 flex items-center gap-2 rounded-xl border border-red-500/50 bg-red-500/10 p-3">
+              <AlertCircle className="h-5 w-5 flex-shrink-0 text-red-500" />
+              <p className="text-sm text-red-400">{displayError}</p>
             </div>
           )}
 
@@ -126,8 +156,9 @@ export default function RegisterPage() {
           <div className="mb-4 space-y-2">
             <button
               type="button"
-              onClick={() => handleSocialRegister('google')}
-              className="w-full flex items-center justify-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800/50 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 transition-colors"
+              onClick={handleGoogleRegister}
+              disabled={isLoading}
+              className="flex w-full items-center justify-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800/50 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50"
             >
               <svg className="h-5 w-5" viewBox="0 0 24 24">
                 <path
@@ -152,8 +183,9 @@ export default function RegisterPage() {
 
             <button
               type="button"
-              onClick={() => handleSocialRegister('facebook')}
-              className="w-full flex items-center justify-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800/50 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 transition-colors"
+              onClick={handleFacebookRegister}
+              disabled={isLoading}
+              className="flex w-full items-center justify-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800/50 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50"
             >
               <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
@@ -176,11 +208,11 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} className="space-y-3">
             {/* Name Field */}
             <div>
-              <label htmlFor="name" className="block text-xs font-medium text-zinc-300 mb-1.5">
+              <label htmlFor="name" className="mb-1.5 block text-xs font-medium text-zinc-300">
                 Nombre Completo
               </label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-zinc-500" />
+                <User className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-zinc-500" />
                 <input
                   id="name"
                   name="name"
@@ -188,23 +220,22 @@ export default function RegisterPage() {
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="Juan Pérez"
+                  disabled={isLoading}
                   className={`w-full rounded-xl border ${
-                    errors.name ? 'border-red-500' : 'border-zinc-700'
-                  } bg-zinc-800/50 pl-10 pr-4 py-2.5 text-white placeholder-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all`}
+                    localErrors.name ? 'border-red-500' : 'border-zinc-700'
+                  } bg-zinc-800/50 py-2.5 pr-4 pl-10 text-white placeholder-zinc-500 transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none disabled:opacity-50`}
                 />
               </div>
-              {errors.name && (
-                <p className="mt-1 text-xs text-red-400">{errors.name}</p>
-              )}
+              {localErrors.name && <p className="mt-1 text-xs text-red-400">{localErrors.name}</p>}
             </div>
 
             {/* Email Field */}
             <div>
-              <label htmlFor="email" className="block text-xs font-medium text-zinc-300 mb-1.5">
+              <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-zinc-300">
                 Correo Electrónico
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-zinc-500" />
+                <Mail className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-zinc-500" />
                 <input
                   id="email"
                   name="email"
@@ -212,23 +243,24 @@ export default function RegisterPage() {
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="tu@email.com"
+                  disabled={isLoading}
                   className={`w-full rounded-xl border ${
-                    errors.email ? 'border-red-500' : 'border-zinc-700'
-                  } bg-zinc-800/50 pl-10 pr-4 py-2.5 text-white placeholder-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all`}
+                    localErrors.email ? 'border-red-500' : 'border-zinc-700'
+                  } bg-zinc-800/50 py-2.5 pr-4 pl-10 text-white placeholder-zinc-500 transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none disabled:opacity-50`}
                 />
               </div>
-              {errors.email && (
-                <p className="mt-1 text-xs text-red-400">{errors.email}</p>
+              {localErrors.email && (
+                <p className="mt-1 text-xs text-red-400">{localErrors.email}</p>
               )}
             </div>
 
             {/* Password Field */}
             <div>
-              <label htmlFor="password" className="block text-xs font-medium text-zinc-300 mb-1.5">
+              <label htmlFor="password" className="mb-1.5 block text-xs font-medium text-zinc-300">
                 Contraseña
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-zinc-500" />
+                <Lock className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-zinc-500" />
                 <input
                   id="password"
                   name="password"
@@ -236,30 +268,27 @@ export default function RegisterPage() {
                   value={formData.password}
                   onChange={handleChange}
                   placeholder="••••••••"
+                  disabled={isLoading}
                   className={`w-full rounded-xl border ${
-                    errors.password ? 'border-red-500' : 'border-zinc-700'
-                  } bg-zinc-800/50 pl-10 pr-12 py-2.5 text-white placeholder-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all`}
+                    localErrors.password ? 'border-red-500' : 'border-zinc-700'
+                  } bg-zinc-800/50 py-2.5 pr-12 pl-10 text-white placeholder-zinc-500 transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none disabled:opacity-50`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-500 transition-colors hover:text-zinc-300"
                 >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
-              {errors.password && (
-                <p className="mt-1 text-xs text-red-400">{errors.password}</p>
+              {localErrors.password && (
+                <p className="mt-1 text-xs text-red-400">{localErrors.password}</p>
               )}
-              
+
               {/* Password Strength Indicator */}
               {formData.password && (
                 <div className="mt-1.5">
-                  <div className="flex gap-1 mb-1">
+                  <div className="mb-1 flex gap-1">
                     {[...Array(5)].map((_, i) => (
                       <div
                         key={i}
@@ -270,7 +299,10 @@ export default function RegisterPage() {
                     ))}
                   </div>
                   <p className="text-xs text-zinc-400">
-                    Seguridad: <span className={strength >= 3 ? 'text-green-400' : 'text-yellow-400'}>{strengthLabels[strength - 1] || 'Muy débil'}</span>
+                    Seguridad:{' '}
+                    <span className={strength >= 3 ? 'text-green-400' : 'text-yellow-400'}>
+                      {strengthLabels[strength - 1] || 'Muy débil'}
+                    </span>
                   </p>
                 </div>
               )}
@@ -278,11 +310,14 @@ export default function RegisterPage() {
 
             {/* Confirm Password Field */}
             <div>
-              <label htmlFor="confirmPassword" className="block text-xs font-medium text-zinc-300 mb-1.5">
+              <label
+                htmlFor="confirmPassword"
+                className="mb-1.5 block text-xs font-medium text-zinc-300"
+              >
                 Confirmar Contraseña
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-zinc-500" />
+                <Lock className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-zinc-500" />
                 <input
                   id="confirmPassword"
                   name="confirmPassword"
@@ -290,14 +325,15 @@ export default function RegisterPage() {
                   value={formData.confirmPassword}
                   onChange={handleChange}
                   placeholder="••••••••"
+                  disabled={isLoading}
                   className={`w-full rounded-xl border ${
-                    errors.confirmPassword ? 'border-red-500' : 'border-zinc-700'
-                  } bg-zinc-800/50 pl-10 pr-12 py-2.5 text-white placeholder-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all`}
+                    localErrors.confirmPassword ? 'border-red-500' : 'border-zinc-700'
+                  } bg-zinc-800/50 py-2.5 pr-12 pl-10 text-white placeholder-zinc-500 transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none disabled:opacity-50`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-500 transition-colors hover:text-zinc-300"
                 >
                   {showConfirmPassword ? (
                     <EyeOff className="h-5 w-5" />
@@ -306,8 +342,8 @@ export default function RegisterPage() {
                   )}
                 </button>
               </div>
-              {errors.confirmPassword && (
-                <p className="mt-1 text-xs text-red-400">{errors.confirmPassword}</p>
+              {localErrors.confirmPassword && (
+                <p className="mt-1 text-xs text-red-400">{localErrors.confirmPassword}</p>
               )}
               {formData.confirmPassword && formData.password === formData.confirmPassword && (
                 <div className="mt-1 flex items-center gap-1 text-xs text-green-400">
@@ -325,19 +361,22 @@ export default function RegisterPage() {
                 checked={acceptTerms}
                 onChange={(e) => {
                   setAcceptTerms(e.target.checked);
-                  if (errors.terms) {
-                    setErrors(prev => ({ ...prev, terms: '' }));
+                  if (localErrors.terms) {
+                    setLocalErrors((prev) => ({ ...prev, terms: '' }));
                   }
                 }}
                 className="mt-0.5 h-4 w-4 rounded border-zinc-700 bg-zinc-800 text-purple-600 focus:ring-2 focus:ring-purple-500/20"
               />
               <label htmlFor="terms" className="text-xs text-zinc-400">
                 Acepto los{' '}
-                <Link href="/terminos" className="text-purple-400 hover:text-purple-300 underline">
+                <Link href="/terminos" className="text-purple-400 underline hover:text-purple-300">
                   Términos de Servicio
                 </Link>{' '}
                 y la{' '}
-                <Link href="/privacidad" className="text-purple-400 hover:text-purple-300 underline">
+                <Link
+                  href="/privacidad"
+                  className="text-purple-400 underline hover:text-purple-300"
+                >
                   Política de Privacidad
                 </Link>
               </label>
@@ -347,11 +386,11 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-4 py-2.5 font-semibold text-white hover:from-purple-500 hover:to-blue-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-purple-500/50"
+              className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-4 py-2.5 font-semibold text-white shadow-lg shadow-purple-500/50 transition-all duration-300 hover:from-purple-500 hover:to-blue-500 focus:ring-2 focus:ring-purple-500/50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isLoading ? (
                 <span className="flex items-center justify-center gap-2">
-                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                  <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24">
                     <circle
                       className="opacity-25"
                       cx="12"
@@ -381,7 +420,7 @@ export default function RegisterPage() {
               ¿Ya tienes una cuenta?{' '}
               <Link
                 href="/login"
-                className="font-semibold text-purple-400 hover:text-purple-300 transition-colors"
+                className="font-semibold text-purple-400 transition-colors hover:text-purple-300"
               >
                 Inicia sesión
               </Link>
@@ -390,5 +429,17 @@ export default function RegisterPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Register Page - Protegida con GuestGuard
+ * Solo accesible para usuarios NO autenticados
+ */
+export default function RegisterPage() {
+  return (
+    <GuestGuard redirectTo="/">
+      <RegisterForm />
+    </GuestGuard>
   );
 }

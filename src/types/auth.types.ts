@@ -1,5 +1,224 @@
 // Authentication & Authorization Types
 
+// UserRole is exported from user.types
+import type { UserRole } from './entities/user.types';
+
+// ============================================================================
+// BACKEND DTOs (Data Transfer Objects) - FROM AUTH.md
+// ============================================================================
+
+/**
+ * DTO para registro de usuario
+ */
+export interface RegisterDto {
+  email: string; // Email válido (obligatorio)
+  username: string; // 3-50 caracteres, solo letras, números, guiones y guiones bajos (obligatorio)
+  password: string; // Mínimo 8 caracteres, al menos 1 mayúscula, 1 minúscula y 1 número (obligatorio)
+  firstName?: string; // Máximo 100 caracteres (opcional)
+  lastName?: string; // Máximo 100 caracteres (opcional)
+}
+
+/**
+ * DTO para inicio de sesión
+ */
+export interface LoginDto {
+  email: string; // Email válido (obligatorio)
+  password: string; // Mínimo 6 caracteres (obligatorio)
+}
+
+/**
+ * DTO para renovar token de acceso
+ */
+export interface RefreshTokenDto {
+  refreshToken: string; // Token de refresco válido (obligatorio)
+}
+
+/**
+ * DTO para solicitar recuperación de contraseña
+ */
+export interface ForgotPasswordDto {
+  email: string; // Email válido (obligatorio)
+}
+
+/**
+ * DTO para restablecer contraseña
+ */
+export interface ResetPasswordDto {
+  token: string; // Token de restablecimiento desde email (obligatorio)
+  newPassword: string; // Mínimo 8 caracteres, al menos 1 mayúscula, 1 minúscula y 1 número (obligatorio)
+}
+
+/**
+ * DTO para cambiar contraseña
+ */
+export interface ChangePasswordDto {
+  currentPassword: string; // Contraseña actual (obligatorio)
+  newPassword: string; // Nueva contraseña, mínimo 8 caracteres, al menos 1 mayúscula, 1 minúscula y 1 número (obligatorio)
+}
+
+/**
+ * DTO para solicitar verificación de email
+ */
+export interface RequestEmailVerificationDto {
+  email: string; // Email a verificar (obligatorio)
+}
+
+/**
+ * DTO para verificar email
+ */
+export interface VerifyEmailDto {
+  token: string; // Token de verificación recibido por email (obligatorio)
+}
+
+// ============================================================================
+// RESPONSE INTERFACES - FROM AUTH.md
+// ============================================================================
+
+/**
+ * Par de tokens (access y refresh)
+ */
+export interface TokenPair {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn?: number; // Tiempo de expiración en segundos
+}
+
+/**
+ * Información del usuario en respuesta de autenticación
+ */
+export interface AuthUserResponse {
+  id: string;
+  email: string;
+  username: string;
+  role: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  avatarUrl?: string | null;
+  isEmailVerified: boolean;
+}
+
+/**
+ * Información de sesión en respuesta de autenticación
+ */
+export interface SessionResponse {
+  id: string;
+  deviceType?: string;
+  deviceName?: string;
+  expiresAt: Date;
+}
+
+/**
+ * Respuesta completa de autenticación (login/register)
+ */
+export interface AuthResponse {
+  user: AuthUserResponse;
+  tokens: TokenPair;
+  session?: SessionResponse;
+}
+
+/**
+ * Payload del JWT (contenido del access token)
+ */
+export interface JwtPayload {
+  id: string;
+  sub: string; // user id
+  email: string;
+  username: string;
+  role: string;
+  isActive: boolean;
+  sessionId?: string;
+  iat?: number; // Issued at (timestamp)
+  exp?: number; // Expiration time (timestamp)
+}
+
+/**
+ * Información detallada de sesión
+ */
+export interface SessionInfo {
+  id: string;
+  userId: string;
+  deviceType?: string;
+  deviceName?: string;
+  os?: string;
+  browser?: string;
+  ipAddress?: string;
+  lastActivityAt: Date;
+  expiresAt: Date;
+  isActive: boolean;
+  createdAt: Date;
+}
+
+/**
+ * Información del dispositivo
+ */
+export interface DeviceInfo {
+  deviceId?: string;
+  deviceType?: 'mobile' | 'desktop' | 'tablet' | 'tv' | 'unknown';
+  deviceName?: string;
+  os?: string;
+  browser?: string;
+}
+
+/**
+ * Perfil de OAuth
+ */
+export interface OAuthProfile {
+  id: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  displayName?: string;
+  photos?: { value: string }[];
+  provider: string;
+}
+
+// ============================================================================
+// ENUMS - FROM AUTH.md (Prisma Models)
+// ============================================================================
+
+export enum UserStatus {
+  ACTIVE = 'active',
+  INACTIVE = 'inactive',
+  SUSPENDED = 'suspended',
+  BANNED = 'banned',
+  DELETED = 'deleted',
+}
+
+export enum Gender {
+  MALE = 'male',
+  FEMALE = 'female',
+  OTHER = 'other',
+  PREFER_NOT_TO_SAY = 'prefer_not_to_say',
+}
+
+export enum SubscriptionTier {
+  FREE = 'free',
+  BASIC = 'basic',
+  PREMIUM = 'premium',
+  PRO = 'pro',
+}
+
+export enum DeviceType {
+  MOBILE = 'mobile',
+  DESKTOP = 'desktop',
+  TABLET = 'tablet',
+  TV = 'tv',
+  UNKNOWN = 'unknown',
+}
+
+export enum TokenType {
+  EMAIL_VERIFICATION = 'email_verification',
+  PASSWORD_RESET = 'password_reset',
+  INVITATION = 'invitation',
+  MAGIC_LINK = 'magic_link',
+  TWOFA = 'twofa',
+  API_KEY = 'api_key',
+}
+
+// ============================================================================
+// LEGACY TYPES (Mantenidos para compatibilidad)
+// ============================================================================
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -12,9 +231,6 @@ export interface AuthUser {
   refreshToken: string;
   expiresAt: string;
 }
-
-// UserRole is exported from user.types
-import type { UserRole } from './entities/user.types';
 
 export interface LoginCredentials {
   email: string;
@@ -53,22 +269,26 @@ export interface AuthContextValue extends AuthState {
   updateUser: (user: Partial<AuthUser>) => void;
 }
 
+// Deprecated: Use ForgotPasswordDto
 export interface ForgotPasswordDTO {
   email: string;
 }
 
+// Deprecated: Use ResetPasswordDto
 export interface ResetPasswordDTO {
   token: string;
   password: string;
   confirmPassword: string;
 }
 
+// Deprecated: Use ChangePasswordDto
 export interface ChangePasswordDTO {
   currentPassword: string;
   newPassword: string;
   confirmPassword: string;
 }
 
+// Deprecated: Use VerifyEmailDto
 export interface VerifyEmailDTO {
   token: string;
 }
@@ -182,4 +402,93 @@ export interface TrustedDevice {
   deviceType: string;
   lastUsed: string;
   addedAt: string;
+}
+
+// ============================================================================
+// API RESPONSE TYPES
+// ============================================================================
+
+/**
+ * Respuesta estándar de la API
+ */
+export interface ApiResponse<T = unknown> {
+  success: boolean;
+  data?: T;
+  message?: string;
+  error?: ApiError;
+}
+
+/**
+ * Error de API
+ */
+export interface ApiError {
+  statusCode: number;
+  message: string;
+  error: string;
+  details?: Record<string, unknown>;
+}
+
+/**
+ * Respuesta de login/register exitoso
+ */
+export type LoginResponse = AuthResponse;
+export type RegisterResponse = AuthResponse;
+
+/**
+ * Respuesta de refresh token
+ */
+export type RefreshTokenResponse = TokenPair;
+
+/**
+ * Respuesta de logout
+ */
+export interface LogoutResponse {
+  message: string;
+}
+
+/**
+ * Respuesta de cambio de contraseña
+ */
+export interface PasswordChangeResponse {
+  message: string;
+}
+
+/**
+ * Respuesta de solicitud de recuperación de contraseña
+ */
+export interface ForgotPasswordResponse {
+  message: string;
+}
+
+/**
+ * Respuesta de restablecimiento de contraseña
+ */
+export interface ResetPasswordResponse {
+  message: string;
+}
+
+/**
+ * Respuesta de verificación de email
+ */
+export interface EmailVerificationResponse {
+  message: string;
+}
+
+/**
+ * Respuesta de solicitud de verificación de email
+ */
+export interface RequestEmailVerificationResponse {
+  message: string;
+}
+
+/**
+ * Respuesta de obtener sesiones activas
+ */
+export type SessionsResponse = SessionInfo[];
+
+/**
+ * Respuesta de revocar sesión
+ */
+export interface RevokeSessionResponse {
+  message: string;
 }

@@ -2,42 +2,60 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { useAuthContext } from '@/contexts/AuthContext';
+import { GuestGuard } from '@/components/common/AuthGuard';
 
-export default function LoginPage() {
+function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { login, loginWithGoogle, loginWithFacebook, isLoading, error, clearError } =
+    useAuthContext();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [localError, setLocalError] = useState('');
+
+  const displayError = localError || error;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    setIsLoading(true);
+    setLocalError('');
+    clearError();
 
-    // Simulate API call
-    setTimeout(() => {
-      if (email && password) {
-        console.log('Login successful');
-        // Redirect to dashboard
-      } else {
-        setError('Por favor completa todos los campos');
-      }
-      setIsLoading(false);
-    }, 1500);
+    if (!email || !password) {
+      setLocalError('Por favor completa todos los campos');
+      return;
+    }
+
+    try {
+      await login({ email, password });
+
+      // Redirigir después del login exitoso
+      const returnUrl = searchParams.get('returnUrl');
+      router.push(returnUrl || '/');
+    } catch (err) {
+      // El error ya se maneja en el contexto
+      console.error('Login failed:', err);
+    }
   };
 
-  const handleSocialLogin = (provider: string) => {
-    console.log(`Login with ${provider}`);
+  const handleGoogleLogin = () => {
+    loginWithGoogle();
+  };
+
+  const handleFacebookLogin = () => {
+    loginWithFacebook();
   };
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-zinc-950 via-zinc-900 to-black p-4">
       <div className="w-full max-w-md">
         {/* Card */}
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 backdrop-blur-xl p-8 shadow-2xl">
+        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-8 shadow-2xl backdrop-blur-xl">
           {/* Header */}
           <div className="mb-8 text-center">
             <div className="mb-4 flex justify-center">
@@ -45,19 +63,17 @@ export default function LoginPage() {
                 <Lock className="h-8 w-8 text-white" />
               </div>
             </div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
+            <h1 className="bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-3xl font-bold text-transparent">
               Iniciar Sesión
             </h1>
-            <p className="mt-2 text-sm text-zinc-400">
-              Bienvenido de vuelta a ANESMA
-            </p>
+            <p className="mt-2 text-sm text-zinc-400">Bienvenido de vuelta a ANESMA</p>
           </div>
 
           {/* Error Message */}
-          {error && (
-            <div className="mb-6 flex items-center gap-2 rounded-xl bg-red-500/10 border border-red-500/50 p-4">
-              <AlertCircle className="h-5 w-5 text-red-500 flex-shrink-0" />
-              <p className="text-sm text-red-400">{error}</p>
+          {displayError && (
+            <div className="mb-6 flex items-center gap-2 rounded-xl border border-red-500/50 bg-red-500/10 p-4">
+              <AlertCircle className="h-5 w-5 flex-shrink-0 text-red-500" />
+              <p className="text-sm text-red-400">{displayError}</p>
             </div>
           )}
 
@@ -65,8 +81,9 @@ export default function LoginPage() {
           <div className="mb-6 space-y-3">
             <button
               type="button"
-              onClick={() => handleSocialLogin('google')}
-              className="w-full flex items-center justify-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800/50 px-4 py-3 text-sm font-medium text-white hover:bg-zinc-800 transition-colors"
+              onClick={handleGoogleLogin}
+              disabled={isLoading}
+              className="flex w-full items-center justify-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800/50 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50"
             >
               <svg className="h-5 w-5" viewBox="0 0 24 24">
                 <path
@@ -91,8 +108,9 @@ export default function LoginPage() {
 
             <button
               type="button"
-              onClick={() => handleSocialLogin('facebook')}
-              className="w-full flex items-center justify-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800/50 px-4 py-3 text-sm font-medium text-white hover:bg-zinc-800 transition-colors"
+              onClick={handleFacebookLogin}
+              disabled={isLoading}
+              className="flex w-full items-center justify-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800/50 px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50"
             >
               <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
@@ -115,19 +133,20 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-4" suppressHydrationWarning>
             {/* Email Field */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-zinc-300 mb-2">
+              <label htmlFor="email" className="mb-2 block text-sm font-medium text-zinc-300">
                 Correo Electrónico
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-zinc-500" />
+                <Mail className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-zinc-500" />
                 <input
                   id="email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="tu@email.com"
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-800/50 pl-10 pr-4 py-3 text-white placeholder-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all"
+                  className="w-full rounded-xl border border-zinc-700 bg-zinc-800/50 py-3 pr-4 pl-10 text-white placeholder-zinc-500 transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none"
                   required
+                  disabled={isLoading}
                   suppressHydrationWarning
                 />
               </div>
@@ -135,38 +154,35 @@ export default function LoginPage() {
 
             {/* Password Field */}
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-zinc-300 mb-2">
+              <label htmlFor="password" className="mb-2 block text-sm font-medium text-zinc-300">
                 Contraseña
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-zinc-500" />
+                <Lock className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-zinc-500" />
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-800/50 pl-10 pr-12 py-3 text-white placeholder-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all"
+                  className="w-full rounded-xl border border-zinc-700 bg-zinc-800/50 py-3 pr-12 pl-10 text-white placeholder-zinc-500 transition-all focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none"
                   required
+                  disabled={isLoading}
                   suppressHydrationWarning
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-500 transition-colors hover:text-zinc-300"
                 >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
             </div>
 
             {/* Remember Me & Forgot Password */}
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className="flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
                   checked={rememberMe}
@@ -177,7 +193,7 @@ export default function LoginPage() {
               </label>
               <Link
                 href="/forgot-password"
-                className="text-sm text-purple-400 hover:text-purple-300 transition-colors"
+                className="text-sm text-purple-400 transition-colors hover:text-purple-300"
               >
                 ¿Olvidaste tu contraseña?
               </Link>
@@ -187,11 +203,11 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-4 py-3 font-semibold text-white hover:from-purple-500 hover:to-blue-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-purple-500/50"
+              className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-4 py-3 font-semibold text-white shadow-lg shadow-purple-500/25 transition-all duration-300 hover:from-purple-500 hover:to-blue-500 focus:ring-2 focus:ring-purple-500/50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isLoading ? (
                 <span className="flex items-center justify-center gap-2">
-                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                  <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24">
                     <circle
                       className="opacity-25"
                       cx="12"
@@ -221,7 +237,7 @@ export default function LoginPage() {
               ¿No tienes una cuenta?{' '}
               <Link
                 href="/register"
-                className="font-semibold text-purple-400 hover:text-purple-300 transition-colors"
+                className="font-semibold text-purple-400 transition-colors hover:text-purple-300"
               >
                 Regístrate gratis
               </Link>
@@ -233,16 +249,28 @@ export default function LoginPage() {
         <div className="mt-8 text-center">
           <p className="text-xs text-zinc-500">
             Al continuar, aceptas nuestros{' '}
-            <Link href="/terminos" className="text-zinc-400 hover:text-zinc-300 underline">
+            <Link href="/terminos" className="text-zinc-400 underline hover:text-zinc-300">
               Términos de Servicio
             </Link>{' '}
             y{' '}
-            <Link href="/privacidad" className="text-zinc-400 hover:text-zinc-300 underline">
+            <Link href="/privacidad" className="text-zinc-400 underline hover:text-zinc-300">
               Política de Privacidad
             </Link>
           </p>
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Login Page - Protegida con GuestGuard
+ * Solo accesible para usuarios NO autenticados
+ */
+export default function LoginPage() {
+  return (
+    <GuestGuard redirectTo="/">
+      <LoginForm />
+    </GuestGuard>
   );
 }

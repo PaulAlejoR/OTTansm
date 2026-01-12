@@ -24,7 +24,6 @@ import {
   ChevronUp,
   Send,
 } from 'lucide-react';
-import Footer from '@/components/layout/Footer';
 
 interface PageProps {
   params: Promise<{
@@ -112,8 +111,7 @@ export default function VideoPage({ params }: PageProps) {
       id: 4,
       author: 'Juan López',
       avatar: 'JL',
-      content:
-        '¿Cuándo subirán la segunda parte? Quedé fascinado con este episodio.',
+      content: '¿Cuándo subirán la segunda parte? Quedé fascinado con este episodio.',
       timestamp: 'hace 1 día',
       likes: 92,
       replies: 5,
@@ -203,7 +201,7 @@ export default function VideoPage({ params }: PageProps) {
                   <div className="mb-4 text-6xl font-bold text-white/20">VIDEO #{id}</div>
                   <button
                     onClick={() => setIsPlaying(!isPlaying)}
-                    className="flex items-center gap-3 rounded-full bg-red-600 px-8 py-4 text-lg font-semibold text-white transition-all hover:bg-red-500 hover:scale-105"
+                    className="flex items-center gap-3 rounded-full bg-red-600 px-8 py-4 text-lg font-semibold text-white transition-all hover:scale-105 hover:bg-red-500"
                   >
                     {isPlaying ? (
                       <>
@@ -221,7 +219,7 @@ export default function VideoPage({ params }: PageProps) {
               </div>
 
               {/* Video Controls */}
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-4">
+              <div className="absolute right-0 bottom-0 left-0 bg-gradient-to-t from-black/90 to-transparent p-4">
                 <div className="mb-2 h-1 w-full rounded-full bg-zinc-700">
                   <div className="h-full w-1/3 rounded-full bg-red-600" />
                 </div>
@@ -313,15 +311,10 @@ export default function VideoPage({ params }: PageProps) {
                     {videoData.channelAvatar}
                   </Link>
                   <div>
-                    <Link
-                      href={`/canal/${id}`}
-                      className="font-semibold hover:text-red-500"
-                    >
+                    <Link href={`/canal/${id}`} className="font-semibold hover:text-red-500">
                       {videoData.channel}
                     </Link>
-                    <p className="text-sm text-zinc-400">
-                      {videoData.subscribers} suscriptores
-                    </p>
+                    <p className="text-sm text-zinc-400">{videoData.subscribers} suscriptores</p>
                   </div>
                 </div>
                 <button className="rounded-full bg-red-600 px-6 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-500">
@@ -375,7 +368,7 @@ export default function VideoPage({ params }: PageProps) {
                   <select
                     value={sortComments}
                     onChange={(e) => setSortComments(e.target.value as 'top' | 'newest')}
-                    className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20"
+                    className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1 text-sm focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none"
                   >
                     <option value="top">Principales</option>
                     <option value="newest">Más recientes</option>
@@ -466,13 +459,13 @@ export default function VideoPage({ params }: PageProps) {
                 <Link
                   key={video.id}
                   href={`/video/${video.id}`}
-                  className="group flex gap-3 rounded-lg transition-all hover:bg-zinc-900/50 p-2 -m-2"
+                  className="group -m-2 flex gap-3 rounded-lg p-2 transition-all hover:bg-zinc-900/50"
                 >
                   <div className="relative h-24 w-40 flex-shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-blue-600 to-purple-600">
                     <div className="flex h-full items-center justify-center text-2xl font-bold text-white/50">
                       {video.thumbnail}
                     </div>
-                    <div className="absolute bottom-1 right-1 rounded bg-black/80 px-1 py-0.5 text-xs font-semibold text-white">
+                    <div className="absolute right-1 bottom-1 rounded bg-black/80 px-1 py-0.5 text-xs font-semibold text-white">
                       {video.duration}
                     </div>
                   </div>
@@ -493,16 +486,13 @@ export default function VideoPage({ params }: PageProps) {
                 <Flag className="h-5 w-5" />
                 <div>
                   <div className="font-semibold">Reportar contenido</div>
-                  <div className="text-xs text-zinc-400">
-                    Si encuentras algo inapropiado
-                  </div>
+                  <div className="text-xs text-zinc-400">Si encuentras algo inapropiado</div>
                 </div>
               </button>
             </div>
           </div>
         </div>
       </div>
-      <Footer />
     </div>
   );
 }

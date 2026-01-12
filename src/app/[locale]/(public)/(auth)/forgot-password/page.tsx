@@ -1,33 +1,37 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Mail, Lock, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { useAuthContext } from '@/contexts/AuthContext';
+import { GuestGuard } from '@/components/common/AuthGuard';
 
-export default function ForgotPassword() {
+function ForgotPasswordForm() {
+  const { forgotPassword, isLoading, error, clearError } = useAuthContext();
+
   const [email, setEmail] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [localError, setLocalError] = useState('');
+
+  const displayError = localError || error;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    setIsLoading(true);
+    setLocalError('');
+    clearError();
 
-    // Simulate API call
-    setTimeout(() => {
-      if (email && email.includes('@')) {
-        setIsSubmitted(true);
-      } else {
-        setError('Por favor ingresa un correo electrónico válido');
-      }
-      setIsLoading(false);
-    }, 1500);
-  };
+    if (!email || !email.includes('@')) {
+      setLocalError('Por favor ingresa un correo electrónico válido');
+      return;
+    }
 
-  const handleBackToLogin = () => {
-    // Navigate to login page
-    console.log('Navigate to login');
+    try {
+      await forgotPassword({ email });
+      setIsSubmitted(true);
+    } catch (err) {
+      // El error ya se maneja en el contexto
+      console.error('Forgot password failed:', err);
+    }
   };
 
   if (isSubmitted) {
@@ -64,13 +68,13 @@ export default function ForgotPassword() {
               </div>
 
               {/* Primary Button */}
-              <button
-                onClick={handleBackToLogin}
+              <Link
+                href="/login"
                 className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#0066CC] to-[#004C99] px-5 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_25px_-5px_rgba(0,102,204,0.4)] focus:ring-4 focus:ring-[#0066CC]/30 focus:outline-none active:translate-y-0"
               >
                 <ArrowLeft className="h-4 w-4" strokeWidth={2.5} />
                 Volver a Inicio de Sesión
-              </button>
+              </Link>
             </div>
           </div>
 
@@ -133,22 +137,23 @@ export default function ForgotPassword() {
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
-                    setError('');
+                    setLocalError('');
                   }}
                   placeholder="tu@email.com"
-                  className={`w-full rounded-xl border-2 bg-white py-3.5 pr-4 pl-12 text-base text-[#111827] placeholder-[#9CA3AF] transition-all duration-200 focus:outline-none dark:bg-[#252D38] dark:text-[#F9FAFB] ${
-                    error
+                  disabled={isLoading}
+                  className={`w-full rounded-xl border-2 bg-white py-3.5 pr-4 pl-12 text-base text-[#111827] placeholder-[#9CA3AF] transition-all duration-200 focus:outline-none disabled:opacity-50 dark:bg-[#252D38] dark:text-[#F9FAFB] ${
+                    displayError
                       ? 'border-[#F44336] focus:border-[#F44336] focus:ring-4 focus:ring-[#F44336]/20'
                       : 'border-[#E5E7EB] hover:border-[#D1D5DB] focus:border-[#0066CC] focus:ring-4 focus:ring-[#0066CC]/20 dark:border-[#374151] dark:hover:border-[#4B5563] dark:focus:border-[#3385D6] dark:focus:ring-[#0066CC]/30'
                   }`}
                   required
-                  aria-describedby={error ? 'email-error' : undefined}
-                  aria-invalid={error ? 'true' : 'false'}
+                  aria-describedby={displayError ? 'email-error' : undefined}
+                  aria-invalid={displayError ? 'true' : 'false'}
                 />
               </div>
 
               {/* Error Message */}
-              {error && (
+              {displayError && (
                 <p
                   id="email-error"
                   className="flex items-center gap-1.5 text-sm font-medium text-[#F44336]"
@@ -161,7 +166,7 @@ export default function ForgotPassword() {
                       clipRule="evenodd"
                     />
                   </svg>
-                  {error}
+                  {displayError}
                 </p>
               )}
             </div>
@@ -210,13 +215,13 @@ export default function ForgotPassword() {
 
           {/* Divider & Back Link */}
           <div className="mt-8 border-t border-[#F3F4F6] pt-8 transition-colors duration-300 dark:border-[#374151]">
-            <button
-              onClick={handleBackToLogin}
+            <Link
+              href="/login"
               className="flex w-full items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold text-[#0066CC] transition-all duration-200 hover:gap-3 hover:text-[#004C99] focus:ring-2 focus:ring-[#0066CC]/20 focus:outline-none dark:text-[#3385D6] dark:hover:text-[#0066CC]"
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={2.5} />
               Volver a Inicio de Sesión
-            </button>
+            </Link>
           </div>
         </div>
 
@@ -232,5 +237,17 @@ export default function ForgotPassword() {
         </p>
       </div>
     </div>
+  );
+}
+
+/**
+ * Forgot Password Page - Protegida con GuestGuard
+ * Solo accesible para usuarios NO autenticados
+ */
+export default function ForgotPasswordPage() {
+  return (
+    <GuestGuard redirectTo="/">
+      <ForgotPasswordForm />
+    </GuestGuard>
   );
 }

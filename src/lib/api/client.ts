@@ -68,8 +68,22 @@ export class ApiClient {
       const result = await response.json();
 
       if (!response.ok) {
+        // Extraer mensaje de error del backend
+        let errorMessage = result.error?.message || result.message || 'Error en la solicitud';
+
+        // Mensajes específicos para códigos HTTP comunes
+        if (response.status === 409) {
+          errorMessage = result.error?.message || result.message || 'El recurso ya existe';
+        } else if (response.status === 404) {
+          errorMessage = result.error?.message || result.message || 'Recurso no encontrado';
+        } else if (response.status === 401) {
+          errorMessage = result.error?.message || result.message || 'No autorizado';
+        } else if (response.status === 403) {
+          errorMessage = result.error?.message || result.message || 'Acceso denegado';
+        }
+
         throw new AppError(
-          result.error?.message || 'Error en la solicitud',
+          errorMessage,
           result.error?.code || ERROR_CODES.INTERNAL_ERROR,
           response.status,
           result.error?.details

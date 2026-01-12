@@ -15,8 +15,18 @@ export * from './search.types';
 // Video Player
 export * from './player.types';
 
-// Analytics
-export * from './analytics.types';
+// Analytics - excluir DeviceType que ya está en auth.types
+export {
+  type AnalyticsEvent,
+  EventType,
+  type EventContext,
+  type PageContext,
+  type DeviceContext,
+  type UserContext,
+  type SessionContext,
+  type LocationContext,
+  type PerformanceMetrics,
+} from './analytics.types';
 
 // Downloads & Offline
 export * from './download.types';
@@ -30,8 +40,22 @@ export * from './social.types';
 // Re-export all entity types
 export * from './entities';
 
-// Re-export all API types
-export * from './api';
+// Re-export all API types - excluir conflictos con auth.types
+export {
+  type PaginatedResponse,
+  type Pagination,
+  type ApiResponseError,
+  HttpStatus,
+  type ApiRequestConfig,
+  type QueryParams,
+  type UploadProgress,
+  type PaginationParams,
+  type PaginationMeta,
+  type PaginatedData,
+  type CursorPaginationParams,
+  type CursorPaginationMeta,
+  type CursorPaginatedData,
+} from './api';
 
 // Re-export all form types
 export * from './form';
