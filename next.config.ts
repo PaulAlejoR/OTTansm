@@ -78,7 +78,10 @@ const nextConfig: NextConfig = {
   },
 
   // Turbopack config (reemplaza webpack en Next.js 16)
-  turbopack: {},
+  turbopack: {
+    // Especifica el directorio raíz del proyecto para evitar conflictos con múltiples lockfiles
+    root: __dirname,
+  },
 
   // Variables de entorno públicas
   env: {
