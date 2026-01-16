@@ -49,6 +49,11 @@ export default function PlaylistDetailPage({ params }: { params: Promise<{ id: s
   const videos = videosData?.data || [];
   const videosMeta = videosData?.meta;
 
+  // Calculate total duration from all videos
+  const totalDuration = videos.reduce((sum, item) => {
+    return sum + (item.video?.duration || 0);
+  }, 0);
+
   const handleRemoveVideo = async (videoId: string, title: string) => {
     if (confirm(`¿Eliminar "${title}" de esta playlist?`)) {
       try {
@@ -229,7 +234,7 @@ export default function PlaylistDetailPage({ params }: { params: Promise<{ id: s
             <p className="text-sm text-zinc-400">Duración Total</p>
             <p className="mt-1 font-medium text-white flex items-center gap-1">
               <Clock className="h-4 w-4" />
-              {(playlist as { totalDuration?: number }).totalDuration ? formatDuration((playlist as { totalDuration?: number }).totalDuration!) : 'N/A'}
+              {totalDuration > 0 ? formatDuration(totalDuration) : 'N/A'}
             </p>
           </div>
           {playlist.description && (
