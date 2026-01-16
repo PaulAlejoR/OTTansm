@@ -229,7 +229,7 @@ export default function PlaylistDetailPage({ params }: { params: Promise<{ id: s
             <p className="text-sm text-zinc-400">Duración Total</p>
             <p className="mt-1 font-medium text-white flex items-center gap-1">
               <Clock className="h-4 w-4" />
-              {playlist.totalDuration ? formatDuration(playlist.totalDuration) : 'N/A'}
+              {(playlist as { totalDuration?: number }).totalDuration ? formatDuration((playlist as { totalDuration?: number }).totalDuration!) : 'N/A'}
             </p>
           </div>
           {playlist.description && (
@@ -310,8 +310,8 @@ export default function PlaylistDetailPage({ params }: { params: Promise<{ id: s
                     {video.video?.duration && (
                       <span>{formatDuration(video.video.duration)}</span>
                     )}
-                    {video.video?.viewCount !== undefined && (
-                      <span>{video.video.viewCount.toLocaleString()} vistas</span>
+                    {video.video?.viewsCount !== undefined && (
+                      <span>{video.video.viewsCount.toLocaleString()} vistas</span>
                     )}
                   </div>
                 </div>

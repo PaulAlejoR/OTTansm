@@ -18,7 +18,12 @@ import {
   Sparkles,
   XCircle,
   CheckCircle,
+  ChevronRight,
+  History,
+  FileQuestion,
+  PieChart,
 } from 'lucide-react';
+import Link from 'next/link';
 import {
   useAdminSearchStats,
   useAdminSearchAnalytics,
@@ -149,6 +154,65 @@ export default function AdminSearchPage() {
             Reindexar
           </button>
         </div>
+      </div>
+
+      {/* Quick Navigation */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Link
+          href="/admin/search/trending"
+          className="group flex items-center gap-4 rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 transition-colors hover:border-purple-500/50 hover:bg-zinc-800/50"
+        >
+          <div className="rounded-lg bg-gradient-to-br from-purple-600 to-pink-600 p-3">
+            <TrendingUp className="h-5 w-5 text-white" />
+          </div>
+          <div className="flex-1">
+            <p className="font-medium text-white">Trending</p>
+            <p className="text-sm text-zinc-400">Búsquedas populares</p>
+          </div>
+          <ChevronRight className="h-5 w-5 text-zinc-500 transition-colors group-hover:text-purple-400" />
+        </Link>
+
+        <Link
+          href="/admin/search/analytics"
+          className="group flex items-center gap-4 rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 transition-colors hover:border-purple-500/50 hover:bg-zinc-800/50"
+        >
+          <div className="rounded-lg bg-gradient-to-br from-blue-600 to-cyan-600 p-3">
+            <PieChart className="h-5 w-5 text-white" />
+          </div>
+          <div className="flex-1">
+            <p className="font-medium text-white">Analytics</p>
+            <p className="text-sm text-zinc-400">Análisis detallado</p>
+          </div>
+          <ChevronRight className="h-5 w-5 text-zinc-500 transition-colors group-hover:text-purple-400" />
+        </Link>
+
+        <Link
+          href="/admin/search/no-results"
+          className="group flex items-center gap-4 rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 transition-colors hover:border-purple-500/50 hover:bg-zinc-800/50"
+        >
+          <div className="rounded-lg bg-gradient-to-br from-red-600 to-orange-600 p-3">
+            <FileQuestion className="h-5 w-5 text-white" />
+          </div>
+          <div className="flex-1">
+            <p className="font-medium text-white">Sin Resultados</p>
+            <p className="text-sm text-zinc-400">Queries fallidos</p>
+          </div>
+          <ChevronRight className="h-5 w-5 text-zinc-500 transition-colors group-hover:text-purple-400" />
+        </Link>
+
+        <Link
+          href="/admin/search/history"
+          className="group flex items-center gap-4 rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 transition-colors hover:border-purple-500/50 hover:bg-zinc-800/50"
+        >
+          <div className="rounded-lg bg-gradient-to-br from-green-600 to-emerald-600 p-3">
+            <History className="h-5 w-5 text-white" />
+          </div>
+          <div className="flex-1">
+            <p className="font-medium text-white">Historial</p>
+            <p className="text-sm text-zinc-400">Gestión de historial</p>
+          </div>
+          <ChevronRight className="h-5 w-5 text-zinc-500 transition-colors group-hover:text-purple-400" />
+        </Link>
       </div>
 
       {/* Stats Cards */}
