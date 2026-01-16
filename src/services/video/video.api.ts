@@ -81,7 +81,8 @@ export const videoApi = {
       '/videos',
       toQueryParams(params)
     );
-    return extractData(response);
+    // El backend ya devuelve {data: [], meta: {}} directamente
+    return response as unknown as PaginatedVideosResponse;
   },
 
   /**
@@ -93,7 +94,7 @@ export const videoApi = {
       '/videos/trending',
       toQueryParams(params)
     );
-    return extractData(response);
+    return response as unknown as TrendingVideosResponse;
   },
 
   /**
@@ -105,7 +106,7 @@ export const videoApi = {
       '/videos/search',
       toQueryParams(params)
     );
-    return extractData(response);
+    return response as unknown as SearchVideosResponse;
   },
 
   /**
@@ -114,7 +115,7 @@ export const videoApi = {
    */
   async getVideoBySlug(slug: string): Promise<Video> {
     const response = await videoApiClient.get<Video>(`/videos/slug/${slug}`);
-    return extractData(response);
+    return response as unknown as Video;
   },
 
   /**
@@ -123,7 +124,7 @@ export const videoApi = {
    */
   async getVideoById(id: string): Promise<Video> {
     const response = await videoApiClient.get<Video>(`/videos/${id}`);
-    return extractData(response);
+    return response as unknown as Video;
   },
 
   /**
@@ -135,7 +136,7 @@ export const videoApi = {
       `/videos/${id}/related`,
       toQueryParams(params)
     );
-    return extractData(response);
+    return response as unknown as VideoSummary[];
   },
 
   /**
@@ -144,7 +145,7 @@ export const videoApi = {
    */
   async getVideoQualities(id: string): Promise<VideoFile[]> {
     const response = await videoApiClient.get<VideoFile[]>(`/videos/${id}/qualities`);
-    return extractData(response);
+    return response as unknown as VideoFile[];
   },
 
   /**

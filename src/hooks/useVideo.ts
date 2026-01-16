@@ -109,6 +109,18 @@ export function useVideo(idOrSlug: string) {
 }
 
 /**
+ * Hook para obtener video por slug
+ */
+export function useVideoBySlug(slug: string) {
+  return useQuery({
+    queryKey: videoKeys.detail(slug),
+    queryFn: () => videoService.getVideoBySlug(slug),
+    enabled: !!slug,
+    staleTime: 1000 * 60 * 5, // 5 minutos
+  });
+}
+
+/**
  * Hook para obtener video preparado para el player
  */
 export function useVideoPlayer(id: string) {

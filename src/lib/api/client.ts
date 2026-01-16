@@ -23,6 +23,10 @@ export class ApiClient {
    */
   setAuthToken(token: string) {
     this.defaultHeaders['Authorization'] = `Bearer ${token}`;
+    console.log('[ApiClient] Token set, defaultHeaders:', {
+      hasAuth: !!this.defaultHeaders['Authorization'],
+      authPreview: this.defaultHeaders['Authorization'].substring(0, 30) + '...',
+    });
   }
 
   /**
@@ -47,6 +51,14 @@ export class ApiClient {
       ...config?.headers,
     };
 
+    // Debug: Log request details
+    console.log('[ApiClient] Request:', {
+      method,
+      url,
+      hasAuthHeader: !!headers['Authorization'],
+      authHeader: headers['Authorization'] ? headers['Authorization'].substring(0, 30) + '...' : 'NONE',
+    });
+
     try {
       const options: RequestInit = {
         method,
@@ -65,9 +77,32 @@ export class ApiClient {
       }
 
       const response = await fetch(url, options);
+      
+      // Log response status
+      console.log('[ApiClient] Response:', {
+        status: response.status,
+        statusText: response.statusText,
+        url,
+        ok: response.ok,
+        headers: Object.fromEntries(response.headers.entries()),
+      });
+
       const result = await response.json();
 
       if (!response.ok) {
+        // No mostrar error para logout - es esperado cuando no hay backend
+        const isLogoutRequest = url.includes('/auth/logout');
+        
+        if (!isLogoutRequest) {
+          console.error('[ApiClient] Error response:', {
+            status: response.status,
+            statusText: response.statusText,
+            url,
+            result,
+            headers: Object.fromEntries(response.headers.entries()),
+          });
+        }
+
         // Extraer mensaje de error del backend
         let errorMessage = result.error?.message || result.message || 'Error en la solicitud';
 
@@ -123,20 +158,27 @@ export class ApiClient {
         ).toString()
       : '';
 
-    return this.request<T>('GET', endpoint + queryString, undefined, config);
+    const fullUrl = endpoint + queryString;
+
+
+    return this.request<T>('GET', fullUrl, undefined, config);
   }
 
   /**
    * POST request
    */
-  async post<T>(endpoint: string, data?: unknown, config?: RequestConfig): Promise<ApiResponse<T>> {
-    return this.request<T>('POST', endpoint, data, config);
+  async post<T>(endpoint: string, data?: unknown, config?: RequestConfig): Promise<ApiResponse<T>> {    console.log('🔍 [ApiClient] POST request to:', `${this.baseUrl}${endpoint}`);
+    console.log('🔍 [ApiClient] POST Headers:', this.defaultHeaders);
+    console.log('🔍 [ApiClient] POST Data:', data);    return this.request<T>('POST', endpoint, data, config);
   }
 
   /**
    * PUT request
    */
   async put<T>(endpoint: string, data?: unknown, config?: RequestConfig): Promise<ApiResponse<T>> {
+    console.log('🔍 [ApiClient] PUT request to:', `${this.baseUrl}${endpoint}`);
+    console.log('🔍 [ApiClient] PUT Headers:', this.defaultHeaders);
+    console.log('🔍 [ApiClient] PUT Data:', data);
     return this.request<T>('PUT', endpoint, data, config);
   }
 

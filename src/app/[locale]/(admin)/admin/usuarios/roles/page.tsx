@@ -1,97 +1,113 @@
 'use client';
 
 import Link from 'next/link';
-import { Shield, Plus, Search, Edit, Trash2, Users, CheckCircle, X } from 'lucide-react';
-import { useState } from 'react';
+import { Shield, Plus, Search, Edit, Trash2, Users, CheckCircle, X, Loader2 } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { useRoles, useDeleteRole } from '@/hooks/useUserAdmin';
+import type { Role } from '@/types/user.types';
+
+// Colores para roles
+const roleColors: Record<string, string> = {
+  admin: 'from-red-600 to-orange-600',
+  superadmin: 'from-red-600 to-orange-600',
+  moderator: 'from-purple-600 to-pink-600',
+  editor: 'from-blue-600 to-cyan-600',
+  creator: 'from-green-600 to-emerald-600',
+  analyst: 'from-yellow-600 to-orange-600',
+  premium: 'from-amber-600 to-yellow-600',
+  user: 'from-zinc-600 to-zinc-500',
+  default: 'from-blue-600 to-cyan-600',
+};
+
+// Helper para obtener color del rol
+function getRoleColor(roleName: string): string {
+  const key = roleName.toLowerCase().replace(/\s+/g, '');
+  return roleColors[key] || roleColors.default;
+}
 
 export default function RolesPage() {
   const [searchQuery, setSearchQuery] = useState('');
 
+  // Hooks para datos
+  const { data: rolesData, isLoading, error, refetch } = useRoles();
+  const deleteRoleMutation = useDeleteRole();
+
+  // Debug
+  useEffect(() => {
+    console.log('Roles data:', rolesData);
+  }, [rolesData]);
+
+  const roles = rolesData ?? [];
+
+  // Filtrar roles
+  const filteredRoles = useMemo(() => {
+    if (!searchQuery) return roles;
+    return roles.filter((role: Role) =>
+      role.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (role.description?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false)
+    );
+  }, [roles, searchQuery]);
+
+  // Stats calculados
   const stats = [
-    { name: 'Total Roles', value: '8', color: 'from-purple-600 to-pink-600', icon: Shield },
-    { name: 'Roles Activos', value: '7', color: 'from-green-600 to-emerald-600', icon: CheckCircle },
-    { name: 'Usuarios Asignados', value: '12,458', color: 'from-blue-600 to-cyan-600', icon: Users },
-  ];
-
-  const roles = [
-    {
-      id: 1,
-      name: 'Super Administrador',
-      description: 'Acceso total al sistema',
-      users: 2,
-      permissions: 45,
-      color: 'from-red-600 to-orange-600',
-      status: 'Activo',
+    { 
+      name: 'Total Roles', 
+      value: roles.length.toString(), 
+      color: 'from-purple-600 to-pink-600', 
+      icon: Shield 
     },
-    {
-      id: 2,
-      name: 'Administrador',
-      description: 'Gestión completa de contenido y usuarios',
-      users: 5,
-      permissions: 35,
-      color: 'from-purple-600 to-pink-600',
-      status: 'Activo',
+    { 
+      name: 'Roles Activos', 
+      value: roles.filter((r: Role) => r.isActive !== false).length.toString(), 
+      color: 'from-green-600 to-emerald-600', 
+      icon: CheckCircle 
     },
-    {
-      id: 3,
-      name: 'Editor de Contenido',
-      description: 'Crear, editar y publicar contenido',
-      users: 12,
-      permissions: 20,
-      color: 'from-blue-600 to-cyan-600',
-      status: 'Activo',
-    },
-    {
-      id: 4,
-      name: 'Moderador',
-      description: 'Moderar comentarios y reportes',
-      users: 8,
-      permissions: 15,
-      color: 'from-green-600 to-emerald-600',
-      status: 'Activo',
-    },
-    {
-      id: 5,
-      name: 'Analista',
-      description: 'Acceso a reportes y análisis',
-      users: 4,
-      permissions: 10,
-      color: 'from-yellow-600 to-orange-600',
-      status: 'Activo',
-    },
-    {
-      id: 6,
-      name: 'Usuario Premium',
-      description: 'Acceso a contenido premium',
-      users: 3245,
-      permissions: 8,
-      color: 'from-amber-600 to-yellow-600',
-      status: 'Activo',
-    },
-    {
-      id: 7,
-      name: 'Usuario Básico',
-      description: 'Acceso básico a la plataforma',
-      users: 9182,
-      permissions: 5,
-      color: 'from-zinc-600 to-zinc-500',
-      status: 'Activo',
-    },
-    {
-      id: 8,
-      name: 'Soporte',
-      description: 'Atención al cliente (Desactivado)',
-      users: 0,
-      permissions: 12,
-      color: 'from-zinc-700 to-zinc-600',
-      status: 'Inactivo',
+    { 
+      name: 'Usuarios Asignados', 
+      value: roles.reduce((acc: number, r: Role) => acc + (r.usersCount ?? 0), 0).toLocaleString(), 
+      color: 'from-blue-600 to-cyan-600', 
+      icon: Users 
     },
   ];
 
-  const filteredRoles = roles.filter(role =>
-    role.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    role.description.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  // Handler para eliminar rol
+  const handleDeleteRole = async (roleId: string, roleName: string) => {
+    if (confirm(`¿Estás seguro de eliminar el rol "${roleName}"?`)) {
+      try {
+        await deleteRoleMutation.mutateAsync(roleId);
+      } catch (err) {
+        console.error('Error al eliminar rol:', err);
+        alert('Error al eliminar rol');
+      }
+    }
+  };
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-24">
+        <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
+        <span className="ml-3 text-zinc-400">Cargando roles...</span>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="py-12 text-center">
+        <Shield className="mx-auto h-12 w-12 text-red-500" />
+        <h3 className="mt-4 text-lg font-medium text-white">Error al cargar roles</h3>
+        <p className="mt-2 text-sm text-zinc-400">{(error as Error).message}</p>
+        <button
+          onClick={() => refetch()}
+          className="mt-4 rounded-lg bg-purple-600 px-4 py-2 text-white hover:bg-purple-500"
+        >
+          Reintentar
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -156,13 +172,13 @@ export default function RolesPage() {
 
       {/* Roles Grid */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {filteredRoles.map((role) => (
+        {filteredRoles.map((role: Role) => (
           <div
             key={role.id}
             className="group rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 transition-all hover:border-zinc-700 hover:shadow-lg"
           >
             <div className="flex items-start justify-between">
-              <div className={`rounded-lg bg-gradient-to-br ${role.color} p-3`}>
+              <div className={`rounded-lg bg-gradient-to-br ${getRoleColor(role.name)} p-3`}>
                 <Shield className="h-6 w-6 text-white" />
               </div>
               <div className="flex gap-2 opacity-0 transition-opacity group-hover:opacity-100">
@@ -172,8 +188,16 @@ export default function RolesPage() {
                 >
                   <Edit className="h-4 w-4" />
                 </Link>
-                <button className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-800 hover:text-red-400 transition-colors">
-                  <Trash2 className="h-4 w-4" />
+                <button
+                  onClick={() => handleDeleteRole(role.id, role.name)}
+                  disabled={deleteRoleMutation.isPending}
+                  className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-800 hover:text-red-400 transition-colors disabled:opacity-50"
+                >
+                  {deleteRoleMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-4 w-4" />
+                  )}
                 </button>
               </div>
             </div>
@@ -183,26 +207,26 @@ export default function RolesPage() {
                 <h3 className="text-lg font-semibold text-white">{role.name}</h3>
                 <span
                   className={`text-xs rounded-full px-2 py-0.5 ${
-                    role.status === 'Activo'
+                    role.isActive !== false
                       ? 'bg-green-500/20 text-green-400'
                       : 'bg-zinc-700 text-zinc-400'
                   }`}
                 >
-                  {role.status}
+                  {role.isActive !== false ? 'Activo' : 'Inactivo'}
                 </span>
               </div>
-              <p className="mt-2 text-sm text-zinc-400">{role.description}</p>
+              <p className="mt-2 text-sm text-zinc-400">{role.description || 'Sin descripción'}</p>
             </div>
 
             <div className="mt-4 flex items-center justify-between border-t border-zinc-800 pt-4">
               <div className="flex items-center gap-4 text-sm">
                 <div className="flex items-center gap-1 text-zinc-400">
                   <Users className="h-4 w-4" />
-                  <span>{role.users.toLocaleString()}</span>
+                  <span>{(role.usersCount ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="flex items-center gap-1 text-zinc-400">
                   <Shield className="h-4 w-4" />
-                  <span>{role.permissions}</span>
+                  <span>{role.permissions?.length ?? 0}</span>
                 </div>
               </div>
               <Link

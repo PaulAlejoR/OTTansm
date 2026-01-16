@@ -249,3 +249,95 @@ export interface ProgressProps extends BaseComponentProps {
   striped?: boolean;
   animated?: boolean;
 }
+
+// ==================== Additional UI Types ====================
+
+export enum ToastType {
+  SUCCESS = 'success',
+  ERROR = 'error',
+  WARNING = 'warning',
+  INFO = 'info',
+}
+
+export enum ModalSize {
+  SM = 'sm',
+  MD = 'md',
+  LG = 'lg',
+  XL = 'xl',
+  FULL = 'full',
+}
+
+export enum DrawerPosition {
+  LEFT = 'left',
+  RIGHT = 'right',
+  TOP = 'top',
+  BOTTOM = 'bottom',
+}
+
+export interface Toast {
+  id: string;
+  type: ToastType;
+  title?: string;
+  message: string;
+  duration?: number;
+  action?: ToastAction;
+}
+
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
+export interface DrawerProps extends BaseComponentProps {
+  open: boolean;
+  onClose: () => void;
+  position?: DrawerPosition | 'left' | 'right' | 'top' | 'bottom';
+  size?: ComponentSize;
+  title?: string;
+  footer?: ReactNode;
+  closeOnOverlayClick?: boolean;
+  closeOnEsc?: boolean;
+  showCloseButton?: boolean;
+}
+
+export interface MenuItem {
+  id: string;
+  label: string;
+  href?: string;
+  icon?: ReactNode;
+  disabled?: boolean;
+  children?: MenuItem[];
+  onClick?: () => void;
+}
+
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+  icon?: ReactNode;
+  current?: boolean;
+}
+
+export interface TableColumn<T = unknown> {
+  key: string;
+  label: string;
+  sortable?: boolean;
+  width?: string | number;
+  align?: 'left' | 'center' | 'right';
+  render?: (value: unknown, row: T, index: number) => ReactNode;
+}
+
+export interface TableRow {
+  id: string | number;
+  [key: string]: unknown;
+}
+
+export interface SortConfig {
+  key: string;
+  direction: 'asc' | 'desc';
+}
+
+export interface FilterConfig {
+  key: string;
+  operator: 'eq' | 'ne' | 'gt' | 'lt' | 'gte' | 'lte' | 'contains' | 'startsWith' | 'endsWith';
+  value: unknown;
+}

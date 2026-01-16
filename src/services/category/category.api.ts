@@ -39,14 +39,17 @@ function ensureAuthToken() {
   if (typeof window !== 'undefined') {
     // Intentar primero desde la key directa
     let token = localStorage.getItem('accessToken');
+    console.log('🔑 [ensureAuthToken] Direct accessToken:', token ? 'Found' : 'Not found');
 
     // Si no está, intentar desde auth-storage (Zustand)
     if (!token) {
       const authState = localStorage.getItem('auth-storage');
+      console.log('🔑 [ensureAuthToken] auth-storage:', authState ? 'Found' : 'Not found');
       if (authState) {
         try {
           const parsed = JSON.parse(authState);
           token = parsed?.state?.accessToken;
+          console.log('🔑 [ensureAuthToken] Parsed token from auth-storage:', token ? 'Found' : 'Not found');
         } catch (error) {
           console.error('Error parsing auth token:', error);
         }
@@ -54,7 +57,10 @@ function ensureAuthToken() {
     }
 
     if (token) {
+      console.log('🔑 [ensureAuthToken] Setting token:', token.substring(0, 20) + '...');
       categoryApiClient.setAuthToken(token);
+    } else {
+      console.warn('🔑 [ensureAuthToken] No token found!');
     }
   }
 }
@@ -103,7 +109,7 @@ export const categoryApi = {
       '/categories',
       toQueryParams(params)
     );
-    return extractData(response);
+    return response as unknown as PaginatedCategoriesResponse;
   },
 
   /**
@@ -119,7 +125,8 @@ export const categoryApi = {
       '/categories/tree',
       toQueryParams(params)
     );
-    return extractData(response);
+    // El backend devuelve directamente el array
+    return response as unknown as CategoryTreeNode[];
   },
 
   /**
@@ -131,7 +138,8 @@ export const categoryApi = {
       '/categories/popular',
       toQueryParams(params)
     );
-    return extractData(response);
+    // El backend devuelve directamente el array
+    return response as unknown as PopularCategory[];
   },
 
   /**
@@ -139,7 +147,33 @@ export const categoryApi = {
    * GET /categories/stats
    */
   async getCategoryStats(): Promise<CategoryStats> {
-    return extractData(await categoryApiClient.get<CategoryStats>('/categories/stats'));
+    const response = await categoryApiClient.get<{
+      totalCategories: number;
+      activeCategories: number;
+      rootCategories: number;
+      totalVideos: number;
+      categoriesWithVideos: number;
+    }>('/categories/stats');
+    
+    // Mapear la respuesta del backend al formato esperado por el frontend
+    const data = response as unknown as {
+      totalCategories: number;
+      activeCategories: number;
+      rootCategories: number;
+      totalVideos: number;
+      categoriesWithVideos: number;
+    };
+    
+    return {
+      total: data.totalCategories,
+      active: data.activeCategories,
+      inactive: data.totalCategories - data.activeCategories,
+      withVideos: data.categoriesWithVideos,
+      totalVideos: data.totalVideos,
+      avgVideosPerCategory: data.totalCategories > 0 
+        ? Math.round(data.totalVideos / data.totalCategories) 
+        : 0,
+    };
   },
 
   /**
@@ -147,7 +181,8 @@ export const categoryApi = {
    * GET /categories/slug/:slug
    */
   async getCategoryBySlug(slug: string): Promise<Category> {
-    return extractData(await categoryApiClient.get<Category>(`/categories/slug/${slug}`));
+    const response = await categoryApiClient.get<Category>(`/categories/slug/${slug}`);
+    return response as unknown as Category;
   },
 
   /**
@@ -155,7 +190,8 @@ export const categoryApi = {
    * GET /categories/:id
    */
   async getCategoryById(id: string): Promise<Category> {
-    return extractData(await categoryApiClient.get<Category>(`/categories/${id}`));
+    const response = await categoryApiClient.get<Category>(`/categories/${id}`);
+    return response as unknown as Category;
   },
 
   /**
@@ -163,9 +199,10 @@ export const categoryApi = {
    * GET /categories/:id/breadcrumb
    */
   async getCategoryBreadcrumb(id: string): Promise<CategoryBreadcrumb[]> {
-    return extractData(
-      await categoryApiClient.get<CategoryBreadcrumb[]>(`/categories/${id}/breadcrumb`)
+    const response = await categoryApiClient.get<CategoryBreadcrumb[]>(
+      `/categories/${id}/breadcrumb`
     );
+    return response as unknown as CategoryBreadcrumb[];
   },
 
   // ==========================================================================
@@ -183,7 +220,9 @@ export const categoryApi = {
       '/categories/admin/all',
       toQueryParams(params)
     );
-    return extractData(response);
+    // El backend devuelve directamente { data: [...], meta: {...} }
+    // No necesita extractData porque ya está en el formato correcto
+    return response as unknown as PaginatedCategoriesResponse;
   },
 
   /**
@@ -193,7 +232,8 @@ export const categoryApi = {
    */
   async createCategory(data: CreateCategoryDto): Promise<Category> {
     ensureAuthToken();
-    return extractData(await categoryApiClient.post<Category>('/categories', data));
+    const response = await categoryApiClient.post<Category>('/categories', data);
+    return response as unknown as Category;
   },
 
   /**
@@ -203,7 +243,8 @@ export const categoryApi = {
    */
   async createCategoriesBulk(data: BulkCreateCategoriesDto): Promise<BulkCreateResponse> {
     ensureAuthToken();
-    return extractData(await categoryApiClient.post<BulkCreateResponse>('/categories/bulk', data));
+    const response = await categoryApiClient.post<BulkCreateResponse>('/categories/bulk', data);
+    return response as unknown as BulkCreateResponse;
   },
 
   /**
@@ -213,7 +254,8 @@ export const categoryApi = {
    */
   async updateCategory(id: string, data: UpdateCategoryDto): Promise<Category> {
     ensureAuthToken();
-    return extractData(await categoryApiClient.put<Category>(`/categories/${id}`, data));
+    const response = await categoryApiClient.put<Category>(`/categories/${id}`, data);
+    return response as unknown as Category;
   },
 
   /**
@@ -223,7 +265,8 @@ export const categoryApi = {
    */
   async moveCategory(id: string, data: MoveCategoryDto): Promise<Category> {
     ensureAuthToken();
-    return extractData(await categoryApiClient.patch<Category>(`/categories/${id}/move`, data));
+    const response = await categoryApiClient.patch<Category>(`/categories/${id}/move`, data);
+    return response as unknown as Category;
   },
 
   /**
@@ -236,9 +279,11 @@ export const categoryApi = {
     data: ToggleCategoryStatusDto
   ): Promise<StatusChangeResponse> {
     ensureAuthToken();
-    return extractData(
-      await categoryApiClient.patch<StatusChangeResponse>(`/categories/${id}/status`, data)
+    const response = await categoryApiClient.patch<StatusChangeResponse>(
+      `/categories/${id}/status`,
+      data
     );
+    return response as unknown as StatusChangeResponse;
   },
 
   /**
@@ -248,7 +293,8 @@ export const categoryApi = {
    */
   async reorderCategories(data: BulkReorderCategoriesDto): Promise<ReorderResponse> {
     ensureAuthToken();
-    return extractData(await categoryApiClient.patch<ReorderResponse>('/categories/reorder', data));
+    const response = await categoryApiClient.patch<ReorderResponse>('/categories/reorder', data);
+    return response as unknown as ReorderResponse;
   },
 
   /**
@@ -259,9 +305,11 @@ export const categoryApi = {
   async deleteCategory(id: string, hard = false): Promise<DeleteCategoryResponse> {
     ensureAuthToken();
     const params = hard ? { hard: 'true' } : undefined;
-    return extractData(
-      await categoryApiClient.delete<DeleteCategoryResponse>(`/categories/${id}`, params)
+    const response = await categoryApiClient.delete<DeleteCategoryResponse>(
+      `/categories/${id}`,
+      params
     );
+    return response as unknown as DeleteCategoryResponse;
   },
 };
 

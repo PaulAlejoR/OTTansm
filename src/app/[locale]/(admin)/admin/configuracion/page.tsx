@@ -1,9 +1,40 @@
 'use client';
 
 import Link from 'next/link';
-import { Settings, Globe, Mail, Palette, Code, Zap, Shield, DollarSign } from 'lucide-react';
+import { Settings, Globe, Mail, Palette, Code, Zap, Shield, DollarSign, Loader2, RefreshCw, Radio } from 'lucide-react';
+import { useSiteConfig, useUpdateSiteConfig, useFeatureFlags, useToggleFeatureFlag } from '@/hooks/useConfig';
+import { useState } from 'react';
 
 export default function ConfiguracionPage() {
+  const { data: siteConfig, isLoading: loadingSite, refetch } = useSiteConfig();
+  const { data: featureFlags, isLoading: loadingFlags } = useFeatureFlags();
+  const updateSiteMutation = useUpdateSiteConfig();
+  const toggleFlagMutation = useToggleFeatureFlag();
+
+  const [maintenanceMode, setMaintenanceMode] = useState(siteConfig?.maintenanceMode ?? false);
+
+  const handleToggleMaintenance = async () => {
+    try {
+      await updateSiteMutation.mutateAsync({ maintenanceMode: !maintenanceMode });
+      setMaintenanceMode(!maintenanceMode);
+    } catch (err) {
+      console.error('Error al cambiar modo mantenimiento:', err);
+    }
+  };
+
+  const handleToggleFlag = async (key: string) => {
+    try {
+      await toggleFlagMutation.mutateAsync(key);
+    } catch (err) {
+      console.error('Error al cambiar feature flag:', err);
+    }
+  };
+
+  // Encontrar flags específicos
+  const registrationFlag = featureFlags?.find(f => f.key === 'public_registration');
+  const commentsFlag = featureFlags?.find(f => f.key === 'comments_enabled');
+  const debugFlag = featureFlags?.find(f => f.key === 'debug_mode');
+
   const sections = [
     { 
       name: 'General', 
@@ -40,7 +71,7 @@ export default function ConfiguracionPage() {
     { 
       name: 'Streaming', 
       description: 'Configuración de transmisión', 
-      icon: Zap, 
+      icon: Radio, 
       color: 'from-red-600 to-orange-600',
       href: '/admin/configuracion/streaming',
       items: ['Servidores', 'Calidad', 'Protocolos', 'CDN']
@@ -74,9 +105,18 @@ export default function ConfiguracionPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-white">Configuración</h1>
-        <p className="mt-1 text-zinc-400">Personaliza tu plataforma</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-white">Configuración</h1>
+          <p className="mt-1 text-zinc-400">Personaliza tu plataforma</p>
+        </div>
+        <button
+          onClick={() => refetch()}
+          className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white hover:bg-zinc-700"
+        >
+          <RefreshCw className="h-4 w-4" />
+          Actualizar
+        </button>
       </div>
 
       {/* Configuration Sections */}
@@ -115,44 +155,82 @@ export default function ConfiguracionPage() {
       {/* Quick Settings */}
       <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
         <h2 className="mb-6 text-xl font-bold text-white">Ajustes Rápidos</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-800/50 p-4">
-            <div>
-              <p className="font-medium text-white">Modo Mantenimiento</p>
-              <p className="text-sm text-zinc-400">Desactivar el sitio temporalmente</p>
-            </div>
-            <button className="relative inline-flex h-6 w-11 items-center rounded-full bg-zinc-700">
-              <span className="inline-block h-4 w-4 translate-x-1 rounded-full bg-white transition" />
-            </button>
+        {loadingSite || loadingFlags ? (
+          <div className="flex items-center justify-center py-8">
+            <Loader2 className="h-6 w-6 animate-spin text-purple-500" />
           </div>
-          <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-800/50 p-4">
-            <div>
-              <p className="font-medium text-white">Registros Públicos</p>
-              <p className="text-sm text-zinc-400">Permitir nuevos registros</p>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-800/50 p-4">
+              <div>
+                <p className="font-medium text-white">Modo Mantenimiento</p>
+                <p className="text-sm text-zinc-400">Desactivar el sitio temporalmente</p>
+              </div>
+              <button 
+                onClick={handleToggleMaintenance}
+                disabled={updateSiteMutation.isPending}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                  maintenanceMode ? 'bg-purple-600' : 'bg-zinc-700'
+                }`}
+              >
+                <span className={`inline-block h-4 w-4 rounded-full bg-white transition ${
+                  maintenanceMode ? 'translate-x-6' : 'translate-x-1'
+                }`} />
+              </button>
             </div>
-            <button className="relative inline-flex h-6 w-11 items-center rounded-full bg-purple-600">
-              <span className="inline-block h-4 w-4 translate-x-6 rounded-full bg-white transition" />
-            </button>
-          </div>
-          <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-800/50 p-4">
-            <div>
-              <p className="font-medium text-white">Comentarios</p>
-              <p className="text-sm text-zinc-400">Habilitar comentarios en videos</p>
+            <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-800/50 p-4">
+              <div>
+                <p className="font-medium text-white">Registros Públicos</p>
+                <p className="text-sm text-zinc-400">Permitir nuevos registros</p>
+              </div>
+              <button 
+                onClick={() => registrationFlag && handleToggleFlag(registrationFlag.key)}
+                disabled={toggleFlagMutation.isPending}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                  registrationFlag?.status === 'enabled' ? 'bg-purple-600' : 'bg-zinc-700'
+                }`}
+              >
+                <span className={`inline-block h-4 w-4 rounded-full bg-white transition ${
+                  registrationFlag?.status === 'enabled' ? 'translate-x-6' : 'translate-x-1'
+                }`} />
+              </button>
             </div>
-            <button className="relative inline-flex h-6 w-11 items-center rounded-full bg-purple-600">
-              <span className="inline-block h-4 w-4 translate-x-6 rounded-full bg-white transition" />
-            </button>
-          </div>
-          <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-800/50 p-4">
-            <div>
-              <p className="font-medium text-white">Modo Debug</p>
-              <p className="text-sm text-zinc-400">Mostrar errores detallados</p>
+            <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-800/50 p-4">
+              <div>
+                <p className="font-medium text-white">Comentarios</p>
+                <p className="text-sm text-zinc-400">Habilitar comentarios en videos</p>
+              </div>
+              <button 
+                onClick={() => commentsFlag && handleToggleFlag(commentsFlag.key)}
+                disabled={toggleFlagMutation.isPending}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                  commentsFlag?.status === 'enabled' ? 'bg-purple-600' : 'bg-zinc-700'
+                }`}
+              >
+                <span className={`inline-block h-4 w-4 rounded-full bg-white transition ${
+                  commentsFlag?.status === 'enabled' ? 'translate-x-6' : 'translate-x-1'
+                }`} />
+              </button>
             </div>
-            <button className="relative inline-flex h-6 w-11 items-center rounded-full bg-zinc-700">
-              <span className="inline-block h-4 w-4 translate-x-1 rounded-full bg-white transition" />
-            </button>
+            <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-800/50 p-4">
+              <div>
+                <p className="font-medium text-white">Modo Debug</p>
+                <p className="text-sm text-zinc-400">Mostrar errores detallados</p>
+              </div>
+              <button 
+                onClick={() => debugFlag && handleToggleFlag(debugFlag.key)}
+                disabled={toggleFlagMutation.isPending}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                  debugFlag?.status === 'enabled' ? 'bg-purple-600' : 'bg-zinc-700'
+                }`}
+              >
+                <span className={`inline-block h-4 w-4 rounded-full bg-white transition ${
+                  debugFlag?.status === 'enabled' ? 'translate-x-6' : 'translate-x-1'
+                }`} />
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

@@ -1,86 +1,118 @@
 'use client';
 
 import Link from 'next/link';
-import { Shield, Lock, Unlock, Search, Plus, Edit, Trash2, AlertCircle } from 'lucide-react';
-import { useState } from 'react';
+import { Shield, Lock, Unlock, Search, Plus, Edit, Trash2, AlertCircle, Loader2 } from 'lucide-react';
+import { useState, useMemo, useEffect } from 'react';
+import { usePermissionsGrouped, usePermissions } from '@/hooks/useUserAdmin';
+import type { Permission } from '@/types/user.types';
+
+// Iconos por categoría
+const categoryIcons: Record<string, string> = {
+  content: '📹',
+  users: '👥',
+  moderation: '⚖️',
+  analytics: '📊',
+  settings: '⚙️',
+  default: '🔐',
+};
+
+// Colores por categoría
+const categoryColors: Record<string, string> = {
+  content: 'from-blue-600 to-cyan-600',
+  users: 'from-purple-600 to-pink-600',
+  moderation: 'from-green-600 to-emerald-600',
+  analytics: 'from-yellow-600 to-orange-600',
+  settings: 'from-red-600 to-orange-600',
+  default: 'from-zinc-600 to-zinc-500',
+};
+
+// Helper para obtener icono
+function getCategoryIcon(category: string): string {
+  const key = category.toLowerCase();
+  return categoryIcons[key] || categoryIcons.default;
+}
+
+// Helper para obtener color
+function getCategoryColor(category: string): string {
+  const key = category.toLowerCase();
+  return categoryColors[key] || categoryColors.default;
+}
+
+// Interfaz para permisos agrupados
+interface GroupedPermissions {
+  [category: string]: Permission[];
+}
 
 export default function PermisosPage() {
   const [searchQuery, setSearchQuery] = useState('');
 
-  const permissionCategories = [
-    {
-      id: 1,
-      name: 'Gestión de Contenido',
-      description: 'Permisos relacionados con la creación y gestión de contenido',
-      icon: '📹',
-      color: 'from-blue-600 to-cyan-600',
-      permissions: [
-        { id: 'content.view', name: 'Ver Contenido', description: 'Permite ver todo el contenido de la plataforma', roles: ['Todos'] },
-        { id: 'content.create', name: 'Crear Contenido', description: 'Permite crear nuevo contenido', roles: ['Editor', 'Administrador'] },
-        { id: 'content.edit', name: 'Editar Contenido', description: 'Permite editar contenido existente', roles: ['Editor', 'Administrador'] },
-        { id: 'content.delete', name: 'Eliminar Contenido', description: 'Permite eliminar contenido', roles: ['Administrador'] },
-        { id: 'content.publish', name: 'Publicar Contenido', description: 'Permite publicar o despublicar contenido', roles: ['Editor', 'Administrador'] },
-      ],
-    },
-    {
-      id: 2,
-      name: 'Gestión de Usuarios',
-      description: 'Permisos para administrar usuarios del sistema',
-      icon: '👥',
-      color: 'from-purple-600 to-pink-600',
-      permissions: [
-        { id: 'users.view', name: 'Ver Usuarios', description: 'Permite ver la lista de usuarios', roles: ['Moderador', 'Administrador'] },
-        { id: 'users.create', name: 'Crear Usuarios', description: 'Permite crear nuevos usuarios', roles: ['Administrador'] },
-        { id: 'users.edit', name: 'Editar Usuarios', description: 'Permite editar información de usuarios', roles: ['Administrador'] },
-        { id: 'users.delete', name: 'Eliminar Usuarios', description: 'Permite eliminar usuarios', roles: ['Administrador'] },
-        { id: 'users.ban', name: 'Suspender Usuarios', description: 'Permite suspender o restaurar usuarios', roles: ['Moderador', 'Administrador'] },
-      ],
-    },
-    {
-      id: 3,
-      name: 'Moderación',
-      description: 'Permisos para tareas de moderación',
-      icon: '⚖️',
-      color: 'from-green-600 to-emerald-600',
-      permissions: [
-        { id: 'moderation.view', name: 'Ver Reportes', description: 'Permite ver reportes de moderación', roles: ['Moderador', 'Administrador'] },
-        { id: 'moderation.review', name: 'Revisar Reportes', description: 'Permite revisar y resolver reportes', roles: ['Moderador', 'Administrador'] },
-        { id: 'moderation.comments', name: 'Moderar Comentarios', description: 'Permite moderar comentarios de usuarios', roles: ['Moderador', 'Administrador'] },
-      ],
-    },
-    {
-      id: 4,
-      name: 'Analytics y Reportes',
-      description: 'Permisos para acceder a análisis y reportes',
-      icon: '📊',
-      color: 'from-yellow-600 to-orange-600',
-      permissions: [
-        { id: 'analytics.view', name: 'Ver Analytics', description: 'Permite ver dashboards y reportes', roles: ['Analista', 'Administrador'] },
-        { id: 'analytics.export', name: 'Exportar Datos', description: 'Permite exportar datos y reportes', roles: ['Analista', 'Administrador'] },
-        { id: 'analytics.advanced', name: 'Analytics Avanzado', description: 'Acceso a herramientas avanzadas de análisis', roles: ['Administrador'] },
-      ],
-    },
-    {
-      id: 5,
-      name: 'Configuración del Sistema',
-      description: 'Permisos para configurar el sistema',
-      icon: '⚙️',
-      color: 'from-red-600 to-orange-600',
-      permissions: [
-        { id: 'settings.view', name: 'Ver Configuración', description: 'Permite ver la configuración del sistema', roles: ['Administrador'] },
-        { id: 'settings.edit', name: 'Editar Configuración', description: 'Permite modificar la configuración del sistema', roles: ['Administrador'] },
-        { id: 'settings.security', name: 'Configuración de Seguridad', description: 'Permite configurar opciones de seguridad', roles: ['Super Admin'] },
-      ],
-    },
-  ];
+  // Hooks para datos - intentar ambos endpoints
+  const { data: permissionsGroupedData, isLoading: loadingGrouped, error: errorGrouped } = usePermissionsGrouped();
+  const { data: permissionsData, isLoading: loadingPermissions, error: errorPermissions } = usePermissions();
 
-  const filteredCategories = permissionCategories.map(category => ({
-    ...category,
-    permissions: category.permissions.filter(permission =>
-      permission.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      permission.description.toLowerCase().includes(searchQuery.toLowerCase())
-    ),
-  })).filter(category => category.permissions.length > 0 || searchQuery === '');
+  const isLoading = loadingGrouped && loadingPermissions;
+
+  // Debug
+  useEffect(() => {
+    console.log('Permissions grouped:', permissionsGroupedData);
+    console.log('Permissions list:', permissionsData);
+  }, [permissionsGroupedData, permissionsData]);
+
+  // Agrupar permisos por categoría si vienen en lista plana
+  const groupedPermissions = useMemo(() => {
+    // Si tenemos datos agrupados de la API, usarlos
+    if (permissionsGroupedData && typeof permissionsGroupedData === 'object') {
+      return permissionsGroupedData as GroupedPermissions;
+    }
+
+    // Si tenemos lista plana, agrupar manualmente por categoría
+    if (permissionsData && Array.isArray(permissionsData)) {
+      const grouped: GroupedPermissions = {};
+      permissionsData.forEach((permission: Permission) => {
+        const category = permission.category || permission.resource || 'General';
+        if (!grouped[category]) {
+          grouped[category] = [];
+        }
+        grouped[category].push(permission);
+      });
+      return grouped;
+    }
+
+    return {};
+  }, [permissionsGroupedData, permissionsData]);
+
+  // Filtrar permisos por búsqueda
+  const filteredGroupedPermissions = useMemo(() => {
+    if (!searchQuery) return groupedPermissions;
+
+    const filtered: GroupedPermissions = {};
+    Object.entries(groupedPermissions).forEach(([category, permissions]) => {
+      const filteredPermissions = permissions.filter((p: Permission) =>
+        p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (p.description?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false)
+      );
+      if (filteredPermissions.length > 0) {
+        filtered[category] = filteredPermissions;
+      }
+    });
+    return filtered;
+  }, [groupedPermissions, searchQuery]);
+
+  // Total de permisos
+  const totalPermissions = Object.values(groupedPermissions).reduce(
+    (acc, perms) => acc + perms.length,
+    0
+  );
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-24">
+        <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
+        <span className="ml-3 text-zinc-400">Cargando permisos...</span>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -117,6 +149,7 @@ export default function PermisosPage() {
             <p className="mt-1 text-sm text-blue-300/80">
               Los permisos controlan qué acciones pueden realizar los usuarios en el sistema.
               Están organizados por categorías y se asignan a través de roles.
+              Total: <strong>{totalPermissions}</strong> permisos en el sistema.
             </p>
           </div>
         </div>
@@ -136,26 +169,26 @@ export default function PermisosPage() {
 
       {/* Permission Categories */}
       <div className="space-y-6">
-        {filteredCategories.map((category) => (
+        {Object.entries(filteredGroupedPermissions).map(([category, permissions]) => (
           <div
-            key={category.id}
+            key={category}
             className="rounded-xl border border-zinc-800 bg-zinc-900/50 overflow-hidden"
           >
-            <div className={`bg-gradient-to-r ${category.color} p-6`}>
+            <div className={`bg-gradient-to-r ${getCategoryColor(category)} p-6`}>
               <div className="flex items-center gap-3">
-                <span className="text-3xl">{category.icon}</span>
+                <span className="text-3xl">{getCategoryIcon(category)}</span>
                 <div className="flex-1">
-                  <h2 className="text-xl font-bold text-white">{category.name}</h2>
-                  <p className="mt-1 text-white/80">{category.description}</p>
+                  <h2 className="text-xl font-bold text-white">{category}</h2>
+                  <p className="mt-1 text-white/80">Permisos para {category.toLowerCase()}</p>
                 </div>
                 <span className="rounded-full bg-white/20 px-3 py-1 text-sm font-medium text-white">
-                  {category.permissions.length} permisos
+                  {permissions.length} permisos
                 </span>
               </div>
             </div>
 
             <div className="divide-y divide-zinc-800">
-              {category.permissions.map((permission) => (
+              {permissions.map((permission: Permission) => (
                 <div
                   key={permission.id}
                   className="p-6 hover:bg-zinc-800/50 transition-colors"
@@ -166,21 +199,25 @@ export default function PermisosPage() {
                         <Lock className="h-4 w-4 text-zinc-500" />
                         <h3 className="font-semibold text-white">{permission.name}</h3>
                         <code className="rounded bg-zinc-800 px-2 py-0.5 text-xs text-purple-400">
-                          {permission.id}
+                          {permission.resource}.{permission.action}
                         </code>
                       </div>
-                      <p className="mt-2 text-sm text-zinc-400">{permission.description}</p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {permission.roles.map((role) => (
-                          <span
-                            key={role}
-                            className="inline-flex items-center gap-1 rounded-full bg-purple-500/20 px-2.5 py-1 text-xs font-medium text-purple-400"
-                          >
-                            <Shield className="h-3 w-3" />
-                            {role}
-                          </span>
-                        ))}
-                      </div>
+                      <p className="mt-2 text-sm text-zinc-400">
+                        {permission.description || `Permite ${permission.action} en ${permission.resource}`}
+                      </p>
+                      {permission.roles && permission.roles.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {permission.roles.map((role) => (
+                            <span
+                              key={typeof role === 'string' ? role : role.id}
+                              className="inline-flex items-center gap-1 rounded-full bg-purple-500/20 px-2.5 py-1 text-xs font-medium text-purple-400"
+                            >
+                              <Shield className="h-3 w-3" />
+                              {typeof role === 'string' ? role : role.name}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -190,12 +227,12 @@ export default function PermisosPage() {
         ))}
       </div>
 
-      {filteredCategories.length === 0 && (
+      {Object.keys(filteredGroupedPermissions).length === 0 && (
         <div className="py-12 text-center">
           <Lock className="mx-auto h-12 w-12 text-zinc-700" />
           <h3 className="mt-4 text-lg font-medium text-white">No se encontraron permisos</h3>
           <p className="mt-2 text-sm text-zinc-400">
-            Intenta con otro término de búsqueda
+            {searchQuery ? 'Intenta con otro término de búsqueda' : 'No hay permisos configurados en el sistema'}
           </p>
         </div>
       )}

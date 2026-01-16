@@ -44,10 +44,11 @@ export const authApi = {
    * POST /auth/register
    */
   async register(data: RegisterDto): Promise<RegisterResponse> {
-    return authApiClient.post<RegisterResponse>(
+    const response = await authApiClient.post<RegisterResponse>(
       '/auth/register',
       data
-    ) as Promise<RegisterResponse>;
+    );
+    return response as unknown as RegisterResponse;
   },
 
   /**
@@ -57,18 +58,19 @@ export const authApi = {
   async login(data: LoginDto): Promise<LoginResponse> {
     console.log('[Auth API] Intentando login con:', { email: data.email });
 
-    const response = await (authApiClient.post<LoginResponse>(
+    const response = await authApiClient.post<LoginResponse>(
       '/auth/login',
       data
-    ) as Promise<LoginResponse>);
-    console.log('[Auth API] Respuesta del servidor:', response);
+    );
+    const loginResponse = response as unknown as LoginResponse;
+    console.log('[Auth API] Respuesta del servidor:', loginResponse);
 
     // Guardar tokens automáticamente
-    if (response.tokens) {
-      authApiClient.setAuthToken(response.tokens.accessToken);
+    if (loginResponse.tokens) {
+      authApiClient.setAuthToken(loginResponse.tokens.accessToken);
     }
 
-    return response;
+    return loginResponse;
   },
 
   /**
@@ -76,17 +78,18 @@ export const authApi = {
    * POST /auth/refresh
    */
   async refreshToken(data: RefreshTokenDto): Promise<RefreshTokenResponse> {
-    const response = await (authApiClient.post<RefreshTokenResponse>(
+    const response = await authApiClient.post<RefreshTokenResponse>(
       '/auth/refresh',
       data
-    ) as Promise<RefreshTokenResponse>);
+    );
+    const refreshResponse = response as unknown as RefreshTokenResponse;
 
     // Actualizar token automáticamente
-    if (response.accessToken) {
-      authApiClient.setAuthToken(response.accessToken);
+    if (refreshResponse.accessToken) {
+      authApiClient.setAuthToken(refreshResponse.accessToken);
     }
 
-    return response;
+    return refreshResponse;
   },
 
   /**
@@ -100,8 +103,8 @@ export const authApi = {
         refreshToken ? { refreshToken } : undefined
       );
     } catch (error) {
-      // Si falla el logout en el servidor, continuamos igual
-      console.warn('Error al cerrar sesión en el servidor:', error);
+      // Silenciosamente fallar - el logout local es lo importante
+      // No mostramos el error porque es esperado cuando no hay backend
     } finally {
       // Limpiar token del cliente siempre
       authApiClient.removeAuthToken();
@@ -113,7 +116,8 @@ export const authApi = {
    * GET /auth/me
    */
   async getCurrentUser(): Promise<AuthUserResponse> {
-    return authApiClient.get<AuthUserResponse>('/auth/me') as Promise<AuthUserResponse>;
+    const response = await authApiClient.get<AuthUserResponse>('/auth/me');
+    return response as unknown as AuthUserResponse;
   },
 
   /**
@@ -121,10 +125,11 @@ export const authApi = {
    * POST /auth/forgot-password
    */
   async forgotPassword(data: ForgotPasswordDto): Promise<ForgotPasswordResponse> {
-    return authApiClient.post<ForgotPasswordResponse>(
+    const response = await authApiClient.post<ForgotPasswordResponse>(
       '/auth/forgot-password',
       data
-    ) as Promise<ForgotPasswordResponse>;
+    );
+    return response as unknown as ForgotPasswordResponse;
   },
 
   /**
@@ -132,10 +137,11 @@ export const authApi = {
    * POST /auth/reset-password
    */
   async resetPassword(data: ResetPasswordDto): Promise<ResetPasswordResponse> {
-    return authApiClient.post<ResetPasswordResponse>(
+    const response = await authApiClient.post<ResetPasswordResponse>(
       '/auth/reset-password',
       data
-    ) as Promise<ResetPasswordResponse>;
+    );
+    return response as unknown as ResetPasswordResponse;
   },
 
   /**
@@ -143,10 +149,11 @@ export const authApi = {
    * POST /auth/change-password
    */
   async changePassword(data: ChangePasswordDto): Promise<PasswordChangeResponse> {
-    return authApiClient.post<PasswordChangeResponse>(
+    const response = await authApiClient.post<PasswordChangeResponse>(
       '/auth/change-password',
       data
-    ) as Promise<PasswordChangeResponse>;
+    );
+    return response as unknown as PasswordChangeResponse;
   },
 
   /**
@@ -156,10 +163,11 @@ export const authApi = {
   async requestEmailVerification(
     data: RequestEmailVerificationDto
   ): Promise<RequestEmailVerificationResponse> {
-    return authApiClient.post<RequestEmailVerificationResponse>(
+    const response = await authApiClient.post<RequestEmailVerificationResponse>(
       '/auth/email/request-verification',
       data
-    ) as Promise<RequestEmailVerificationResponse>;
+    );
+    return response as unknown as RequestEmailVerificationResponse;
   },
 
   /**
@@ -167,10 +175,11 @@ export const authApi = {
    * POST /auth/email/verify
    */
   async verifyEmail(data: VerifyEmailDto): Promise<EmailVerificationResponse> {
-    return authApiClient.post<EmailVerificationResponse>(
+    const response = await authApiClient.post<EmailVerificationResponse>(
       '/auth/email/verify',
       data
-    ) as Promise<EmailVerificationResponse>;
+    );
+    return response as unknown as EmailVerificationResponse;
   },
 
   /**
@@ -178,7 +187,8 @@ export const authApi = {
    * GET /auth/sessions
    */
   async getSessions(): Promise<SessionInfo[]> {
-    return authApiClient.get<SessionInfo[]>('/auth/sessions') as Promise<SessionInfo[]>;
+    const response = await authApiClient.get<SessionInfo[]>('/auth/sessions');
+    return response as unknown as SessionInfo[];
   },
 
   /**

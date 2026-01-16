@@ -1,299 +1,311 @@
+/**
+ * Channel Detail Page - Página de detalle de canal
+ * Route: /canales/[canalId]
+ */
+
+'use client';
+
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { use, useState } from 'react';
+import { useChannelBySlug, useSubscribeToChannel, useUnsubscribeFromChannel } from '@/hooks/useChannel';
+import { CheckCircle, Bell, Share2, Users, Video, Eye, Calendar, Loader2, Settings } from 'lucide-react';
 
-interface Channel {
-  id: string;
-  name: string;
-  logo: string;
-  cover: string;
-  verified: boolean;
-  subscribers: string;
-  videos: number;
-  description: string;
-  joined: string;
-  totalViews: string;
-}
+export default function CanalPage({ params }: { params: Promise<{ canalId: string; locale: string }> }) {
+  const { canalId } = use(params);
+  const [isSubscribed, setIsSubscribed] = useState(false);
 
-const channelsData: Record<string, Channel> = {
-  'anesma': {
-    id: 'anesma',
-    name: 'ANESMA TV',
-    logo: '🎬',
-    cover: 'from-red-600 to-orange-600',
-    verified: true,
-    subscribers: '2.5M',
-    videos: 1243,
-    description: 'Canal oficial de ANESMA con contenido exclusivo de entretenimiento, noticias y más.',
-    joined: 'Febrero 2020',
-    totalViews: '458M',
-  },
-  'noticias-hoy': {
-    id: 'noticias-hoy',
-    name: 'Noticias Hoy',
-    logo: '📰',
-    cover: 'from-blue-600 to-cyan-600',
-    verified: true,
-    subscribers: '1.8M',
-    videos: 3456,
-    description: 'Las noticias más importantes del día con cobertura 24/7.',
-    joined: 'Enero 2019',
-    totalViews: '325M',
-  },
-  'deportes-total': {
-    id: 'deportes-total',
-    name: 'Deportes Total',
-    logo: '⚽',
-    cover: 'from-green-600 to-emerald-600',
-    verified: true,
-    subscribers: '3.2M',
-    videos: 2187,
-    description: 'Toda la acción deportiva en un solo lugar. Fútbol, básquet, tenis y más.',
-    joined: 'Marzo 2019',
-    totalViews: '672M',
-  },
-  'cultura-arte': {
-    id: 'cultura-arte',
-    name: 'Cultura y Arte',
-    logo: '🎨',
-    cover: 'from-purple-600 to-pink-600',
-    verified: true,
-    subscribers: '890K',
-    videos: 567,
-    description: 'Explora el mundo del arte y la cultura. Exposiciones, entrevistas y más.',
-    joined: 'Junio 2020',
-    totalViews: '145M',
-  },
-  'cocina-creativa': {
-    id: 'cocina-creativa',
-    name: 'Cocina Creativa',
-    logo: '👨‍🍳',
-    cover: 'from-yellow-600 to-orange-600',
-    verified: true,
-    subscribers: '1.5M',
-    videos: 892,
-    description: 'Las mejores recetas y técnicas culinarias de chefs profesionales.',
-    joined: 'Agosto 2019',
-    totalViews: '289M',
-  },
-  'tech-innovacion': {
-    id: 'tech-innovacion',
-    name: 'Tech e Innovación',
-    logo: '💻',
-    cover: 'from-indigo-600 to-blue-600',
-    verified: true,
-    subscribers: '2.1M',
-    videos: 1654,
-    description: 'Lo último en tecnología y gadgets. Reviews, tutoriales y noticias tech.',
-    joined: 'Abril 2019',
-    totalViews: '523M',
-  },
-  'naturaleza-vida': {
-    id: 'naturaleza-vida',
-    name: 'Naturaleza y Vida',
-    logo: '🌿',
-    cover: 'from-green-600 to-teal-600',
-    verified: true,
-    subscribers: '1.2M',
-    videos: 432,
-    description: 'Descubre las maravillas del mundo natural y la vida silvestre.',
-    joined: 'Mayo 2020',
-    totalViews: '234M',
-  },
-  'cine-clasico': {
-    id: 'cine-clasico',
-    name: 'Cine Clásico',
-    logo: '🎞️',
-    cover: 'from-amber-600 to-red-600',
-    verified: true,
-    subscribers: '950K',
-    videos: 789,
-    description: 'Las mejores películas de todos los tiempos. Cine de oro y clásicos.',
-    joined: 'Noviembre 2019',
-    totalViews: '198M',
-  },
-  'musica-latina': {
-    id: 'musica-latina',
-    name: 'Música Latina',
-    logo: '🎵',
-    cover: 'from-rose-600 to-pink-600',
-    verified: true,
-    subscribers: '2.8M',
-    videos: 2341,
-    description: 'Los mejores éxitos de la música latina. Videos, conciertos y más.',
-    joined: 'Enero 2019',
-    totalViews: '789M',
-  },
-  'kids-zone': {
-    id: 'kids-zone',
-    name: 'Kids Zone',
-    logo: '🧸',
-    cover: 'from-cyan-600 to-blue-600',
-    verified: true,
-    subscribers: '1.6M',
-    videos: 1876,
-    description: 'Contenido educativo y entretenido para niños de todas las edades.',
-    joined: 'Julio 2020',
-    totalViews: '412M',
-  },
-  'historia-mundo': {
-    id: 'historia-mundo',
-    name: 'Historia del Mundo',
-    logo: '📚',
-    cover: 'from-slate-600 to-zinc-600',
-    verified: true,
-    subscribers: '780K',
-    videos: 345,
-    description: 'Viaja a través del tiempo y descubre la historia de la humanidad.',
-    joined: 'Septiembre 2020',
-    totalViews: '156M',
-  },
-  'salud-bienestar': {
-    id: 'salud-bienestar',
-    name: 'Salud y Bienestar',
-    logo: '💪',
-    cover: 'from-lime-600 to-green-600',
-    verified: false,
-    subscribers: '1.3M',
-    videos: 1123,
-    description: 'Tips y consejos para una vida saludable. Fitness, nutrición y bienestar.',
-    joined: 'Octubre 2020',
-    totalViews: '267M',
-  },
-};
+  // Query
+  const {
+    data: channel,
+    isLoading,
+    error,
+  } = useChannelBySlug(canalId);
 
-const recentVideos = [
-  { id: 1, title: 'Video destacado del canal', views: '125K', duration: '12:34', thumbnail: '🎥' },
-  { id: 2, title: 'Contenido exclusivo nuevo', views: '89K', duration: '8:21', thumbnail: '📹' },
-  { id: 3, title: 'Transmisión especial', views: '234K', duration: '45:12', thumbnail: '🎬' },
-  { id: 4, title: 'Entrevista exclusiva', views: '156K', duration: '23:45', thumbnail: '🎤' },
-];
+  // Mutations
+  const subscribeMutation = useSubscribeToChannel();
+  const unsubscribeMutation = useUnsubscribeFromChannel();
 
-export default async function CanalPage({ params }: { params: Promise<{ canalId: string; locale: string }> }) {
-  const { canalId } = await params;
-  const channel = channelsData[canalId];
+  // Generar color de gradiente basado en el ID
+  const getGradient = (id: string) => {
+    const gradients = [
+      'from-red-600 to-orange-600',
+      'from-blue-600 to-cyan-600',
+      'from-green-600 to-emerald-600',
+      'from-purple-600 to-pink-600',
+      'from-yellow-600 to-orange-600',
+      'from-indigo-600 to-blue-600',
+      'from-rose-600 to-pink-600',
+      'from-teal-600 to-cyan-600',
+    ];
+    const index = id.charCodeAt(0) % gradients.length;
+    return gradients[index];
+  };
 
-  if (!channel) {
-    notFound();
+  // Formatear número de suscriptores
+  const formatNumber = (count: number) => {
+    if (count >= 1000000) {
+      return `${(count / 1000000).toFixed(1)}M`;
+    }
+    if (count >= 1000) {
+      return `${(count / 1000).toFixed(1)}K`;
+    }
+    return count.toString();
+  };
+
+  // Formatear fecha
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('es', { month: 'long', year: 'numeric' });
+  };
+
+  // Handle subscription toggle
+  const handleSubscription = async () => {
+    if (!channel) return;
+
+    if (isSubscribed) {
+      unsubscribeMutation.mutate(channel.id, {
+        onSuccess: () => setIsSubscribed(false),
+      });
+    } else {
+      subscribeMutation.mutate({ id: channel.id }, {
+        onSuccess: () => setIsSubscribed(true),
+      });
+    }
+  };
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <main className="flex min-h-screen w-full items-center justify-center bg-[#0a0a0a] text-white">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-8 w-8 animate-spin text-primary-500" />
+          <p className="text-gray-400">Cargando canal...</p>
+        </div>
+      </main>
+    );
   }
 
+  // Error or not found state
+  if (error || !channel) {
+    return (
+      <main className="flex min-h-screen w-full items-center justify-center bg-[#0a0a0a] text-white">
+        <div className="text-center">
+          <div className="mb-4 text-6xl">📺</div>
+          <h1 className="mb-2 text-2xl font-bold">Canal no encontrado</h1>
+          <p className="mb-6 text-gray-400">El canal que buscas no existe o ha sido eliminado</p>
+          <Link
+            href="/canales"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-6 py-3 font-semibold text-white transition hover:bg-primary-700"
+          >
+            Ver todos los canales
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  const cover = getGradient(channel.id);
+
   return (
-    <main className="w-full min-h-full bg-[#0a0a0a] text-white pt-16 sm:pt-20">
+    <main className="min-h-full w-full bg-[#0a0a0a] pt-16 text-white sm:pt-20">
       {/* Cover Banner */}
-      <div className={`relative h-40 sm:h-48 md:h-56 lg:h-64 bg-gradient-to-r ${channel.cover}`}>
+      <div className={`relative h-40 sm:h-48 md:h-56 lg:h-64 bg-gradient-to-r ${cover}`}>
+        {channel.bannerUrl && (
+          <img
+            src={channel.bannerUrl}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )}
         <div className="absolute inset-0 bg-black/30" />
       </div>
 
-      <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12">
+      <div className="mx-auto w-full max-w-[2000px] px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12">
         {/* Channel Header */}
-        <div className="relative -mt-12 sm:-mt-14 md:-mt-16 lg:-mt-20 mb-6 sm:mb-8">
-          <div className="flex flex-col md:flex-row gap-4 sm:gap-6 items-start md:items-end">
+        <div className="relative -mt-12 mb-6 sm:-mt-14 sm:mb-8 md:-mt-16 lg:-mt-20">
+          <div className="flex flex-col items-start gap-4 sm:gap-6 md:flex-row md:items-end">
             {/* Channel Logo */}
-            <div className="flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 lg:w-32 lg:h-32 rounded-full bg-zinc-900 border-2 sm:border-3 md:border-4 border-[#0a0a0a] flex items-center justify-center text-4xl sm:text-5xl md:text-6xl shadow-2xl">
-              {channel.logo}
+            <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-full border-2 border-[#0a0a0a] bg-zinc-900 text-4xl shadow-2xl sm:h-24 sm:w-24 sm:border-3 sm:text-5xl md:h-28 md:w-28 md:border-4 md:text-6xl lg:h-32 lg:w-32">
+              {channel.avatarUrl ? (
+                <img
+                  src={channel.avatarUrl}
+                  alt={channel.name}
+                  className="h-full w-full rounded-full object-cover"
+                />
+              ) : (
+                '📺'
+              )}
             </div>
 
             {/* Channel Info */}
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
-                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white">{channel.name}</h1>
-                {channel.verified && (
-                  <svg className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
+            <div className="min-w-0 flex-1">
+              <div className="mb-1 flex items-center gap-2 sm:mb-2 sm:gap-3">
+                <h1 className="text-2xl font-bold text-white sm:text-3xl md:text-4xl">{channel.name}</h1>
+                {channel.isVerified && (
+                  <CheckCircle className="h-6 w-6 text-blue-500 sm:h-7 sm:w-7 md:h-8 md:w-8" />
                 )}
               </div>
-              
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3 md:gap-4 text-xs sm:text-sm md:text-base text-gray-400 mb-3 sm:mb-4">
-                <span className="font-semibold text-white">{channel.subscribers} suscriptores</span>
+
+              <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-gray-400 sm:mb-4 sm:gap-3 sm:text-sm md:gap-4 md:text-base">
+                <span className="flex items-center gap-1 font-semibold text-white">
+                  <Users className="h-4 w-4" />
+                  {formatNumber(channel.subscribersCount)} suscriptores
+                </span>
                 <span className="hidden sm:inline">•</span>
-                <span>{channel.videos} videos</span>
+                <span className="flex items-center gap-1">
+                  <Video className="h-4 w-4" />
+                  {channel.videosCount} videos
+                </span>
                 <span className="hidden sm:inline">•</span>
-                <span className="hidden md:inline">{channel.totalViews} visualizaciones</span>
+                <span className="hidden items-center gap-1 md:flex">
+                  <Eye className="h-4 w-4" />
+                  {formatNumber(channel.totalViews)} visualizaciones
+                </span>
                 <span className="hidden lg:inline">•</span>
-                <span className="hidden lg:inline">Se unió en {channel.joined}</span>
+                <span className="hidden items-center gap-1 lg:flex">
+                  <Calendar className="h-4 w-4" />
+                  Se unió en {formatDate(channel.createdAt)}
+                </span>
               </div>
 
-              <p className="text-sm sm:text-base text-gray-300 mb-4 sm:mb-6 max-w-3xl">{channel.description}</p>
+              <p className="mb-4 max-w-3xl text-sm text-gray-300 sm:mb-6 sm:text-base">
+                {channel.description || channel.bio || 'Sin descripción'}
+              </p>
 
               <div className="flex flex-wrap gap-2 sm:gap-3">
-                <button className="px-4 sm:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl bg-red-600 text-white text-sm sm:text-base font-semibold hover:bg-red-700 transition-all hover:scale-105 flex items-center gap-1.5 sm:gap-2 shadow-lg shadow-red-600/30">
-                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                    <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
-                  </svg>
-                  Suscribirse
+                <button
+                  onClick={handleSubscription}
+                  disabled={subscribeMutation.isPending || unsubscribeMutation.isPending}
+                  className={`flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition-all hover:scale-105 disabled:opacity-50 sm:gap-2 sm:rounded-xl sm:px-6 sm:py-3 sm:text-base ${
+                    isSubscribed
+                      ? 'border border-zinc-700 bg-zinc-800 text-white hover:bg-zinc-700'
+                      : 'bg-red-600 text-white shadow-lg shadow-red-600/30 hover:bg-red-700'
+                  }`}
+                >
+                  {subscribeMutation.isPending || unsubscribeMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin sm:h-5 sm:w-5" />
+                  ) : (
+                    <Users className="h-4 w-4 sm:h-5 sm:w-5" />
+                  )}
+                  {isSubscribed ? 'Suscrito' : 'Suscribirse'}
                 </button>
-                <button className="px-4 sm:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl bg-zinc-800 text-white text-sm sm:text-base font-semibold hover:bg-zinc-700 transition-all border border-zinc-700 flex items-center gap-1.5 sm:gap-2">
-                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
-                  </svg>
+                <button className="flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-zinc-700 sm:gap-2 sm:rounded-xl sm:px-6 sm:py-3 sm:text-base">
+                  <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
                   <span className="hidden sm:inline">Notificar</span>
                 </button>
-                <button className="px-4 sm:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl bg-zinc-800 text-white text-sm sm:text-base font-semibold hover:bg-zinc-700 transition-all border border-zinc-700 flex items-center gap-1.5 sm:gap-2">
-                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                  </svg>
+                <button className="flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-zinc-700 sm:gap-2 sm:rounded-xl sm:px-6 sm:py-3 sm:text-base">
+                  <Share2 className="h-4 w-4 sm:h-5 sm:w-5" />
                   <span className="hidden sm:inline">Compartir</span>
                 </button>
+                <Link
+                  href={`/canales/${canalId}/editar`}
+                  className="flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-zinc-700 sm:gap-2 sm:rounded-xl sm:px-6 sm:py-3 sm:text-base"
+                >
+                  <Settings className="h-4 w-4 sm:h-5 sm:w-5" />
+                  <span className="hidden sm:inline">Editar</span>
+                </Link>
               </div>
             </div>
           </div>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="border-b border-zinc-800 mb-6 sm:mb-8">
-          <nav className="flex gap-4 sm:gap-6 md:gap-8 overflow-x-auto scrollbar-hide">
-            <Link href={`/canales/${canalId}`} className="pb-3 sm:pb-4 text-sm sm:text-base text-white border-b-2 border-red-600 font-semibold whitespace-nowrap">
+        <div className="mb-6 border-b border-zinc-800 sm:mb-8">
+          <nav className="scrollbar-hide flex gap-4 overflow-x-auto sm:gap-6 md:gap-8">
+            <Link
+              href={`/canales/${canalId}`}
+              className="whitespace-nowrap border-b-2 border-red-600 pb-3 text-sm font-semibold text-white sm:pb-4 sm:text-base"
+            >
               Inicio
             </Link>
-            <Link href={`/canales/${canalId}/videos`} className="pb-3 sm:pb-4 text-sm sm:text-base text-gray-400 hover:text-white transition whitespace-nowrap">
+            <Link
+              href={`/canales/${canalId}/videos`}
+              className="whitespace-nowrap pb-3 text-sm text-gray-400 transition hover:text-white sm:pb-4 sm:text-base"
+            >
               Videos
             </Link>
-            <Link href={`/canales/${canalId}/playlists`} className="pb-3 sm:pb-4 text-sm sm:text-base text-gray-400 hover:text-white transition whitespace-nowrap">
+            <Link
+              href={`/canales/${canalId}/playlists`}
+              className="whitespace-nowrap pb-3 text-sm text-gray-400 transition hover:text-white sm:pb-4 sm:text-base"
+            >
               Listas
             </Link>
-            <Link href={`/canales/${canalId}/en-vivo`} className="pb-3 sm:pb-4 text-sm sm:text-base text-gray-400 hover:text-white transition flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
+            <Link
+              href={`/canales/${canalId}/en-vivo`}
+              className="flex items-center gap-1.5 whitespace-nowrap pb-3 text-sm text-gray-400 transition hover:text-white sm:gap-2 sm:pb-4 sm:text-base"
+            >
               En Vivo
               <span className="flex h-1.5 w-1.5 sm:h-2 sm:w-2">
-                <span className="animate-ping absolute inline-flex h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-red-500 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 sm:h-2 sm:w-2 bg-red-500"></span>
+                <span className="absolute inline-flex h-1.5 w-1.5 animate-ping rounded-full bg-red-500 opacity-75 sm:h-2 sm:w-2"></span>
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-red-500 sm:h-2 sm:w-2"></span>
               </span>
             </Link>
-            <Link href={`/canales/${canalId}/acerca`} className="pb-3 sm:pb-4 text-sm sm:text-base text-gray-400 hover:text-white transition whitespace-nowrap">
+            <Link
+              href={`/canales/${canalId}/acerca`}
+              className="whitespace-nowrap pb-3 text-sm text-gray-400 transition hover:text-white sm:pb-4 sm:text-base"
+            >
               Acerca de
             </Link>
           </nav>
         </div>
 
-        {/* Recent Videos */}
+        {/* Recent Videos Section */}
         <section className="pb-8 sm:pb-12">
-          <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6">Videos recientes</h2>
-          <div className="grid gap-3 sm:gap-4 md:gap-5 lg:gap-6 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-            {recentVideos.map((video) => (
-              <div key={video.id} className="group cursor-pointer">
-                <div className="relative aspect-video rounded-lg sm:rounded-xl bg-gradient-to-br from-zinc-800 to-zinc-900 overflow-hidden mb-2 sm:mb-3">
+          <h2 className="mb-4 text-xl font-bold text-white sm:mb-6 sm:text-2xl">Videos recientes</h2>
+
+          {/* Placeholder for videos - to be integrated with video API */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:gap-5 lg:grid-cols-4 lg:gap-6 xl:grid-cols-5 2xl:grid-cols-6">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="group cursor-pointer">
+                <div className="relative mb-2 aspect-video overflow-hidden rounded-lg bg-gradient-to-br from-zinc-800 to-zinc-900 sm:mb-3 sm:rounded-xl">
                   <div className="absolute inset-0 flex items-center justify-center text-3xl sm:text-4xl md:text-5xl">
-                    {video.thumbnail}
+                    🎬
                   </div>
-                  <div className="absolute bottom-1.5 sm:bottom-2 right-1.5 sm:right-2 bg-black/90 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded text-[10px] sm:text-xs font-semibold">
-                    {video.duration}
+                  <div className="absolute bottom-1.5 right-1.5 rounded bg-black/90 px-1.5 py-0.5 text-[10px] font-semibold sm:bottom-2 sm:right-2 sm:px-2 sm:py-1 sm:text-xs">
+                    12:34
                   </div>
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <div className="bg-white/90 rounded-full p-2 sm:p-3">
-                      <svg className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-black" fill="currentColor" viewBox="0 0 20 20">
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+                    <div className="rounded-full bg-white/90 p-2 sm:p-3">
+                      <svg
+                        className="h-6 w-6 text-black sm:h-7 sm:w-7 md:h-8 md:w-8"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
                         <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
                       </svg>
                     </div>
                   </div>
                 </div>
-                <h3 className="font-semibold text-xs sm:text-sm md:text-base text-white group-hover:text-blue-400 transition line-clamp-2 mb-1">
-                  {video.title}
+                <h3 className="mb-1 line-clamp-2 text-xs font-semibold text-white transition group-hover:text-blue-400 sm:text-sm md:text-base">
+                  Video del canal #{i}
                 </h3>
-                <p className="text-[10px] sm:text-xs text-gray-400">{video.views} visualizaciones</p>
+                <p className="text-[10px] text-gray-400 sm:text-xs">
+                  {formatNumber(Math.floor(Math.random() * 100000))} visualizaciones
+                </p>
               </div>
             ))}
           </div>
         </section>
+
+        {/* Channel Info Section */}
+        {(channel.bio || channel.website || channel.socialLinks) && (
+          <section className="pb-8 sm:pb-12">
+            <h2 className="mb-4 text-xl font-bold text-white sm:mb-6 sm:text-2xl">Acerca del canal</h2>
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 sm:p-6">
+              {channel.bio && <p className="mb-4 text-sm text-gray-300 sm:text-base">{channel.bio}</p>}
+              {channel.website && (
+                <a
+                  href={channel.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-blue-400 hover:underline sm:text-base"
+                >
+                  {channel.website}
+                </a>
+              )}
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );

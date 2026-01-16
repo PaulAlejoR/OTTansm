@@ -1,14 +1,48 @@
 'use client';
 
 import Link from 'next/link';
-import { Video, Radio, List, FolderOpen, Plus, TrendingUp } from 'lucide-react';
+import { Video, Radio, List, FolderOpen, Plus, TrendingUp, Loader2, RefreshCw, Tv } from 'lucide-react';
+import { useContentStats, useActiveStreams } from '@/hooks/useContent';
 
 export default function ContenidoPage() {
-  const stats = [
-    { name: 'Total Videos', value: '1,234', icon: Video, color: 'from-purple-600 to-pink-600', href: '/admin/contenido/videos' },
-    { name: 'Streams Activos', value: '23', icon: Radio, color: 'from-red-600 to-orange-600', href: '/admin/contenido/streams' },
-    { name: 'Categorías', value: '45', icon: List, color: 'from-blue-600 to-cyan-600', href: '/admin/contenido/categorias' },
-    { name: 'Playlists', value: '156', icon: FolderOpen, color: 'from-green-600 to-emerald-600', href: '/admin/contenido/playlists' },
+  const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useContentStats();
+  const { data: activeStreams, isLoading: streamsLoading } = useActiveStreams();
+
+  const isLoading = statsLoading;
+
+  const handleRefresh = () => {
+    refetchStats();
+  };
+
+  const statsCards = [
+    { 
+      name: 'Total Videos', 
+      value: stats?.totalVideos?.toLocaleString() || '0', 
+      icon: Video, 
+      color: 'from-purple-600 to-pink-600', 
+      href: '/admin/contenido/videos' 
+    },
+    { 
+      name: 'Streams Activos', 
+      value: stats?.activeStreams?.toString() || '0', 
+      icon: Radio, 
+      color: 'from-red-600 to-orange-600', 
+      href: '/admin/contenido/streams' 
+    },
+    { 
+      name: 'Categorías', 
+      value: stats?.totalCategories?.toString() || '0', 
+      icon: List, 
+      color: 'from-blue-600 to-cyan-600', 
+      href: '/admin/contenido/categorias' 
+    },
+    { 
+      name: 'Playlists', 
+      value: stats?.totalPlaylists?.toString() || '0', 
+      icon: FolderOpen, 
+      color: 'from-green-600 to-emerald-600', 
+      href: '/admin/contenido/playlists' 
+    },
   ];
 
   const quickActions = [
@@ -21,14 +55,46 @@ export default function ContenidoPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-white">Gestión de Contenido</h1>
-        <p className="mt-1 text-zinc-400">Administra videos, streams, categorías y playlists</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-white">Gestión de Contenido</h1>
+          <p className="mt-1 text-zinc-400">Administra videos, streams, categorías y playlists</p>
+        </div>
+        <button
+          onClick={handleRefresh}
+          disabled={isLoading}
+          className="flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50"
+        >
+          <RefreshCw className={`h-5 w-5 ${isLoading ? 'animate-spin' : ''}`} />
+          Actualizar
+        </button>
       </div>
+
+      {/* Extra Stats */}
+      {stats && (
+        <div className="grid gap-4 md:grid-cols-4">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+            <p className="text-sm text-zinc-400">Videos Publicados</p>
+            <p className="mt-1 text-2xl font-bold text-green-400">{stats.publishedVideos}</p>
+          </div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+            <p className="text-sm text-zinc-400">En Procesamiento</p>
+            <p className="mt-1 text-2xl font-bold text-yellow-400">{stats.processingVideos}</p>
+          </div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+            <p className="text-sm text-zinc-400">Canales Verificados</p>
+            <p className="mt-1 text-2xl font-bold text-blue-400">{stats.verifiedChannels}</p>
+          </div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+            <p className="text-sm text-zinc-400">Vistas Totales</p>
+            <p className="mt-1 text-2xl font-bold text-purple-400">{stats.totalViews?.toLocaleString()}</p>
+          </div>
+        </div>
+      )}
 
       {/* Stats */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
+        {statsCards.map((stat) => (
           <Link
             key={stat.name}
             href={stat.href}
@@ -38,14 +104,50 @@ export default function ContenidoPage() {
               <div className={`rounded-lg bg-gradient-to-br ${stat.color} p-3`}>
                 <stat.icon className="h-6 w-6 text-white" />
               </div>
+              {statsLoading && <Loader2 className="h-4 w-4 animate-spin text-zinc-500" />}
             </div>
             <div className="mt-4">
-              <p className="text-2xl font-bold text-white group-hover:text-purple-400 transition-colors">{stat.value}</p>
+              <p className="text-2xl font-bold text-white group-hover:text-purple-400 transition-colors">
+                {statsLoading ? '...' : stat.value}
+              </p>
               <p className="text-sm text-zinc-400">{stat.name}</p>
             </div>
           </Link>
         ))}
       </div>
+
+      {/* Active Streams Section */}
+      {(activeStreams && activeStreams.length > 0) && (
+        <div className="rounded-xl border border-red-800/50 bg-red-900/10 p-6">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center gap-2">
+              <span className="relative flex h-3 w-3">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+              </span>
+              <h2 className="text-xl font-bold text-white">Streams en Vivo</h2>
+            </div>
+            <span className="rounded-full bg-red-500/20 px-2 py-1 text-xs font-medium text-red-400">
+              {activeStreams.length} activos
+            </span>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {activeStreams.slice(0, 3).map((stream) => (
+              <Link
+                key={stream.id}
+                href={`/admin/contenido/streams/${stream.id}`}
+                className="flex items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 hover:border-red-800"
+              >
+                <Radio className="h-5 w-5 text-red-400" />
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-white truncate">{stream.title}</p>
+                  <p className="text-sm text-zinc-400">{stream.viewerCount} espectadores</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Quick Actions */}
       <div>

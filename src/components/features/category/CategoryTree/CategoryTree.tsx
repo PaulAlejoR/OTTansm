@@ -6,7 +6,6 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import type { CategoryTreeNode } from '@/types/category.types';
@@ -153,14 +152,14 @@ function TreeNode({
           </span>
         )}
 
-        {/* Nombre como link */}
-        <Link
-          href={`/categories/${node.slug}`}
+        {/* Nombre como botón */}
+        <button
+          type="button"
           onClick={handleSelect}
-          className="flex-1 truncate text-sm font-medium"
+          className="flex-1 truncate text-left text-sm font-medium"
         >
           {node.name}
-        </Link>
+        </button>
 
         {/* Video count */}
         {showVideoCount && 'videoCount' in node && node.videoCount !== undefined ? (

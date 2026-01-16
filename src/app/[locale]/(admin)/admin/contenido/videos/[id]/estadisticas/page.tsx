@@ -1,21 +1,52 @@
 'use client';
 
-import { ArrowLeft, Eye, Clock, TrendingUp, Users, ThumbsUp, Share2, Download } from 'lucide-react';
+import { ArrowLeft, Eye, Clock, TrendingUp, Users, ThumbsUp, Share2, Download, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { use } from 'react';
+import { useVideo } from '@/hooks/useVideo';
 
-export default function EstadisticasVideoPage({ params }: { params: { id: string } }) {
+export default function EstadisticasVideoPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const { data: videoData, isLoading } = useVideo(id);
+  const video = videoData;
+
+  const formatDuration = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${minutes}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex h-96 items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
+      </div>
+    );
+  }
+
+  if (!video) {
+    return (
+      <div className="flex h-96 flex-col items-center justify-center">
+        <p className="text-lg text-zinc-400">Video no encontrado</p>
+        <Link href="/admin/contenido/videos" className="mt-4 text-purple-400 hover:text-purple-300">
+          Volver a videos
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
         <Link
-          href={`/admin/contenido/videos/${params.id}`}
+          href="/admin/contenido/videos"
           className="rounded-lg border border-zinc-700 bg-zinc-800 p-2 text-white transition-colors hover:bg-zinc-700"
         >
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <div>
           <h1 className="text-3xl font-bold text-white">Estadísticas del Video</h1>
-          <p className="mt-1 text-zinc-400">Tutorial completo de React (ID: {params.id})</p>
+          <p className="mt-1 text-zinc-400">{video.title}</p>
         </div>
       </div>
 
@@ -26,32 +57,36 @@ export default function EstadisticasVideoPage({ params }: { params: { id: string
             <Eye className="h-5 w-5 text-blue-400" />
             <p className="text-sm text-zinc-400">Vistas Totales</p>
           </div>
-          <p className="text-2xl font-bold text-white">12,450</p>
-          <p className="mt-1 text-xs text-green-400">▲ 12% vs ayer</p>
+          <p className="text-2xl font-bold text-white">{video.views.toLocaleString()}</p>
+          <p className="mt-1 text-xs text-zinc-400">{video.uniqueViews.toLocaleString()} únicas</p>
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
           <div className="flex items-center gap-2 mb-2">
             <Clock className="h-5 w-5 text-purple-400" />
-            <p className="text-sm text-zinc-400">Tiempo Promedio</p>
+            <p className="text-sm text-zinc-400">Duración</p>
           </div>
-          <p className="text-2xl font-bold text-white">18:30</p>
-          <p className="mt-1 text-xs text-zinc-400">72% retención</p>
+          <p className="text-2xl font-bold text-white">{formatDuration(video.duration)}</p>
+          <p className="mt-1 text-xs text-zinc-400">
+            {typeof video.avgWatchPercentage === 'number' 
+              ? `${video.avgWatchPercentage.toFixed(1)}%` 
+              : '0%'} retención
+          </p>
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
           <div className="flex items-center gap-2 mb-2">
             <ThumbsUp className="h-5 w-5 text-green-400" />
             <p className="text-sm text-zinc-400">Me Gusta</p>
           </div>
-          <p className="text-2xl font-bold text-white">1,234</p>
-          <p className="mt-1 text-xs text-green-400">▲ 8% vs ayer</p>
+          <p className="text-2xl font-bold text-white">{video.likes.toLocaleString()}</p>
+          <p className="mt-1 text-xs text-red-400">{video.dislikes.toLocaleString()} no me gusta</p>
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
           <div className="flex items-center gap-2 mb-2">
             <Share2 className="h-5 w-5 text-amber-400" />
             <p className="text-sm text-zinc-400">Compartido</p>
           </div>
-          <p className="text-2xl font-bold text-white">456</p>
-          <p className="mt-1 text-xs text-green-400">▲ 25% vs ayer</p>
+          <p className="text-2xl font-bold text-white">{video.sharesCount.toLocaleString()}</p>
+          <p className="mt-1 text-xs text-zinc-400">{video.commentsCount} comentarios</p>
         </div>
       </div>
 

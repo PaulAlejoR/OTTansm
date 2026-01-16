@@ -2,29 +2,68 @@
 
 import Link from 'next/link';
 import { User, Mail, Phone, MapPin, Shield, Save, X, AlertCircle, Upload } from 'lucide-react';
-import { useState, use } from 'react';
+import { useState, use, useEffect } from 'react';
+import { useAdminUser, useUpdateUser } from '@/hooks/useUserAdmin';
+import { useRouter } from 'next/navigation';
+import { UpdateUserDto, UserStatus } from '@/types/user.types';
 
 export default function EditarUsuarioPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const router = useRouter();
+  const { data: user, isLoading } = useAdminUser(id);
+  const updateUser = useUpdateUser();
 
-  const [formData, setFormData] = useState({
-    name: 'Juan Pérez',
-    email: 'juan@example.com',
-    phone: '+34 612 345 678',
-    country: 'España',
-    city: 'Madrid',
-    bio: 'Fan del contenido de streaming. Me encanta descubrir nuevas series y películas.',
-    role: 'premium',
-    status: 'activo',
-    emailVerified: true,
-    twoFactorEnabled: false,
+  const [formData, setFormData] = useState<UpdateUserDto>({
+    firstName: '',
+    lastName: '',
+    displayName: '',
+    bio: '',
+    phoneNumber: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        displayName: user.displayName || '',
+        firstName: user.firstName || user.username || '',
+        lastName: user.lastName || '',
+        bio: user.bio || '',
+        phoneNumber: user.phoneNumber || '',
+      });
+    }
+  }, [user]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Actualizar usuario:', id, formData);
-    // Aquí iría la lógica para actualizar el usuario
+    try {
+      await updateUser.mutateAsync({ id, data: formData });
+      router.push(`/admin/usuarios/${id}`);
+    } catch (error) {
+      console.error('Error al actualizar usuario:', error);
+    }
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-purple-500 border-t-transparent mx-auto"></div>
+          <p className="text-zinc-400">Cargando...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+          <p className="text-white text-lg">Usuario no encontrado</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -43,7 +82,7 @@ export default function EditarUsuarioPage({ params }: { params: Promise<{ id: st
               href={`/admin/usuarios/${id}`}
               className="text-zinc-400 hover:text-white transition-colors"
             >
-              {formData.name}
+              {user.username || user.email}
             </Link>
             <span className="text-zinc-600">/</span>
             <h1 className="text-3xl font-bold text-white">Editar</h1>
@@ -92,67 +131,62 @@ export default function EditarUsuarioPage({ params }: { params: Promise<{ id: st
 
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <label htmlFor="name" className="mb-2 block text-sm font-medium text-white">
-                Nombre Completo *
+              <label htmlFor="username" className="mb-2 block text-sm font-medium text-white">
+                Nombre de Usuario *
               </label>
               <input
                 type="text"
-                id="name"
+                id="displayName"
                 required
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                value={formData.displayName}
+                onChange={(e) => setFormData({ ...formData, displayName: e.target.value })}
                 className="w-full rounded-lg border border-zinc-700 bg-zinc-800/50 px-4 py-2 text-white placeholder-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
               />
             </div>
 
             <div>
-              <label htmlFor="email" className="mb-2 block text-sm font-medium text-white">
-                Email *
+              <label htmlFor="firstName" className="mb-2 block text-sm font-medium text-white">
+                Nombre
               </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-500" />
-                <input
-                  type="email"
-                  id="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-700 bg-zinc-800/50 py-2 pl-10 pr-4 text-white placeholder-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
-                />
-              </div>
+              <input
+                type="text"
+                id="firstName"
+                value={formData.firstName}
+                onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-800/50 px-4 py-2 text-white placeholder-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+              />
             </div>
 
             <div>
-              <label htmlFor="phone" className="mb-2 block text-sm font-medium text-white">
+              <label htmlFor="lastName" className="mb-2 block text-sm font-medium text-white">
+                Apellido
+              </label>
+              <input
+                type="text"
+                id="lastName"
+                value={formData.lastName}
+                onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-800/50 px-4 py-2 text-white placeholder-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="phoneNumber" className="mb-2 block text-sm font-medium text-white">
                 Teléfono
               </label>
               <div className="relative">
                 <Phone className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-500" />
                 <input
                   type="tel"
-                  id="phone"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  id="phoneNumber"
+                  value={formData.phoneNumber || ''}
+                  onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
                   className="w-full rounded-lg border border-zinc-700 bg-zinc-800/50 py-2 pl-10 pr-4 text-white placeholder-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
                 />
               </div>
             </div>
 
-            <div>
-              <label htmlFor="country" className="mb-2 block text-sm font-medium text-white">
-                País
-              </label>
-              <div className="relative">
-                <MapPin className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-500" />
-                <input
-                  type="text"
-                  id="country"
-                  value={formData.country}
-                  onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                  className="w-full rounded-lg border border-zinc-700 bg-zinc-800/50 py-2 pl-10 pr-4 text-white placeholder-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
-                />
-              </div>
-            </div>
+
 
             <div className="md:col-span-2">
               <label htmlFor="bio" className="mb-2 block text-sm font-medium text-white">
@@ -160,90 +194,11 @@ export default function EditarUsuarioPage({ params }: { params: Promise<{ id: st
               </label>
               <textarea
                 id="bio"
-                value={formData.bio}
+                value={formData.bio || ''}
                 onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
                 rows={3}
                 className="w-full rounded-lg border border-zinc-700 bg-zinc-800/50 px-4 py-2 text-white placeholder-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
               />
-            </div>
-          </div>
-        </div>
-
-        {/* Account Settings */}
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
-          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-white">
-            <Shield className="h-5 w-5 text-purple-400" />
-            Configuración de Cuenta
-          </h2>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label htmlFor="role" className="mb-2 block text-sm font-medium text-white">
-                Rol
-              </label>
-              <select
-                id="role"
-                value={formData.role}
-                onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-800/50 px-4 py-2 text-white focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
-              >
-                <option value="usuario">Usuario</option>
-                <option value="premium">Premium</option>
-                <option value="moderador">Moderador</option>
-                <option value="editor">Editor</option>
-                <option value="administrador">Administrador</option>
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="status" className="mb-2 block text-sm font-medium text-white">
-                Estado
-              </label>
-              <select
-                id="status"
-                value={formData.status}
-                onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-800/50 px-4 py-2 text-white focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
-              >
-                <option value="activo">Activo</option>
-                <option value="inactivo">Inactivo</option>
-                <option value="suspendido">Suspendido</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="mt-4 space-y-3">
-            <label className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                checked={formData.emailVerified}
-                onChange={(e) => setFormData({ ...formData, emailVerified: e.target.checked })}
-                className="h-4 w-4 rounded border-zinc-700 bg-zinc-800 text-purple-600 focus:ring-2 focus:ring-purple-500/20"
-              />
-              <span className="text-sm text-white">Email verificado</span>
-            </label>
-            <label className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                checked={formData.twoFactorEnabled}
-                onChange={(e) => setFormData({ ...formData, twoFactorEnabled: e.target.checked })}
-                className="h-4 w-4 rounded border-zinc-700 bg-zinc-800 text-purple-600 focus:ring-2 focus:ring-purple-500/20"
-              />
-              <span className="text-sm text-white">Autenticación de dos factores habilitada</span>
-            </label>
-          </div>
-        </div>
-
-        {/* Warning */}
-        <div className="rounded-xl border border-yellow-900/50 bg-yellow-950/30 p-4">
-          <div className="flex gap-3">
-            <AlertCircle className="h-5 w-5 text-yellow-400 flex-shrink-0 mt-0.5" />
-            <div>
-              <h3 className="font-semibold text-yellow-400">Cambios Importantes</h3>
-              <p className="mt-1 text-sm text-yellow-300/80">
-                Cambiar el rol o el estado puede afectar el acceso del usuario a la plataforma.
-                Asegúrate de revisar los cambios antes de guardar.
-              </p>
             </div>
           </div>
         </div>
@@ -258,10 +213,20 @@ export default function EditarUsuarioPage({ params }: { params: Promise<{ id: st
           </Link>
           <button
             type="submit"
-            className="flex items-center gap-2 rounded-lg bg-purple-600 px-6 py-2 font-medium text-white transition-colors hover:bg-purple-500"
+            disabled={updateUser.isPending}
+            className="flex items-center gap-2 rounded-lg bg-purple-600 px-6 py-2 font-medium text-white transition-colors hover:bg-purple-500 disabled:opacity-50"
           >
-            <Save className="h-5 w-5" />
-            Guardar Cambios
+            {updateUser.isPending ? (
+              <>
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                Guardando...
+              </>
+            ) : (
+              <>
+                <Save className="h-5 w-5" />
+                Guardar Cambios
+              </>
+            )}
           </button>
         </div>
       </form>

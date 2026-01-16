@@ -5,6 +5,7 @@
 
 import { authApi } from './auth.api';
 import { setCategoryAuthToken, removeCategoryAuthToken } from '@/services/category';
+import { setUserAuthToken, removeUserAuthToken } from '@/services/user';
 import type {
   RegisterDto,
   LoginDto,
@@ -179,6 +180,7 @@ export class AuthService {
     );
     tokenStorage.saveUser(response.user);
     authApi.setAuthToken(response.tokens.accessToken);
+    setUserAuthToken(response.tokens.accessToken);
 
     return response;
   }
@@ -203,6 +205,7 @@ export class AuthService {
     tokenStorage.saveUser(response.user);
     authApi.setAuthToken(response.tokens.accessToken);
     setCategoryAuthToken(response.tokens.accessToken);
+    setUserAuthToken(response.tokens.accessToken);
 
     return response;
   }
@@ -213,14 +216,20 @@ export class AuthService {
   async logout(): Promise<void> {
     try {
       const refreshToken = tokenStorage.getRefreshToken();
-      await authApi.logout(refreshToken || undefined);
+      // Intentar cerrar sesión en el servidor (no crítico si falla)
+      if (refreshToken) {
+        await authApi.logout(refreshToken).catch(() => {
+          // Ignorar errores del servidor - continuamos con logout local
+        });
+      }
     } catch (error) {
-      console.error('Error al cerrar sesión:', error);
+      // Error no crítico - continuamos con logout local
     } finally {
-      // Limpiar datos locales siempre
+      // Limpiar datos locales siempre (esto es lo importante)
       tokenStorage.clear();
       authApi.removeAuthToken();
       removeCategoryAuthToken();
+      removeUserAuthToken();
     }
   }
 

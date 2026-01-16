@@ -1,24 +1,46 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { use } from 'react';
-import { ChevronLeft, Play, Clock, Eye, Star, Grid3x3, List, Film, Loader2 } from 'lucide-react';
-import { useState } from 'react';
+import { use, useState } from 'react';
+import { ChevronLeft, Play, Clock, Eye, Star, Grid3x3, LayoutList, Film, Loader2, ChevronRight } from 'lucide-react';
 import { useCategoryBySlug } from '@/hooks/useCategory';
+import { useVideos } from '@/hooks/useVideo';
+
+// Helper para obtener el año de forma segura
+function getYearSafe(dateValue: string | Date | null | undefined): string | null {
+  if (!dateValue) return null;
+  const date = new Date(dateValue);
+  const year = date.getFullYear();
+  return isNaN(year) ? null : String(year);
+}
 
 export default function CategoriaPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
-  const { data: category, isLoading, error } = useCategoryBySlug(slug);
+  const { data: category, isLoading: categoryLoading, error: categoryError } = useCategoryBySlug(slug);
+
+  // Obtener videos de esta categoría
+  const { data: videosResponse, isLoading: videosLoading, error: videosError } = useVideos({
+    categoryId: category?.id,
+    limit: 100,
+    sortBy: 'publishedAt',
+    sortOrder: 'desc',
+    status: 'published' as any,
+    visibility: 'public' as any,
+  });
+
+  const isLoading = categoryLoading || videosLoading;
+  const error = categoryError || videosError;
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0a0a0a] text-white">
+      <div className="flex min-h-screen items-center justify-center bg-black text-white">
         <div className="text-center">
           <Loader2 className="text-primary-500 mx-auto mb-4 h-12 w-12 animate-spin" />
-          <p className="text-gray-400">Cargando categoria...</p>
+          <p className="text-gray-400">Cargando categoría...</p>
         </div>
       </div>
     );
@@ -28,114 +50,65 @@ export default function CategoriaPage({ params }: { params: Promise<{ slug: stri
     notFound();
   }
 
-  // Placeholder para videos (cuando no hay datos de videos aun)
-  const mockVideos = [
-    {
-      id: 1,
-      title: 'Video de muestra 1',
-      duration: '2:15:34',
-      views: '1.2M',
-      rating: 4.8,
-      year: 2024,
-    },
-    {
-      id: 2,
-      title: 'Video de muestra 2',
-      duration: '1:48:45',
-      views: '856K',
-      rating: 4.9,
-      year: 2024,
-    },
-    {
-      id: 3,
-      title: 'Video de muestra 3',
-      duration: '2:05:20',
-      views: '632K',
-      rating: 4.7,
-      year: 2024,
-    },
-    {
-      id: 4,
-      title: 'Video de muestra 4',
-      duration: '1:56:12',
-      views: '524K',
-      rating: 4.6,
-      year: 2023,
-    },
-  ];
-
-  const videos = mockVideos; // Reemplazar con datos reales cuando esten disponibles
+  // Obtener videos reales del backend
+  const videos = videosResponse?.data || [];
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
-      <main className="container mx-auto max-w-7xl px-4 pt-20 pb-12">
-        {/* Breadcrumb y Header */}
-        <div className="mb-8">
+    <div className="min-h-screen bg-black text-white">
+      {/* Hero Banner */}
+      <div className="relative h-[40vh] min-h-[300px] w-full md:h-[50vh]">
+        {/* Background Gradient */}
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-900/50 via-blue-900/30 to-black" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
+        
+        {/* Content */}
+        <div className="absolute inset-0 flex flex-col justify-end px-4 pb-8 md:px-12 lg:px-16">
+          {/* Breadcrumb */}
           <Link
             href="/videos/categoria"
-            className="group mb-6 inline-flex items-center gap-2 text-sm text-zinc-400 transition-colors hover:text-white"
+            className="group mb-4 inline-flex w-fit items-center gap-2 text-sm text-gray-300 transition-colors hover:text-white"
           >
             <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-            Volver a categorias
+            Todas las categorías
           </Link>
 
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-start">
+          {/* Category Info */}
+          <div className="flex items-end gap-6">
+            {/* Icon */}
+            <div className="hidden h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600 to-blue-600 shadow-2xl md:flex lg:h-32 lg:w-32">
+              <Film className="h-12 w-12 text-white lg:h-16 lg:w-16" />
+            </div>
+
             <div className="flex-1">
-              <div className="mb-4 flex items-center gap-4">
-                {category.iconUrl ? (
-                  <div className="from-primary-600 rounded-xl bg-gradient-to-r to-purple-600 p-3">
-                    <img src={category.iconUrl} alt="" className="h-10 w-10 object-contain" />
-                  </div>
-                ) : (
-                  <div className="from-primary-600 rounded-xl bg-gradient-to-r to-purple-600 p-4">
-                    <Film className="h-8 w-8 text-white" />
-                  </div>
-                )}
-                <div>
-                  <h1 className="mb-2 text-4xl font-bold md:text-5xl">{category.name}</h1>
-                  {category.description && (
-                    <p className="text-lg text-zinc-400">{category.description}</p>
-                  )}
-                </div>
-              </div>
-              <div className="flex items-center gap-4 text-sm text-zinc-500">
-                <span>{category.videoCount || 0} videos disponibles</span>
+              <h1 className="mb-2 text-3xl font-bold md:text-5xl lg:text-6xl">{category.name}</h1>
+              {category.description && (
+                <p className="mb-3 max-w-2xl text-base text-gray-300 md:text-lg">{category.description}</p>
+              )}
+              <div className="flex flex-wrap items-center gap-4 text-sm text-gray-400">
+                <span className="font-medium">{category.videoCount || videos.length} videos</span>
                 {category.isActive && (
-                  <span className="rounded bg-green-500/10 px-2 py-1 text-xs text-green-400">
+                  <span className="rounded-full bg-green-500/20 px-3 py-1 text-xs font-medium text-green-400">
                     Activa
                   </span>
                 )}
               </div>
             </div>
-
-            {/* View Mode Toggle */}
-            <div className="flex items-center gap-2 rounded-lg bg-zinc-900 p-1">
-              <button
-                onClick={() => setViewMode('grid')}
-                className={`rounded p-2 ${viewMode === 'grid' ? 'bg-primary-600 text-white' : 'text-zinc-400 hover:text-white'}`}
-              >
-                <Grid3x3 className="h-5 w-5" />
-              </button>
-              <button
-                onClick={() => setViewMode('list')}
-                className={`rounded p-2 ${viewMode === 'list' ? 'bg-primary-600 text-white' : 'text-zinc-400 hover:text-white'}`}
-              >
-                <List className="h-5 w-5" />
-              </button>
-            </div>
           </div>
         </div>
+      </div>
 
-        {/* Subcategorias */}
+      {/* Content Section */}
+      <div className="px-4 py-8 md:px-12 lg:px-16">
+        {/* Subcategories */}
         {category.children && category.children.length > 0 && (
           <div className="mb-8">
-            <h2 className="mb-4 text-xl font-semibold">Subcategorias</h2>
-            <div className="flex flex-wrap gap-3">
+            <h2 className="mb-4 text-lg font-semibold md:text-xl">Subcategorías</h2>
+            <div className="scrollbar-hide flex gap-3 overflow-x-auto pb-2">
               {category.children.map((child) => (
                 <Link
                   key={child.id}
                   href={`/videos/categoria/${child.slug}`}
-                  className="rounded-lg bg-zinc-800 px-4 py-2 text-sm transition-colors hover:bg-zinc-700"
+                  className="flex-shrink-0 rounded-full bg-gray-800 px-5 py-2.5 text-sm font-medium transition-colors hover:bg-gray-700"
                 >
                   {child.name}
                 </Link>
@@ -144,107 +117,193 @@ export default function CategoriaPage({ params }: { params: Promise<{ slug: stri
           </div>
         )}
 
-        {/* Videos Grid/List */}
+        {/* Filters Bar */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-gray-400">Mostrando {videos.length} resultados</span>
+          </div>
+
+          {/* View Mode Toggle */}
+          <div className="flex items-center gap-1 rounded-lg bg-gray-900 p-1">
+            <button
+              onClick={() => setViewMode('grid')}
+              className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                viewMode === 'grid'
+                  ? 'bg-purple-600 text-white'
+                  : 'text-gray-400 hover:text-white'
+              }`}
+            >
+              <Grid3x3 className="h-5 w-5" />
+            </button>
+            <button
+              onClick={() => setViewMode('list')}
+              className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                viewMode === 'list'
+                  ? 'bg-purple-600 text-white'
+                  : 'text-gray-400 hover:text-white'
+              }`}
+            >
+              <LayoutList className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Videos Grid */}
         {videos.length > 0 ? (
           viewMode === 'grid' ? (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-4 xl:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8">
               {videos.map((video) => (
-                <Link key={video.id} href={`/video/${video.id}`} className="group relative">
-                  <div className="hover:border-primary-500/50 relative aspect-[2/3] overflow-hidden rounded-xl border border-zinc-800 bg-gradient-to-br from-zinc-800 to-zinc-900 transition-all duration-300">
-                    {/* Rating Badge */}
-                    <div className="absolute top-2 right-2 z-20 flex items-center gap-1 rounded-lg bg-black/80 px-2 py-1 text-xs text-white backdrop-blur-sm">
-                      <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
-                      <span>{video.rating}</span>
-                    </div>
-
-                    {/* Play Button Overlay */}
-                    <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/60 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                      <div className="bg-primary-600 scale-90 transform rounded-full p-4 transition-transform group-hover:scale-100">
-                        <Play className="h-6 w-6 fill-current text-white" />
+                <Link
+                  key={video.id}
+                  href={`/videos/${video.slug}`}
+                  className="group relative"
+                >
+                  <div className="relative aspect-[2/3] w-full overflow-hidden rounded-lg bg-gray-800 transition-transform duration-300 group-hover:scale-105 group-hover:z-10">
+                    {video.thumbnailUrl || video.posterUrl ? (
+                      <Image
+                        src={video.thumbnailUrl || video.posterUrl || '/image/thelastofuspart2.avif'}
+                        alt={video.title}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, (max-width: 1280px) 20vw, 16vw"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-700 to-gray-900">
+                        <Film className="h-10 w-10 text-gray-600" />
                       </div>
-                    </div>
+                    )}
+
+                    {/* Views */}
+                    {video.views > 0 && (
+                      <div className="absolute right-1.5 top-1.5 flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-xs backdrop-blur-sm">
+                        <Eye className="h-3 w-3" />
+                        <span>{video.views > 1000 ? `${(video.views / 1000).toFixed(1)}K` : video.views}</span>
+                      </div>
+                    )}
 
                     {/* Duration */}
-                    <div className="absolute right-2 bottom-2 z-20 flex items-center gap-1 rounded bg-black/80 px-2 py-1 text-xs text-white backdrop-blur-sm">
-                      <Clock className="h-3 w-3" />
-                      <span>{video.duration}</span>
-                    </div>
+                    {video.duration > 0 && (
+                      <div className="absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.5 text-xs backdrop-blur-sm">
+                        {Math.floor(video.duration / 3600)}:{String(Math.floor((video.duration % 3600) / 60)).padStart(2, '0')}:{String(video.duration % 60).padStart(2, '0')}
+                      </div>
+                    )}
 
-                    {/* Placeholder Icon */}
-                    <div className="absolute inset-0 flex items-center justify-center opacity-10">
-                      <Film className="h-16 w-16" />
+                    {/* Hover Play */}
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
+                      <div className="rounded-full bg-white/90 p-3">
+                        <Play className="h-6 w-6 fill-black text-black" />
+                      </div>
                     </div>
                   </div>
 
-                  <div className="mt-3">
-                    <h3 className="group-hover:text-primary-400 mb-1 line-clamp-2 text-sm font-bold transition-colors">
+                  <div className="mt-2">
+                    <h3 className="line-clamp-2 text-sm font-medium group-hover:text-purple-400">
                       {video.title}
                     </h3>
-                    <div className="flex items-center gap-2 text-xs text-zinc-500">
-                      <span className="flex items-center gap-1">
-                        <Eye className="h-3 w-3" />
-                        {video.views}
-                      </span>
-                      <span>-</span>
-                      <span>{video.year}</span>
+                    <div className="mt-1 flex items-center gap-2 text-xs text-gray-500">
+                      <span>{video.views} vistas</span>
+                      {getYearSafe(video.publishedAt) && (
+                        <>
+                          <span>•</span>
+                          <span>{getYearSafe(video.publishedAt)}</span>
+                        </>
+                      )}
                     </div>
                   </div>
                 </Link>
               ))}
             </div>
           ) : (
-            <div className="space-y-4">
+            /* List View */
+            <div className="space-y-3">
               {videos.map((video) => (
                 <Link
                   key={video.id}
-                  href={`/video/${video.id}`}
-                  className="group hover:border-primary-500/50 flex gap-4 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 transition-all duration-300"
+                  href={`/videos/${video.slug}`}
+                  className="group flex gap-4 rounded-xl bg-gray-900/50 p-3 transition-colors hover:bg-gray-800/70 md:p-4"
                 >
-                  <div className="relative aspect-video w-48 flex-shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-zinc-800 to-zinc-900 md:w-64">
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-                      <div className="bg-primary-600 rounded-full p-3">
-                        <Play className="h-5 w-5 fill-current text-white" />
+                  {/* Thumbnail */}
+                  <div className="relative aspect-video w-32 flex-shrink-0 overflow-hidden rounded-lg bg-gray-800 sm:w-40 md:w-56 lg:w-64">
+                    {video.thumbnailUrl || video.posterUrl ? (
+                      <Image
+                        src={video.thumbnailUrl || video.posterUrl || '/image/thelastofuspart2.avif'}
+                        alt={video.title}
+                        fill
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-700 to-gray-900">
+                        <Film className="h-8 w-8 text-gray-600" />
                       </div>
-                    </div>
-                    <div className="absolute right-2 bottom-2 flex items-center gap-1 rounded bg-black/80 px-2 py-1 text-xs text-white backdrop-blur-sm">
-                      <Clock className="h-3 w-3" />
-                      {video.duration}
-                    </div>
-                    <div className="absolute inset-0 flex items-center justify-center opacity-10">
-                      <Film className="h-12 w-12" />
+                    )}
+
+                    {/* Duration */}
+                    {video.duration > 0 && (
+                      <div className="absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.5 text-xs backdrop-blur-sm">
+                        {Math.floor(video.duration / 3600)}:{String(Math.floor((video.duration % 3600) / 60)).padStart(2, '0')}:{String(video.duration % 60).padStart(2, '0')}
+                      </div>
+                    )}
+
+                    {/* Hover Play */}
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+                      <div className="rounded-full bg-white/90 p-2">
+                        <Play className="h-5 w-5 fill-black text-black" />
+                      </div>
                     </div>
                   </div>
 
-                  <div className="flex flex-1 flex-col justify-between py-1">
-                    <div>
-                      <h3 className="group-hover:text-primary-400 mb-2 text-lg font-bold transition-colors md:text-xl">
-                        {video.title}
-                      </h3>
-                      <div className="flex flex-wrap items-center gap-3 text-sm text-zinc-400">
+                  {/* Info */}
+                  <div className="flex flex-1 flex-col justify-center">
+                    <h3 className="mb-1 line-clamp-2 text-base font-semibold group-hover:text-purple-400 md:text-lg">
+                      {video.title}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-gray-400 md:text-sm">
+                      {video.views > 0 && (
                         <span className="flex items-center gap-1">
-                          <Star className="h-4 w-4 fill-yellow-500 text-yellow-500" />
-                          {video.rating}
+                          <Eye className="h-3.5 w-3.5" />
+                          {video.views > 1000 ? `${(video.views / 1000).toFixed(1)}K` : video.views} vistas
                         </span>
+                      )}
+                      {video.likes > 0 && (
                         <span className="flex items-center gap-1">
-                          <Eye className="h-4 w-4" />
-                          {video.views} vistas
+                          <Star className="h-3.5 w-3.5 fill-yellow-500 text-yellow-500" />
+                          {video.likes}
                         </span>
-                        <span>{video.year}</span>
-                      </div>
+                      )}
+                      {getYearSafe(video.publishedAt) && (
+                        <span>{getYearSafe(video.publishedAt)}</span>
+                      )}
                     </div>
+                    {video.description && (
+                      <p className="mt-2 line-clamp-2 text-xs text-gray-500 md:text-sm">
+                        {video.description}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Arrow */}
+                  <div className="hidden items-center text-gray-500 group-hover:text-white md:flex">
+                    <ChevronRight className="h-5 w-5" />
                   </div>
                 </Link>
               ))}
             </div>
           )
         ) : (
-          <div className="py-16 text-center">
-            <Film className="mx-auto mb-4 h-16 w-16 text-zinc-600" />
-            <p className="mb-2 text-xl text-zinc-400">No hay videos en esta categoria</p>
-            <p className="text-sm text-zinc-500">Pronto agregaremos contenido nuevo</p>
+          /* Empty State */
+          <div className="flex flex-col items-center justify-center py-20">
+            <Film className="mb-4 h-20 w-20 text-gray-700" />
+            <p className="mb-2 text-xl font-medium text-gray-400">No hay videos en esta categoría</p>
+            <p className="mb-6 text-sm text-gray-500">Pronto agregaremos contenido nuevo</p>
+            <Link
+              href="/videos/categoria"
+              className="rounded-lg bg-purple-600 px-6 py-2.5 font-medium transition-colors hover:bg-purple-500"
+            >
+              Explorar otras categorías
+            </Link>
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

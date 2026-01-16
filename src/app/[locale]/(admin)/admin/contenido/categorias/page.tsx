@@ -6,6 +6,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import {
   useAdminCategories,
   useCategoryTree,
@@ -24,7 +25,7 @@ export default function AdminCategoriesPage() {
   const [showCreateModal, setShowCreateModal] = useState(false);
 
   // Queries
-  const { data: categories, isLoading: isLoadingCategories } = useAdminCategories();
+  const { data: categories, isLoading: isLoadingCategories, error: categoriesError } = useAdminCategories();
   const { data: tree = [], isLoading: isLoadingTree } = useCategoryTree();
   const { data: stats, isLoading: isLoadingStats } = useCategoryStats();
 
@@ -88,36 +89,58 @@ export default function AdminCategoriesPage() {
             <p className="text-gray-400">Administra las categorías del sistema</p>
           </div>
 
-          <button
-            onClick={() => setShowCreateModal(true)}
+          <Link
+            href="/admin/contenido/categorias/crear"
             className="bg-primary-600 hover:bg-primary-700 rounded-lg px-4 py-2 text-white transition-colors"
           >
             + Nueva Categoría
-          </button>
+          </Link>
         </div>
       </header>
 
       {/* Stats */}
-      {stats && (
-        <section className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-4">
-          <div className="rounded-lg bg-gray-800 p-4">
-            <p className="mb-1 text-sm text-gray-400">Total</p>
-            <p className="text-2xl font-bold text-white">{stats.total}</p>
-          </div>
-          <div className="rounded-lg bg-gray-800 p-4">
-            <p className="mb-1 text-sm text-gray-400">Activas</p>
-            <p className="text-2xl font-bold text-green-400">{stats.active}</p>
-          </div>
-          <div className="rounded-lg bg-gray-800 p-4">
-            <p className="mb-1 text-sm text-gray-400">Inactivas</p>
-            <p className="text-2xl font-bold text-red-400">{stats.inactive}</p>
-          </div>
-          <div className="rounded-lg bg-gray-800 p-4">
-            <p className="mb-1 text-sm text-gray-400">Con Videos</p>
-            <p className="text-primary-400 text-2xl font-bold">{stats.withVideos}</p>
-          </div>
-        </section>
-      )}
+      <section className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-4">
+        <div className="rounded-lg bg-gray-800 p-4">
+          <p className="mb-1 text-sm text-gray-400">Total</p>
+          <p className="text-2xl font-bold text-white">
+            {isLoadingStats ? (
+              <span className="inline-block h-7 w-12 animate-pulse rounded bg-gray-700" />
+            ) : (
+              stats?.total ?? 0
+            )}
+          </p>
+        </div>
+        <div className="rounded-lg bg-gray-800 p-4">
+          <p className="mb-1 text-sm text-gray-400">Activas</p>
+          <p className="text-2xl font-bold text-green-400">
+            {isLoadingStats ? (
+              <span className="inline-block h-7 w-12 animate-pulse rounded bg-gray-700" />
+            ) : (
+              stats?.active ?? 0
+            )}
+          </p>
+        </div>
+        <div className="rounded-lg bg-gray-800 p-4">
+          <p className="mb-1 text-sm text-gray-400">Inactivas</p>
+          <p className="text-2xl font-bold text-red-400">
+            {isLoadingStats ? (
+              <span className="inline-block h-7 w-12 animate-pulse rounded bg-gray-700" />
+            ) : (
+              stats?.inactive ?? 0
+            )}
+          </p>
+        </div>
+        <div className="rounded-lg bg-gray-800 p-4">
+          <p className="mb-1 text-sm text-gray-400">Con Videos</p>
+          <p className="text-primary-400 text-2xl font-bold">
+            {isLoadingStats ? (
+              <span className="inline-block h-7 w-12 animate-pulse rounded bg-gray-700" />
+            ) : (
+              stats?.withVideos ?? 0
+            )}
+          </p>
+        </div>
+      </section>
 
       {/* View Toggle */}
       <div className="mb-6 flex items-center gap-2">
@@ -195,12 +218,12 @@ export default function AdminCategoriesPage() {
             >
               {selectedCategory.isActive ? 'Desactivar' : 'Activar'}
             </button>
-            <button
-              onClick={() => alert('Editar: TODO')}
-              className="bg-primary-600 hover:bg-primary-700 w-full rounded px-4 py-2 text-sm text-white transition-colors"
+            <Link
+              href={`/admin/contenido/categorias/${selectedCategory.id}`}
+              className="bg-primary-600 hover:bg-primary-700 block w-full rounded px-4 py-2 text-center text-sm text-white transition-colors"
             >
               Editar
-            </button>
+            </Link>
             <button
               onClick={() => handleDelete(selectedCategory.id)}
               className="w-full rounded bg-red-600 px-4 py-2 text-sm text-white transition-colors hover:bg-red-700"

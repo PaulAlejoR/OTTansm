@@ -2,20 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-
-interface Content {
-  id: string;
-  title: string;
-  type: 'movie' | 'series' | 'live' | 'documentary';
-  thumbnail: string;
-  category: string;
-  views: string;
-  duration?: string;
-  rating: number;
-  year?: number;
-  isNew?: boolean;
-  isTrending?: boolean;
-}
+import { SearchResultCard, type SearchResultCardProps } from '@/components/search';
 
 export default function ExplorarPage() {
   const [selectedCategory, setSelectedCategory] = useState('todos');
@@ -44,305 +31,212 @@ export default function ExplorarPage() {
     { id: 'documentary', name: 'Documentales', icon: '🎥' },
   ];
 
-  const featuredContent: Content[] = [
+  const featuredContent: SearchResultCardProps[] = [
     {
       id: '1',
       title: 'El Último Horizonte',
       type: 'movie',
-      thumbnail: '/api/placeholder/400/600',
+      thumbnailUrl: '/api/placeholder/400/600',
       category: 'Ciencia Ficción',
       views: '2.5M',
       duration: '2h 15m',
       rating: 4.8,
       year: 2024,
-      isNew: true,
-      isTrending: true,
+      description: 'Una épica aventura espacial que desafía los límites de la humanidad.',
+      badge: 'Nuevo',
     },
     {
       id: '2',
       title: 'Risas Sin Límite',
       type: 'series',
-      thumbnail: '/api/placeholder/400/600',
+      thumbnailUrl: '/api/placeholder/400/600',
       category: 'Comedia',
       views: '1.8M',
       duration: '8 temporadas',
       rating: 4.5,
       year: 2023,
-      isTrending: true,
+      description: 'Una comedia llena de risas y situaciones hilarantes para toda la familia.',
     },
     {
       id: '3',
       title: 'Misterio en la Sombra',
       type: 'series',
-      thumbnail: '/api/placeholder/400/600',
+      thumbnailUrl: '/api/placeholder/400/600',
       category: 'Thriller',
       views: '3.2M',
       duration: '3 temporadas',
       rating: 4.9,
       year: 2024,
-      isNew: true,
+      description: 'Un thriller psicológico que mantiene en suspenso hasta el final.',
+      badge: 'Nuevo',
     },
     {
       id: '4',
       title: 'La Naturaleza Salvaje',
       type: 'documentary',
-      thumbnail: '/api/placeholder/400/600',
+      thumbnailUrl: '/api/placeholder/400/600',
       category: 'Documental',
       views: '950K',
       duration: '6 episodios',
       rating: 4.7,
       year: 2024,
-      isNew: true,
+      description: 'Descubre los secretos más fascinantes del reino animal.',
+      badge: 'Nuevo',
     },
   ];
 
-  const trendingContent: Content[] = [
+  const trendingContent: SearchResultCardProps[] = [
     {
       id: '5',
       title: 'Furia Nocturna',
       type: 'movie',
-      thumbnail: '/api/placeholder/400/600',
+      thumbnailUrl: '/api/placeholder/400/600',
       category: 'Acción',
       views: '4.1M',
       duration: '1h 58m',
       rating: 4.6,
       year: 2024,
-      isTrending: true,
+      description: 'Acción trepidante en una misión imposible.',
     },
     {
       id: '6',
       title: 'El Reino Olvidado',
       type: 'series',
-      thumbnail: '/api/placeholder/400/600',
+      thumbnailUrl: '/api/placeholder/400/600',
       category: 'Fantasía',
       views: '3.8M',
       duration: '5 temporadas',
       rating: 4.8,
       year: 2023,
-      isTrending: true,
+      description: 'Una aventura épica en un mundo de fantasía y magia.',
     },
     {
       id: '7',
       title: 'Amor en Tokio',
       type: 'movie',
-      thumbnail: '/api/placeholder/400/600',
+      thumbnailUrl: '/api/placeholder/400/600',
       category: 'Romance',
       views: '2.9M',
       duration: '2h 5m',
       rating: 4.4,
       year: 2024,
-      isTrending: true,
+      description: 'Una historia de amor inolvidable en el corazón de Tokio.',
     },
     {
       id: '8',
       title: 'La Casa Embrujada',
       type: 'movie',
-      thumbnail: '/api/placeholder/400/600',
+      thumbnailUrl: '/api/placeholder/400/600',
       category: 'Terror',
       views: '3.5M',
       duration: '1h 45m',
       rating: 4.3,
       year: 2024,
-      isTrending: true,
+      description: 'Terror psicológico en una casa con oscuros secretos.',
     },
     {
       id: '9',
       title: 'Detectives Urbanos',
       type: 'series',
-      thumbnail: '/api/placeholder/400/600',
+      thumbnailUrl: '/api/placeholder/400/600',
       category: 'Drama',
       views: '2.7M',
       duration: '4 temporadas',
       rating: 4.7,
       year: 2023,
+      description: 'Detectives resuelven crímenes en las calles de la ciudad.',
     },
     {
       id: '10',
       title: 'Aventura Espacial',
       type: 'movie',
-      thumbnail: '/api/placeholder/400/600',
+      thumbnailUrl: '/api/placeholder/400/600',
       category: 'Aventura',
       views: '3.1M',
       duration: '2h 20m',
       rating: 4.5,
       year: 2024,
-      isNew: true,
+      description: 'Una emocionante exploración hacia lo desconocido del universo.',
+      badge: 'Nuevo',
     },
   ];
 
-  const recommendedContent: Content[] = [
+  const recommendedContent: SearchResultCardProps[] = [
     {
       id: '11',
       title: 'Pequeños Gigantes',
       type: 'series',
-      thumbnail: '/api/placeholder/400/600',
+      thumbnailUrl: '/api/placeholder/400/600',
       category: 'Animación',
       views: '1.5M',
       duration: '2 temporadas',
       rating: 4.9,
       year: 2024,
-      isNew: true,
+      description: 'Aventuras animadas para toda la familia con personajes entrañables.',
+      badge: 'Nuevo',
     },
     {
       id: '12',
       title: 'Bajo Presión',
       type: 'movie',
-      thumbnail: '/api/placeholder/400/600',
+      thumbnailUrl: '/api/placeholder/400/600',
       category: 'Thriller',
       views: '2.3M',
       duration: '1h 52m',
       rating: 4.4,
       year: 2024,
+      description: 'Un thriller intenso donde cada segundo cuenta.',
     },
     {
       id: '13',
       title: 'El Cosmos Infinito',
       type: 'documentary',
-      thumbnail: '/api/placeholder/400/600',
+      thumbnailUrl: '/api/placeholder/400/600',
       category: 'Documental',
       views: '1.2M',
       duration: '8 episodios',
       rating: 4.8,
       year: 2023,
+      description: 'Explora los misterios del universo en este fascinante documental.',
     },
     {
       id: '14',
       title: 'Código Oculto',
       type: 'series',
-      thumbnail: '/api/placeholder/400/600',
+      thumbnailUrl: '/api/placeholder/400/600',
       category: 'Ciencia Ficción',
       views: '2.8M',
       duration: '3 temporadas',
       rating: 4.6,
       year: 2024,
-      isNew: true,
+      description: 'Una serie de ciencia ficción con giros inesperados.',
+      badge: 'Nuevo',
     },
     {
       id: '15',
       title: 'Héroes del Mañana',
       type: 'movie',
-      thumbnail: '/api/placeholder/400/600',
+      thumbnailUrl: '/api/placeholder/400/600',
       category: 'Acción',
       views: '3.9M',
       duration: '2h 10m',
       rating: 4.7,
       year: 2024,
-      isTrending: true,
+      description: 'Acción épica con superhéroes que salvan el mundo.',
     },
     {
       id: '16',
       title: 'Secretos de Familia',
       type: 'series',
-      thumbnail: '/api/placeholder/400/600',
+      thumbnailUrl: '/api/placeholder/400/600',
       category: 'Drama',
       views: '2.1M',
       duration: '6 temporadas',
       rating: 4.5,
       year: 2023,
+      description: 'Un drama familiar con secretos que salen a la luz.',
     },
   ];
-
-  const getTypeIcon = (type: string) => {
-    switch (type) {
-      case 'movie': return '🎬';
-      case 'series': return '📺';
-      case 'live': return '🔴';
-      case 'documentary': return '🎥';
-      default: return '📱';
-    }
-  };
-
-  const getTypeName = (type: string) => {
-    switch (type) {
-      case 'movie': return 'Película';
-      case 'series': return 'Serie';
-      case 'live': return 'En Vivo';
-      case 'documentary': return 'Documental';
-      default: return 'Contenido';
-    }
-  };
-
-  const ContentCard = ({ content }: { content: Content }) => (
-    <Link
-      href={`/explorar/${content.id}`}
-      className="group relative block rounded-2xl overflow-hidden bg-zinc-900/50 border border-zinc-800 hover:border-purple-500/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-2xl hover:shadow-purple-500/20"
-    >
-      {/* Thumbnail */}
-      <div className="relative aspect-[2/3] overflow-hidden bg-zinc-800">
-        {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-60 group-hover:opacity-40 transition-opacity z-10" />
-        
-        {/* Badges */}
-        <div className="absolute top-3 left-3 z-20 flex flex-col gap-2">
-          {content.isNew && (
-            <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
-              <span className="animate-pulse">✨</span>
-              NUEVO
-            </div>
-          )}
-          {content.isTrending && (
-            <div className="bg-gradient-to-r from-orange-500 to-red-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
-              <span className="animate-bounce">🔥</span>
-              TENDENCIA
-            </div>
-          )}
-        </div>
-
-        {/* Type Badge */}
-        <div className="absolute top-3 right-3 z-20">
-          <div className="bg-black/80 backdrop-blur-sm text-white text-xs px-2.5 py-1 rounded-lg border border-zinc-700">
-            {getTypeIcon(content.type)} {getTypeName(content.type)}
-          </div>
-        </div>
-
-        {/* Play Button Overlay */}
-        <div className="absolute inset-0 z-20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <div className="bg-purple-600 hover:bg-purple-500 rounded-full p-6 shadow-2xl transform group-hover:scale-110 transition-transform">
-            <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
-            </svg>
-          </div>
-        </div>
-
-        {/* Image placeholder with pattern */}
-        <div className="absolute inset-0 flex items-center justify-center text-6xl opacity-20">
-          {getTypeIcon(content.type)}
-        </div>
-      </div>
-
-      {/* Content Info */}
-      <div className="p-4 space-y-3">
-        <h3 className="font-bold text-white text-lg line-clamp-1 group-hover:text-purple-400 transition-colors">
-          {content.title}
-        </h3>
-        
-        <div className="flex items-center gap-3 text-xs text-gray-400">
-          <span className="flex items-center gap-1">
-            ⭐ {content.rating}
-          </span>
-          {content.year && (
-            <span>📅 {content.year}</span>
-          )}
-          {content.duration && (
-            <span>⏱️ {content.duration}</span>
-          )}
-        </div>
-
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-500 bg-zinc-800 px-3 py-1 rounded-full">
-            {content.category}
-          </span>
-          <span className="text-xs text-gray-400 flex items-center gap-1">
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-              <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
-            </svg>
-            {content.views}
-          </span>
-        </div>
-      </div>
-    </Link>
-  );
 
   return (
     <div className="w-full min-h-full bg-[#0a0a0a] text-white pb-8 sm:pb-12 md:pb-16 lg:pb-20">
@@ -454,7 +348,7 @@ export default function ExplorarPage() {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4 md:gap-5 lg:gap-6">
           {featuredContent.map((content) => (
-            <ContentCard key={content.id} content={content} />
+            <SearchResultCard key={content.id} {...content} />
           ))}
         </div>
       </div>
@@ -478,7 +372,7 @@ export default function ExplorarPage() {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4 md:gap-5 lg:gap-6">
           {trendingContent.map((content) => (
-            <ContentCard key={content.id} content={content} />
+            <SearchResultCard key={content.id} {...content} />
           ))}
         </div>
       </div>
@@ -502,7 +396,7 @@ export default function ExplorarPage() {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4 md:gap-5 lg:gap-6">
           {recommendedContent.map((content) => (
-            <ContentCard key={content.id} content={content} />
+            <SearchResultCard key={content.id} {...content} />
           ))}
         </div>
       </div>

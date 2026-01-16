@@ -1,14 +1,71 @@
 'use client';
 
-import { Users, Video, Radio, TrendingUp, Eye, Clock, DollarSign, Play } from 'lucide-react';
+import { Users, Video, Radio, TrendingUp, Eye, Clock, DollarSign, Play, Loader2, RefreshCw, Tv } from 'lucide-react';
 import Link from 'next/link';
+import { useAdminDashboard, useAdminStats } from '@/hooks/useAdmin';
+import { formatLargeNumber, formatCurrency } from '@/services/admin';
 
 export default function DashboardPage() {
-  const stats = [
-    { name: 'Usuarios Totales', value: '12,458', change: '+12.5%', icon: Users, color: 'from-blue-600 to-cyan-600' },
-    { name: 'Videos Publicados', value: '1,234', change: '+8.2%', icon: Video, color: 'from-purple-600 to-pink-600' },
-    { name: 'Streams Activos', value: '23', change: '+15.3%', icon: Radio, color: 'from-green-600 to-emerald-600' },
-    { name: 'Vistas del Mes', value: '456.7K', change: '+23.1%', icon: Eye, color: 'from-orange-600 to-red-600' },
+  const { data: dashboard, isLoading, error, refetch } = useAdminDashboard();
+  const { data: stats } = useAdminStats('week');
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-24">
+        <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
+        <span className="ml-3 text-zinc-400">Cargando dashboard...</span>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="py-12 text-center">
+        <TrendingUp className="mx-auto h-12 w-12 text-red-500" />
+        <h3 className="mt-4 text-lg font-medium text-white">Error al cargar dashboard</h3>
+        <p className="mt-2 text-sm text-zinc-400">{(error as Error).message}</p>
+        <button
+          onClick={() => refetch()}
+          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-white hover:bg-purple-500"
+        >
+          <RefreshCw className="h-4 w-4" />
+          Reintentar
+        </button>
+      </div>
+    );
+  }
+
+  const statsCards = [
+    { 
+      name: 'Usuarios Totales', 
+      value: formatLargeNumber(dashboard?.users?.total ?? 0), 
+      subValue: `+${dashboard?.users?.newToday ?? 0} hoy`,
+      icon: Users, 
+      color: 'from-blue-600 to-cyan-600' 
+    },
+    { 
+      name: 'Videos Publicados', 
+      value: formatLargeNumber(dashboard?.videos?.published ?? 0), 
+      subValue: `${dashboard?.videos?.processing ?? 0} procesando`,
+      icon: Video, 
+      color: 'from-purple-600 to-pink-600' 
+    },
+    { 
+      name: 'Canales Activos', 
+      value: formatLargeNumber(dashboard?.channels?.active ?? 0), 
+      subValue: `${dashboard?.channels?.verified ?? 0} verificados`,
+      icon: Tv, 
+      color: 'from-green-600 to-emerald-600' 
+    },
+    { 
+      name: 'Ingresos del Mes', 
+      value: formatCurrency(dashboard?.revenue?.thisMonth ?? 0), 
+      subValue: `${formatCurrency(dashboard?.revenue?.today ?? 0)} hoy`,
+      icon: DollarSign, 
+      color: 'from-orange-600 to-red-600' 
+    },
   ];
 
   const recentVideos = [
@@ -27,14 +84,23 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-white">Dashboard</h1>
-        <p className="mt-1 text-zinc-400">Resumen general de la plataforma</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-white">Dashboard</h1>
+          <p className="mt-1 text-zinc-400">Resumen general de la plataforma</p>
+        </div>
+        <button
+          onClick={() => refetch()}
+          className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-white hover:bg-zinc-700"
+        >
+          <RefreshCw className="h-4 w-4" />
+          Actualizar
+        </button>
       </div>
 
       {/* Stats Grid */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
+        {statsCards.map((stat) => (
           <div
             key={stat.name}
             className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 backdrop-blur-sm"
@@ -43,7 +109,7 @@ export default function DashboardPage() {
               <div className={`rounded-lg bg-gradient-to-br ${stat.color} p-3`}>
                 <stat.icon className="h-6 w-6 text-white" />
               </div>
-              <span className="text-sm font-medium text-green-400">{stat.change}</span>
+              <span className="text-sm font-medium text-green-400">{stat.subValue}</span>
             </div>
             <div className="mt-4">
               <p className="text-2xl font-bold text-white">{stat.value}</p>
@@ -52,6 +118,75 @@ export default function DashboardPage() {
           </div>
         ))}
       </div>
+
+      {/* Stats detallados */}
+      {stats && (
+        <div className="grid gap-6 md:grid-cols-3">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+            <h3 className="text-lg font-semibold text-white mb-4">Usuarios por Estado</h3>
+            <div className="space-y-3">
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Activos</span>
+                <span className="text-green-400">{formatLargeNumber(stats.users?.byStatus?.active ?? 0)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Inactivos</span>
+                <span className="text-yellow-400">{formatLargeNumber(stats.users?.byStatus?.inactive ?? 0)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Suspendidos</span>
+                <span className="text-orange-400">{formatLargeNumber(stats.users?.byStatus?.suspended ?? 0)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Baneados</span>
+                <span className="text-red-400">{formatLargeNumber(stats.users?.byStatus?.banned ?? 0)}</span>
+              </div>
+            </div>
+          </div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+            <h3 className="text-lg font-semibold text-white mb-4">Contenido</h3>
+            <div className="space-y-3">
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Videos</span>
+                <span className="text-white">{formatLargeNumber(stats.content?.videos ?? 0)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Canales</span>
+                <span className="text-white">{formatLargeNumber(stats.content?.channels ?? 0)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Comentarios</span>
+                <span className="text-white">{formatLargeNumber(stats.content?.comments ?? 0)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Playlists</span>
+                <span className="text-white">{formatLargeNumber(stats.content?.playlists ?? 0)}</span>
+              </div>
+            </div>
+          </div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+            <h3 className="text-lg font-semibold text-white mb-4">Engagement</h3>
+            <div className="space-y-3">
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Vistas Totales</span>
+                <span className="text-white">{formatLargeNumber(stats.engagement?.totalViews ?? 0)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Likes</span>
+                <span className="text-white">{formatLargeNumber(stats.engagement?.totalLikes ?? 0)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Comentarios</span>
+                <span className="text-white">{formatLargeNumber(stats.engagement?.totalComments ?? 0)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Tiempo Promedio</span>
+                <span className="text-white">{Math.round((stats.engagement?.avgWatchTime ?? 0) / 60)}min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Content Grid */}
       <div className="grid gap-6 lg:grid-cols-2">

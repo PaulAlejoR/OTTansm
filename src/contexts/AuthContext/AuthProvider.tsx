@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AuthContext } from './AuthContext';
 import authService from '@/services/auth/auth.service';
+import { setUserAuthToken } from '@/services/user';
 import type {
   AuthUserResponse,
   LoginDto,
@@ -42,6 +43,14 @@ export function AuthProvider({ children, onLogin, onLogout, onAuthError }: AuthP
       try {
         if (authService.isAuthenticated()) {
           const user = await authService.getCurrentUser();
+          
+          // Configurar token para user API
+          const token = authService.getAccessToken();
+          if (token) {
+            setUserAuthToken(token);
+            console.log('[AuthProvider] Token configurado para user API al inicializar');
+          }
+          
           setState({
             user,
             isAuthenticated: true,

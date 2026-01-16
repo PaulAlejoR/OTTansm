@@ -1,7 +1,9 @@
 // Authentication & Authorization Types
 
-// UserRole is exported from user.types
-import type { UserRole } from './entities/user.types';
+// Re-export UserRole from user.types for auth module consumers
+export { UserRole } from './entities/user.types';
+// Import for use within this file
+import type { UserRole as UserRoleEnum } from './entities/user.types';
 
 // ============================================================================
 // BACKEND DTOs (Data Transfer Objects) - FROM AUTH.md
@@ -225,7 +227,7 @@ export interface AuthUser {
   username: string;
   displayName: string;
   avatar: string;
-  role: UserRole;
+  role: UserRoleEnum;
   isVerified: boolean;
   token: string;
   refreshToken: string;
@@ -351,7 +353,7 @@ export enum PermissionAction {
 }
 
 export interface RolePermissions {
-  role: UserRole;
+  role: UserRoleEnum;
   permissions: Permission[];
 }
 

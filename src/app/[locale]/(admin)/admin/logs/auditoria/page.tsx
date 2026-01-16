@@ -1,28 +1,36 @@
 'use client';
 
-import { ArrowLeft, User, Shield, Settings, Eye, Download, Filter, Search } from 'lucide-react';
+import { ArrowLeft, User, Shield, Settings, Eye, Download, Filter, Search, Loader2, RefreshCw, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { useAuditLogs } from '@/hooks/useAdmin';
+import { formatRelativeDate, formatFullDate, getAuditSeverityColor, getAuditSeverityIcon } from '@/services/admin';
+import type { AuditSeverity } from '@/types/admin.types';
 
 export default function AuditoriaPage() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterType, setFilterType] = useState('all');
+  const [filterAction, setFilterAction] = useState('');
+  const [filterSeverity, setFilterSeverity] = useState<AuditSeverity | ''>('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 20;
 
-  const auditLogs = [
-    { id: 1, user: 'admin@ejemplo.com', action: 'Modificó configuración de CDN', type: 'config', timestamp: '2026-01-04 15:30:25', ip: '192.168.1.100', status: 'success' },
-    { id: 2, user: 'editor@ejemplo.com', action: 'Publicó nuevo video', type: 'content', timestamp: '2026-01-04 15:25:10', ip: '192.168.1.105', status: 'success' },
-    { id: 3, user: 'admin@ejemplo.com', action: 'Creó nueva categoría', type: 'content', timestamp: '2026-01-04 15:20:45', ip: '192.168.1.100', status: 'success' },
-    { id: 4, user: 'moderator@ejemplo.com', action: 'Eliminó comentario inapropiado', type: 'moderation', timestamp: '2026-01-04 15:15:30', ip: '192.168.1.110', status: 'success' },
-    { id: 5, user: 'admin@ejemplo.com', action: 'Cambió permisos de usuario', type: 'user', timestamp: '2026-01-04 15:10:15', ip: '192.168.1.100', status: 'success' },
-    { id: 6, user: 'editor@ejemplo.com', action: 'Intentó eliminar video protegido', type: 'content', timestamp: '2026-01-04 15:05:00', ip: '192.168.1.105', status: 'blocked' },
-    { id: 7, user: 'admin@ejemplo.com', action: 'Actualizó configuración de streaming', type: 'config', timestamp: '2026-01-04 15:00:45', ip: '192.168.1.100', status: 'success' },
-    { id: 8, user: 'moderator@ejemplo.com', action: 'Aprobó comentario pendiente', type: 'moderation', timestamp: '2026-01-04 14:55:30', ip: '192.168.1.110', status: 'success' },
-  ];
+  const { data: logsData, isLoading, error, refetch } = useAuditLogs({
+    page: currentPage,
+    limit: itemsPerPage,
+    action: filterAction || undefined,
+    severity: filterSeverity || undefined,
+  });
 
-  const getActionIcon = (type: string) => {
-    switch(type) {
+  const logs = logsData?.data ?? [];
+  const totalItems = logsData?.meta?.total ?? 0;
+  const totalPages = logsData?.meta?.totalPages ?? 1;
+
+  const getActionIcon = (resourceType: string) => {
+    switch(resourceType) {
+      case 'settings': 
       case 'config': return Settings;
-      case 'content': return Eye;
+      case 'content': 
+      case 'video': return Eye;
       case 'moderation': return Shield;
       case 'user': return User;
       default: return Eye;
@@ -33,19 +41,54 @@ export default function AuditoriaPage() {
     switch(status) {
       case 'success':
         return <span className="rounded-full bg-green-500/20 px-3 py-1 text-xs font-medium text-green-400">Exitoso</span>;
-      case 'blocked':
-        return <span className="rounded-full bg-red-500/20 px-3 py-1 text-xs font-medium text-red-400">Bloqueado</span>;
+      case 'failure':
+        return <span className="rounded-full bg-red-500/20 px-3 py-1 text-xs font-medium text-red-400">Fallido</span>;
+      case 'pending':
+        return <span className="rounded-full bg-yellow-500/20 px-3 py-1 text-xs font-medium text-yellow-400">Pendiente</span>;
       default:
-        return <span className="rounded-full bg-zinc-700 px-3 py-1 text-xs font-medium text-zinc-400">Desconocido</span>;
+        return <span className="rounded-full bg-zinc-700 px-3 py-1 text-xs font-medium text-zinc-400">{status}</span>;
     }
   };
 
-  const filteredLogs = auditLogs.filter(log => {
-    const matchesSearch = log.action.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                         log.user.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesFilter = filterType === 'all' || log.type === filterType;
-    return matchesSearch && matchesFilter;
+  // Filtrar logs localmente por búsqueda
+  const filteredLogs = logs.filter(log => {
+    if (!searchQuery) return true;
+    const query = searchQuery.toLowerCase();
+    return (
+      log.action?.toLowerCase().includes(query) ||
+      log.description?.toLowerCase().includes(query) ||
+      log.user?.username?.toLowerCase().includes(query) ||
+      log.user?.email?.toLowerCase().includes(query)
+    );
   });
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-24">
+        <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
+        <span className="ml-3 text-zinc-400">Cargando logs de auditoría...</span>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="py-12 text-center">
+        <AlertCircle className="mx-auto h-12 w-12 text-red-500" />
+        <h3 className="mt-4 text-lg font-medium text-white">Error al cargar logs</h3>
+        <p className="mt-2 text-sm text-zinc-400">{(error as Error).message}</p>
+        <button
+          onClick={() => refetch()}
+          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-white hover:bg-purple-500"
+        >
+          <RefreshCw className="h-4 w-4" />
+          Reintentar
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -60,6 +103,13 @@ export default function AuditoriaPage() {
           <h1 className="text-3xl font-bold text-white">Logs de Auditoría</h1>
           <p className="mt-1 text-zinc-400">Registro de acciones administrativas</p>
         </div>
+        <button
+          onClick={() => refetch()}
+          className="flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 font-medium text-white transition-colors hover:bg-zinc-700"
+        >
+          <RefreshCw className="h-5 w-5" />
+          Actualizar
+        </button>
         <button className="flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 font-medium text-white transition-colors hover:bg-zinc-700">
           <Download className="h-5 w-5" />
           Exportar
@@ -70,19 +120,25 @@ export default function AuditoriaPage() {
       <div className="grid gap-4 md:grid-cols-4">
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
           <p className="text-sm text-zinc-400">Total de Acciones</p>
-          <p className="mt-2 text-2xl font-bold text-white">890</p>
+          <p className="mt-2 text-2xl font-bold text-white">{totalItems.toLocaleString()}</p>
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
-          <p className="text-sm text-zinc-400">Hoy</p>
-          <p className="mt-2 text-2xl font-bold text-green-400">24</p>
+          <p className="text-sm text-zinc-400">Éxitos</p>
+          <p className="mt-2 text-2xl font-bold text-green-400">
+            {logs.filter(l => l.status === 'success').length}
+          </p>
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
-          <p className="text-sm text-zinc-400">Esta Semana</p>
-          <p className="mt-2 text-2xl font-bold text-blue-400">156</p>
+          <p className="text-sm text-zinc-400">Errores</p>
+          <p className="mt-2 text-2xl font-bold text-red-400">
+            {logs.filter(l => l.status === 'failure').length}
+          </p>
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
-          <p className="text-sm text-zinc-400">Bloqueadas</p>
-          <p className="mt-2 text-2xl font-bold text-red-400">3</p>
+          <p className="text-sm text-zinc-400">Críticos</p>
+          <p className="mt-2 text-2xl font-bold text-orange-400">
+            {logs.filter(l => l.severity === 'critical' || l.severity === 'error').length}
+          </p>
         </div>
       </div>
 
@@ -104,15 +160,28 @@ export default function AuditoriaPage() {
           <div className="flex items-center gap-2">
             <Filter className="h-5 w-5 text-zinc-400" />
             <select 
-              value={filterType}
-              onChange={(e) => setFilterType(e.target.value)}
+              value={filterAction}
+              onChange={(e) => { setFilterAction(e.target.value); setCurrentPage(1); }}
               className="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
             >
-              <option value="all">Todos los tipos</option>
-              <option value="config">Configuración</option>
-              <option value="content">Contenido</option>
-              <option value="moderation">Moderación</option>
-              <option value="user">Usuarios</option>
+              <option value="">Todas las acciones</option>
+              <option value="user.ban">Baneos</option>
+              <option value="user.suspend">Suspensiones</option>
+              <option value="role.assigned">Roles asignados</option>
+              <option value="permission.assigned">Permisos asignados</option>
+              <option value="admin.created">Admins creados</option>
+            </select>
+            <select 
+              value={filterSeverity}
+              onChange={(e) => { setFilterSeverity(e.target.value as AuditSeverity | ''); setCurrentPage(1); }}
+              className="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+            >
+              <option value="">Toda severidad</option>
+              <option value="debug">Debug</option>
+              <option value="info">Info</option>
+              <option value="warning">Warning</option>
+              <option value="error">Error</option>
+              <option value="critical">Crítico</option>
             </select>
           </div>
         </div>
@@ -124,43 +193,62 @@ export default function AuditoriaPage() {
           <table className="w-full">
             <thead className="border-b border-zinc-800 bg-zinc-800/50">
               <tr>
+                <th className="px-6 py-4 text-left text-sm font-medium text-zinc-400">Severidad</th>
                 <th className="px-6 py-4 text-left text-sm font-medium text-zinc-400">Usuario</th>
                 <th className="px-6 py-4 text-left text-sm font-medium text-zinc-400">Acción</th>
-                <th className="px-6 py-4 text-left text-sm font-medium text-zinc-400">Tipo</th>
+                <th className="px-6 py-4 text-left text-sm font-medium text-zinc-400">Descripción</th>
                 <th className="px-6 py-4 text-left text-sm font-medium text-zinc-400">IP</th>
-                <th className="px-6 py-4 text-left text-sm font-medium text-zinc-400">Fecha y Hora</th>
+                <th className="px-6 py-4 text-left text-sm font-medium text-zinc-400">Fecha</th>
                 <th className="px-6 py-4 text-left text-sm font-medium text-zinc-400">Estado</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-800">
-              {filteredLogs.map((log) => {
-                const Icon = getActionIcon(log.type);
-                return (
-                  <tr key={log.id} className="transition-colors hover:bg-zinc-800/30">
-                    <td className="px-6 py-4">
-                      <p className="font-medium text-white">{log.user}</p>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-2">
-                        <Icon className="h-4 w-4 text-zinc-400" />
-                        <span className="text-zinc-300">{log.action}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-zinc-400 capitalize">{log.type}</span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="font-mono text-sm text-zinc-400">{log.ip}</span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-zinc-400">{log.timestamp}</span>
-                    </td>
-                    <td className="px-6 py-4">
-                      {getStatusBadge(log.status)}
-                    </td>
-                  </tr>
-                );
-              })}
+              {filteredLogs.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="px-6 py-12 text-center text-zinc-400">
+                    No se encontraron logs de auditoría
+                  </td>
+                </tr>
+              ) : (
+                filteredLogs.map((log) => {
+                  const Icon = getActionIcon(log.resourceType);
+                  return (
+                    <tr key={log.id} className="transition-colors hover:bg-zinc-800/30">
+                      <td className="px-6 py-4">
+                        <span className={getAuditSeverityColor(log.severity)} title={log.severity}>
+                          {getAuditSeverityIcon(log.severity)}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <p className="font-medium text-white">{log.user?.username ?? 'Sistema'}</p>
+                        <p className="text-xs text-zinc-500">{log.user?.email ?? ''}</p>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-2">
+                          <Icon className="h-4 w-4 text-zinc-400" />
+                          <span className="text-zinc-300">{log.action}</span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="text-zinc-400 text-sm max-w-xs truncate block" title={log.description ?? ''}>
+                          {log.description ?? '-'}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="font-mono text-sm text-zinc-400">{log.ipAddress ?? '-'}</span>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className="text-zinc-400" title={formatFullDate(log.createdAt)}>
+                          {formatRelativeDate(log.createdAt)}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4">
+                        {getStatusBadge(log.status)}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
@@ -168,12 +256,23 @@ export default function AuditoriaPage() {
 
       {/* Pagination */}
       <div className="flex items-center justify-between">
-        <p className="text-sm text-zinc-400">Mostrando {filteredLogs.length} de 890 registros</p>
+        <p className="text-sm text-zinc-400">
+          Mostrando {filteredLogs.length} de {totalItems.toLocaleString()} registros
+          {totalPages > 1 && ` • Página ${currentPage} de ${totalPages}`}
+        </p>
         <div className="flex gap-2">
-          <button className="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-white transition-colors hover:bg-zinc-700">
+          <button 
+            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+            disabled={currentPage === 1}
+            className="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-white transition-colors hover:bg-zinc-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
             Anterior
           </button>
-          <button className="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-white transition-colors hover:bg-zinc-700">
+          <button 
+            onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+            disabled={currentPage === totalPages}
+            className="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-white transition-colors hover:bg-zinc-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
             Siguiente
           </button>
         </div>

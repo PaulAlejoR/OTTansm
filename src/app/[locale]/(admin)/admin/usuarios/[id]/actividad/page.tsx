@@ -1,31 +1,42 @@
 'use client';
 
 import Link from 'next/link';
-import { Activity, Video, MessageCircle, Heart, UserPlus, Settings, Shield, Search, Filter, Calendar } from 'lucide-react';
+import { Activity, Video, MessageCircle, Heart, UserPlus, Settings, Shield, Search, Filter, Calendar, AlertCircle } from 'lucide-react';
 import { useState, use } from 'react';
+import { useAdminUser } from '@/hooks/useUserAdmin';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 export default function ActividadUsuarioPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const { data: user, isLoading } = useAdminUser(id);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState('todos');
 
-  const activities = [
-    { id: 1, type: 'video', action: 'Vio', content: 'Documental de Naturaleza - Episodio 3', time: '2024-01-04 10:30', duration: '45 min', icon: Video, color: 'blue' },
-    { id: 2, type: 'video', action: 'Vio', content: 'Documental de Naturaleza - Episodio 2', time: '2024-01-04 09:15', duration: '42 min', icon: Video, color: 'blue' },
-    { id: 3, type: 'comment', action: 'Comentó en', content: 'Serie de Drama 2024', time: '2024-01-04 08:45', details: '"Excelente episodio, no puedo esperar al siguiente"', icon: MessageCircle, color: 'purple' },
-    { id: 4, type: 'like', action: 'Le gustó', content: 'Película de Acción', time: '2024-01-03 22:10', icon: Heart, color: 'red' },
-    { id: 5, type: 'video', action: 'Vio', content: 'Tutorial de Cocina - Recetas Fáciles', time: '2024-01-03 20:30', duration: '28 min', icon: Video, color: 'blue' },
-    { id: 6, type: 'like', action: 'Le gustó', content: 'Serie de Comedia', time: '2024-01-03 19:45', icon: Heart, color: 'red' },
-    { id: 7, type: 'comment', action: 'Comentó en', content: 'Programa de Entretenimiento', time: '2024-01-03 18:20', details: '"Muy divertido!"', icon: MessageCircle, color: 'purple' },
-    { id: 8, type: 'video', action: 'Vio', content: 'Película de Suspenso', time: '2024-01-03 16:00', duration: '112 min', icon: Video, color: 'blue' },
-    { id: 9, type: 'settings', action: 'Actualizó', content: 'Configuración de perfil', time: '2024-01-03 15:30', icon: Settings, color: 'green' },
-    { id: 10, type: 'video', action: 'Vio', content: 'Documental de Historia', time: '2024-01-03 14:00', duration: '58 min', icon: Video, color: 'blue' },
-    { id: 11, type: 'comment', action: 'Comentó en', content: 'Serie de Ciencia Ficción', time: '2024-01-03 12:45', details: '"Increible efectos visuales"', icon: MessageCircle, color: 'purple' },
-    { id: 12, type: 'like', action: 'Le gustó', content: 'Documental de Animales', time: '2024-01-03 11:20', icon: Heart, color: 'red' },
-    { id: 13, type: 'video', action: 'Vio', content: 'Serie de Aventuras - Temporada 1', time: '2024-01-02 22:00', duration: '51 min', icon: Video, color: 'blue' },
-    { id: 14, type: 'video', action: 'Vio', content: 'Película de Animación', time: '2024-01-02 19:30', duration: '95 min', icon: Video, color: 'blue' },
-    { id: 15, type: 'like', action: 'Le gustó', content: 'Serie de Misterio', time: '2024-01-02 17:45', icon: Heart, color: 'red' },
-  ];
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-purple-500 border-t-transparent mx-auto"></div>
+          <p className="text-zinc-400">Cargando actividad...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+          <p className="text-white text-lg">Usuario no encontrado</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Usar recentActivity si está disponible
+  const activities = user.recentActivity || [];
 
   const filteredActivities = activities.filter(activity => {
     const matchesSearch = activity.content.toLowerCase().includes(searchQuery.toLowerCase());
@@ -156,15 +167,14 @@ export default function ActividadUsuarioPage({ params }: { params: Promise<{ id:
       <div className="rounded-xl border border-zinc-800 bg-zinc-900/50">
         <div className="divide-y divide-zinc-800">
           {filteredActivities.map((activity) => {
-            const Icon = activity.icon;
             return (
               <div
                 key={activity.id}
                 className="p-6 hover:bg-zinc-800/50 transition-colors"
               >
                 <div className="flex gap-4">
-                  <div className={`mt-1 rounded-full p-3 ${getActivityColor(activity.color)}`}>
-                    <Icon className="h-5 w-5" />
+                  <div className="mt-1 rounded-full bg-purple-500/20 p-3">
+                    <Activity className="h-5 w-5 text-purple-400" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-start justify-between">
@@ -173,16 +183,6 @@ export default function ActividadUsuarioPage({ params }: { params: Promise<{ id:
                           <span className="font-medium">{activity.action}</span>{' '}
                           <span className="text-zinc-400">{activity.content}</span>
                         </p>
-                        {activity.duration && (
-                          <p className="mt-1 text-sm text-zinc-500">
-                            Duración: {activity.duration}
-                          </p>
-                        )}
-                        {activity.details && (
-                          <p className="mt-2 rounded-lg bg-zinc-800/50 p-3 text-sm italic text-zinc-400">
-                            {activity.details}
-                          </p>
-                        )}
                       </div>
                       <div className="flex items-center gap-2 text-sm text-zinc-500">
                         <Calendar className="h-4 w-4" />

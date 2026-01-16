@@ -158,6 +158,18 @@ export function useAdminCategories(params?: CategoryQueryDto) {
   });
 }
 
+/**
+ * Hook para obtener categoría por ID
+ */
+export function useCategoryById(id: string) {
+  return useQuery({
+    queryKey: categoryKeys.detail(id),
+    queryFn: () => categoryApi.getCategoryById(id),
+    staleTime: 1000 * 30, // 30 segundos
+    enabled: !!id,
+  });
+}
+
 // ============================================================================
 // MUTACIONES
 // ============================================================================

@@ -13,6 +13,8 @@ export interface Channel {
   isLive: boolean;
   categories: string[];
   socialLinks?: ChannelSocialLinks;
+  bio?: string;
+  website?: string;
   createdAt: string;
   updatedAt: string;
 }

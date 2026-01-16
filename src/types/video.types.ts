@@ -557,7 +557,7 @@ export interface PaginationMeta {
  * Respuesta paginada de videos
  */
 export interface PaginatedVideosResponse {
-  data: VideoSummary[];
+  data: Video[];
   meta: PaginationMeta;
 }
 
@@ -565,7 +565,7 @@ export interface PaginatedVideosResponse {
  * Respuesta de búsqueda de videos
  */
 export interface SearchVideosResponse {
-  data: VideoSummary[];
+  data: Video[];
   meta: PaginationMeta & {
     query: string;
   };
@@ -575,7 +575,7 @@ export interface SearchVideosResponse {
  * Respuesta de videos en tendencia
  */
 export interface TrendingVideosResponse {
-  data: VideoSummary[];
+  data: Video[];
   meta: {
     limit: number;
     timeframe: string;

@@ -164,14 +164,36 @@ class VideoService {
     const cached = cache.get<Video>(cacheKey);
     if (cached) return cached;
 
-    // Intentar primero por slug, luego por ID
+    // Detectar si es UUID (ID) o slug
+    const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
+    
+    // Usar el endpoint apropiado
     let video: Video;
     try {
-      video = await videoApi.getVideoBySlug(idOrSlug);
-    } catch {
-      video = await videoApi.getVideoById(idOrSlug);
+      video = isUUID 
+        ? await videoApi.getVideoById(idOrSlug)
+        : await videoApi.getVideoBySlug(idOrSlug);
+    } catch (error) {
+      // Si falla, intentar con el otro método
+      video = isUUID
+        ? await videoApi.getVideoBySlug(idOrSlug)
+        : await videoApi.getVideoById(idOrSlug);
     }
 
+    cache.set(cacheKey, video, CACHE_TTL.MEDIUM);
+    return video;
+  }
+
+  /**
+   * Obtener video por slug específicamente
+   */
+  async getVideoBySlug(slug: string): Promise<Video> {
+    const cacheKey = `${CACHE_KEYS.VIDEO}:slug:${slug}`;
+
+    const cached = cache.get<Video>(cacheKey);
+    if (cached) return cached;
+
+    const video = await videoApi.getVideoBySlug(slug);
     cache.set(cacheKey, video, CACHE_TTL.MEDIUM);
     return video;
   }

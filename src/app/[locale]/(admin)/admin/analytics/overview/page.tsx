@@ -137,7 +137,15 @@ export default function AnalyticsOverviewPage() {
       {/* Quick Links */}
       <div>
         <h2 className="mb-4 text-xl font-bold text-white">Reportes Detallados</h2>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+          <Link
+            href="/admin/analytics/tiempo-real"
+            className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 transition-colors hover:border-zinc-700"
+          >
+            <TrendingUp className="h-8 w-8 text-green-400" />
+            <h3 className="mt-3 font-semibold text-white">Tiempo Real</h3>
+            <p className="mt-1 text-sm text-zinc-400">Usuarios activos ahora</p>
+          </Link>
           <Link
             href="/admin/analytics/audiencia"
             className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 transition-colors hover:border-zinc-700"
@@ -155,22 +163,58 @@ export default function AnalyticsOverviewPage() {
             <p className="mt-1 text-sm text-zinc-400">Rendimiento de videos</p>
           </Link>
           <Link
-            href="/admin/analytics/engagement"
+            href="/admin/analytics/retencion"
             className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 transition-colors hover:border-zinc-700"
           >
-            <TrendingUp className="h-8 w-8 text-green-400" />
-            <h3 className="mt-3 font-semibold text-white">Engagement</h3>
-            <p className="mt-1 text-sm text-zinc-400">Interacción de usuarios</p>
+            <TrendingUp className="h-8 w-8 text-yellow-400" />
+            <h3 className="mt-3 font-semibold text-white">Retención</h3>
+            <p className="mt-1 text-sm text-zinc-400">Análisis de cohortes</p>
           </Link>
           <Link
-            href="/admin/analytics/reportes"
+            href="/admin/analytics/kpis"
             className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 transition-colors hover:border-zinc-700"
           >
             <TrendingUp className="h-8 w-8 text-orange-400" />
-            <h3 className="mt-3 font-semibold text-white">Reportes</h3>
-            <p className="mt-1 text-sm text-zinc-400">Exportar datos</p>
+            <h3 className="mt-3 font-semibold text-white">KPIs</h3>
+            <p className="mt-1 text-sm text-zinc-400">Dashboard de métricas</p>
           </Link>
         </div>
+      </div>
+
+      {/* Secondary Links */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Link
+          href="/admin/analytics/engagement"
+          className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 transition-colors hover:border-zinc-700"
+        >
+          <TrendingUp className="h-8 w-8 text-pink-400" />
+          <h3 className="mt-3 font-semibold text-white">Engagement</h3>
+          <p className="mt-1 text-sm text-zinc-400">Interacción de usuarios</p>
+        </Link>
+        <Link
+          href="/admin/analytics/eventos"
+          className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 transition-colors hover:border-zinc-700"
+        >
+          <Eye className="h-8 w-8 text-cyan-400" />
+          <h3 className="mt-3 font-semibold text-white">Eventos</h3>
+          <p className="mt-1 text-sm text-zinc-400">Explorador de eventos</p>
+        </Link>
+        <Link
+          href="/admin/analytics/reportes"
+          className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 transition-colors hover:border-zinc-700"
+        >
+          <TrendingUp className="h-8 w-8 text-indigo-400" />
+          <h3 className="mt-3 font-semibold text-white">Reportes</h3>
+          <p className="mt-1 text-sm text-zinc-400">Exportar datos</p>
+        </Link>
+        <Link
+          href="/admin/analytics/revenue"
+          className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 transition-colors hover:border-zinc-700"
+        >
+          <TrendingUp className="h-8 w-8 text-emerald-400" />
+          <h3 className="mt-3 font-semibold text-white">Revenue</h3>
+          <p className="mt-1 text-sm text-zinc-400">Ingresos y monetización</p>
+        </Link>
       </div>
     </div>
   );
