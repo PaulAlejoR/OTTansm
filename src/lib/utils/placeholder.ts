@@ -15,16 +15,10 @@ export function getPlaceholderImage(
   height: number,
   text?: string
 ): string {
-  // Opción 1: Usar via.placeholder.com (servicio público)
-  const baseUrl = 'https://via.placeholder.com';
+  // Usar placehold.co (más confiable que via.placeholder.com)
+  const baseUrl = 'https://placehold.co';
   const textParam = text ? `?text=${encodeURIComponent(text)}` : '';
   return `${baseUrl}/${width}x${height}/1a1f26/ffffff${textParam}`;
-  
-  // Opción 2: Usar placehold.co (alternativa moderna)
-  // return `https://placehold.co/${width}x${height}/1a1f26/ffffff${text ? `?text=${encodeURIComponent(text)}` : ''}`;
-  
-  // Opción 3: Usar un data URI simple (no requiere internet)
-  // return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}'%3E%3Crect width='${width}' height='${height}' fill='%231a1f26'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='20'%3E${text || `${width}x${height}`}%3C/text%3E%3C/svg%3E`;
 }
 
 /**
