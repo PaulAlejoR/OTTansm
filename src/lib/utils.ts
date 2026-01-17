@@ -14,3 +14,12 @@ export {
   capitalize,
   truncate,
 } from './utils/helpers';
+
+export {
+  getPlaceholderImage,
+  getVideoPlaceholder,
+  getChannelPlaceholder,
+  getAvatarPlaceholder,
+  getThumbnailPlaceholder,
+  getImageOrPlaceholder,
+} from './utils/placeholder';
