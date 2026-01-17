@@ -61,7 +61,7 @@ function ensureAuthToken() {
       console.log('🔑 [Channel ensureAuthToken] Setting token:', token.substring(0, 20) + '...');
       channelApiClient.setAuthToken(token);
     } else {
-      console.warn('🔑 [Channel ensureAuthToken] No token found');
+      console.debug('🔑 [Channel ensureAuthToken] No token found');
     }
   }
 }

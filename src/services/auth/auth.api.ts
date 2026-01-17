@@ -31,8 +31,9 @@ import type {
 } from '@/types/auth.types';
 
 // API Client configurado para el backend de autenticación
+// Usa la misma URL que el resto de la API
 const authApiClient = new ApiClient(
-  process.env.NEXT_PUBLIC_AUTH_API_URL || 'http://localhost:4000/api'
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api'
 );
 
 /**
@@ -212,7 +213,7 @@ export const authApi = {
    * GET /auth/google
    */
   initiateGoogleOAuth(): void {
-    const baseUrl = process.env.NEXT_PUBLIC_AUTH_API_URL || 'http://localhost:4000/api';
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
     window.location.href = `${baseUrl}/auth/google`;
   },
 
@@ -221,7 +222,7 @@ export const authApi = {
    * GET /auth/facebook
    */
   initiateFacebookOAuth(): void {
-    const baseUrl = process.env.NEXT_PUBLIC_AUTH_API_URL || 'http://localhost:4000/api';
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
     window.location.href = `${baseUrl}/auth/facebook`;
   },
 

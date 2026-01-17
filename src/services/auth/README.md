@@ -57,7 +57,8 @@ pnpm add next-themes
 Crea un archivo `.env.local`:
 
 ```env
-NEXT_PUBLIC_AUTH_API_URL=http://localhost:4000/api
+# El servicio de autenticación usa la misma URL del backend principal
+NEXT_PUBLIC_API_URL=https://ott-monolitico-nest-production.up.railway.app/api
 ```
 
 ### 3. El AppProvider ya está integrado en el layout
