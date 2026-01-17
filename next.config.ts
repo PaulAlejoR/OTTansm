@@ -38,14 +38,18 @@ const nextConfig: NextConfig = {
 
   // Headers de seguridad
   async headers() {
+    const isDevelopment = process.env.NODE_ENV === 'development';
+    const connectSrc = isDevelopment
+      ? "'self' http://localhost:4000 https:"
+      : "'self' https:";
+
     return [
       {
         source: '/:path*',
         headers: [
           {
             key: 'Content-Security-Policy',
-            value:
-              "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https:;",
+            value: `default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src ${connectSrc};`,
           },
           {
             key: 'X-DNS-Prefetch-Control',

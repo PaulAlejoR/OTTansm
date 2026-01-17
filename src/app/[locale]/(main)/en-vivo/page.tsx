@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ContentCard } from '@/components/ui/ContentCard';
 
 const liveStreams = [
   { 
@@ -165,63 +166,19 @@ export default function EnVivoPage() {
 
           <div className="grid gap-3 sm:gap-4 md:gap-5 lg:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {liveStreams.map((stream) => (
-              <Link
+              <ContentCard
                 key={stream.id}
-                href={`/en-vivo/${stream.id}`}
-                className="group relative overflow-hidden rounded-lg sm:rounded-xl bg-zinc-900 border border-zinc-800 transition-all duration-300 hover:scale-[1.02] hover:border-red-600/50 hover:shadow-xl hover:shadow-red-600/10"
-              >
-                {/* Glow effect on hover */}
-                <div className="absolute inset-0 bg-gradient-to-br from-red-600/0 to-transparent opacity-0 group-hover:opacity-10 transition-opacity duration-300" />
-                
-                {/* Thumbnail */}
-                <div className="relative aspect-video bg-gradient-to-br from-red-900 via-zinc-900 to-zinc-900 flex items-center justify-center overflow-hidden">
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(239,68,68,0.2),transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  <span className="text-4xl sm:text-5xl md:text-6xl transform group-hover:scale-110 transition-transform duration-300">{stream.thumbnail}</span>
-                  
-                  {/* Badge LIVE con más estilo */}
-                  <div className="absolute top-2 sm:top-3 left-2 sm:left-3 flex items-center gap-1 sm:gap-1.5 rounded-full bg-gradient-to-r from-red-600 to-red-500 px-2 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-xs font-bold text-white shadow-lg shadow-red-600/50">
-                    <span className="flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-white opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-                    </span>
-                    EN VIVO
-                  </div>
-
-                  {/* Viewers con mejor diseño */}
-                  <div className="absolute bottom-3 right-3 rounded-lg bg-black/90 backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-white flex items-center gap-1.5 border border-white/10">
-                    <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                      <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
-                    </svg>
-                    {stream.viewers}
-                  </div>
-                  
-                  {/* Play overlay on hover */}
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/40 backdrop-blur-[2px]">
-                    <div className="rounded-full bg-red-600 p-3 sm:p-4 transform scale-90 group-hover:scale-100 transition-transform duration-300 shadow-2xl">
-                      <svg className="w-6 h-6 sm:w-8 sm:h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Info */}
-                <div className="p-3 sm:p-4 space-y-1.5 sm:space-y-2">
-                  <h3 className="font-semibold text-sm sm:text-base text-white group-hover:text-red-400 line-clamp-2 transition-colors">
-                    {stream.title}
-                  </h3>
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center rounded-full bg-zinc-800 px-2 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-xs font-medium text-gray-300">
-                      {stream.category}
-                    </span>
-                    <span className="text-[10px] sm:text-xs text-gray-500 flex items-center gap-1">
-                      <span className="flex h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-                      Activo
-                    </span>
-                  </div>
-                </div>
-              </Link>
+                id={stream.id.toString()}
+                title={stream.title}
+                type="live"
+                category={stream.category}
+                views={stream.viewers}
+                isLive={stream.isLive}
+                customEmoji={stream.thumbnail}
+                aspectRatio="video"
+                showHoverInfo={true}
+                showTypeIcon={false}
+              />
             ))}
           </div>
         </section>
@@ -242,29 +199,19 @@ export default function EnVivoPage() {
 
           <div className="grid gap-3 sm:gap-4 md:gap-5 lg:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {scheduledStreams.map((stream) => (
-              <div
+              <ContentCard
                 key={stream.id}
-                className="overflow-hidden rounded-lg sm:rounded-xl bg-zinc-900 border border-zinc-800"
-              >
-                {/* Thumbnail */}
-                <div className="relative aspect-video bg-gradient-to-br from-blue-900 to-zinc-900 flex items-center justify-center">
-                  <span className="text-4xl sm:text-5xl md:text-6xl">{stream.thumbnail}</span>
-                  
-                  {/* Badge Programado */}
-                  <div className="absolute top-2 left-2 rounded bg-blue-600 px-2 py-1 text-[10px] sm:text-xs font-bold text-white">
-                    📅 PROGRAMADO
-                  </div>
-                </div>
-
-                {/* Info */}
-                <div className="p-3 sm:p-4">
-                  <h3 className="mb-1.5 sm:mb-2 font-semibold text-sm sm:text-base text-white line-clamp-2">
-                    {stream.title}
-                  </h3>
-                  <p className="text-sm text-gray-400 mb-2">{stream.category}</p>
-                  <p className="text-sm text-blue-400 font-medium">🕐 {stream.scheduledTime}</p>
-                </div>
-              </div>
+                id={stream.id.toString()}
+                title={stream.title}
+                type="live"
+                category={stream.category}
+                customEmoji={stream.thumbnail}
+                badge="PROGRAMADO"
+                aspectRatio="video"
+                showHoverInfo={true}
+                showTypeIcon={false}
+                description={stream.scheduledTime}
+              />
             ))}
           </div>
         </section>
