@@ -32,14 +32,14 @@ export default function StreamsPage() {
     data: scheduledStreamsData, 
     isLoading: scheduledLoading,
     refetch: refetchScheduled 
-  } = useScheduledStreams({ limit: 10 });
+  } = useScheduledStreams({ limit: 100 });
   
   const { 
     data: pastStreamsData, 
     isLoading: pastLoading 
   } = useStreams({ 
     status: StreamStatus.ENDED, 
-    limit: 10,
+    limit: 100,
     sortOrder: 'desc' 
   });
   

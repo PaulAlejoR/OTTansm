@@ -19,7 +19,7 @@ import { useJobs, useQueues, useWorkers } from '@/hooks/useMediaProcessing';
 import { TranscodingStatus } from '@/types/media-processing.types';
 
 export default function MediaProcessingPage() {
-  const { data: jobsData, isLoading: jobsLoading } = useJobs({ limit: 5 });
+  const { data: jobsData, isLoading: jobsLoading } = useJobs({ limit: 100 });
   const { data: queues, isLoading: queuesLoading } = useQueues();
   const { data: workers, isLoading: workersLoading } = useWorkers();
 

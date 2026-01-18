@@ -43,11 +43,11 @@ export default function AdminSearchPage() {
   const { data: stats, isLoading: statsLoading, error: statsError, refetch: refetchStats } = 
     useAdminSearchStats(ADMIN_TOKEN);
   const { data: analytics, isLoading: analyticsLoading } = 
-    useAdminSearchAnalytics({ period, limit: 10 }, ADMIN_TOKEN);
+    useAdminSearchAnalytics({ period, limit: 100 }, ADMIN_TOKEN);
   const { data: noResults, isLoading: noResultsLoading } = 
-    useAdminNoResultsQueries({ period, limit: 10 }, ADMIN_TOKEN);
+    useAdminNoResultsQueries({ period, limit: 100 }, ADMIN_TOKEN);
   const { data: trending, isLoading: trendingLoading } = 
-    useTrendingSearches({ period, limit: 10 });
+    useTrendingSearches({ period, limit: 100 });
   
   // Mutations
   const reindexMutation = useAdminReindex();

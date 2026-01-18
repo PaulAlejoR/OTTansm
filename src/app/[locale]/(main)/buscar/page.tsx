@@ -108,13 +108,13 @@ export default function BuscarPage() {
     { enabled: searchQuery.length >= 2 && showSuggestions }
   );
   
-  const { data: trendingData, isLoading: trendingLoading } = useTrendingSearches({ limit: 10 });
+  const { data: trendingData, isLoading: trendingLoading } = useTrendingSearches({ limit: 50 });
   const { data: discoverData, isLoading: discoverLoading } = useDiscover(
     { type: SearchContentType.VIDEO, limit: 24 },
     undefined,
     { enabled: !debouncedQuery }
   );
-  const { data: historyData } = useSearchHistory({ limit: 5 });
+  const { data: historyData } = useSearchHistory({ limit: 50 });
   const clearHistoryMutation = useClearSearchHistory();
 
   const results = searchResults?.results || searchResults?.data || [];

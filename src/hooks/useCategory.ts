@@ -324,7 +324,7 @@ export function useCategoryPageById(id: string) {
  */
 export function useCategoryNavigation() {
   const treeQuery = useCategoryTree({ includeInactive: false });
-  const popularQuery = usePopularCategories({ limit: 10 });
+  const popularQuery = usePopularCategories({ limit: 100 });
 
   return {
     tree: treeQuery.data ?? [],

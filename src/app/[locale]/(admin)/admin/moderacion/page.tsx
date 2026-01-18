@@ -29,7 +29,7 @@ const getStatusText = (status: ReportStatus) => {
 
 export default function ModeracionPage() {
   const { data: stats, isLoading: loadingStats, refetch: refetchStats } = useModerationStats();
-  const { data: reportsData, isLoading: loadingReports } = useReports({ limit: 5, status: ReportStatus.PENDING });
+  const { data: reportsData, isLoading: loadingReports } = useReports({ limit: 100, status: ReportStatus.PENDING });
   const { data: commentsData, isLoading: loadingComments } = usePendingComments({ limit: 3 });
   
   const approveCommentMutation = useApproveComment();

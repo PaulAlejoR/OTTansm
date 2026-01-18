@@ -389,7 +389,7 @@ export function useSearchPage(
   };
 
   const searchResults = useSearch(searchParams, token);
-  const trending = useTrendingSearches({ limit: 10 });
+  const trending = useTrendingSearches({ limit: 50 });
 
   return {
     results: searchResults.data,

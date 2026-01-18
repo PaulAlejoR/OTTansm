@@ -42,7 +42,7 @@ export default function GDPRRequestsPage() {
 
   const { data, isLoading, error, refetch } = useGDPRRequests({
     page,
-    limit: 10,
+    limit: 100,
     status: statusFilter || undefined,
     requestType: typeFilter || undefined,
   });

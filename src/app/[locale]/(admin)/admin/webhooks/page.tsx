@@ -64,7 +64,7 @@ export default function AdminWebhooksPage() {
 
   const { data: webhooks, isLoading, refetch } = useAdminWebhooks({
       page,
-      limit: 10,
+      limit: 100,
       search: searchQuery || undefined,
       status: statusFilter || undefined,
     });

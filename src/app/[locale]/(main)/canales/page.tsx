@@ -31,7 +31,7 @@ export default function ChannelsPage() {
   });
 
   const { data: popularChannels, isLoading: isLoadingPopular } = usePopularChannels({
-    limit: 5,
+    limit: 100,
   });
 
   const { data: stats, isLoading: isLoadingStats } = useChannelStats();

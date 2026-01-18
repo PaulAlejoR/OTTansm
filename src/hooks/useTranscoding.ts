@@ -472,7 +472,7 @@ export function useVideoTranscodingProgress(videoId: string, token?: string) {
 export function useTranscodingDashboard(token?: string) {
   const queueStats = useQueueStats(token);
   const workers = useWorkers(token);
-  const recentJobs = useTranscodingJobs({ limit: 10, sortBy: 'createdAt', sortOrder: 'desc' }, token);
+  const recentJobs = useTranscodingJobs({ limit: 100, sortBy: 'createdAt', sortOrder: 'desc' }, token);
 
   return {
     queueStats: queueStats.data,
