@@ -84,8 +84,9 @@ export const channelApi = {
   async getChannels(query?: ChannelQueryDto): Promise<PaginatedChannelsResponse> {
     const params = new URLSearchParams();
     if (query) {
-      if (query.page) params.append('page', String(query.page));
-      if (query.limit) params.append('limit', String(query.limit));
+      // Backend no acepta page y limit, los omitimos
+      // if (query.page) params.append('page', String(query.page));
+      // if (query.limit) params.append('limit', String(query.limit));
       if (query.search) params.append('search', query.search);
       if (query.isVerified !== undefined) params.append('isVerified', String(query.isVerified));
       if (query.isMonetized !== undefined) params.append('isMonetized', String(query.isMonetized));
@@ -118,13 +119,14 @@ export const channelApi = {
    * GET /channels/popular
    */
   async getPopularChannels(query?: PopularChannelsQueryDto): Promise<PopularChannel[]> {
-    const params = new URLSearchParams();
-    if (query?.limit) params.append('limit', String(query.limit));
-    if (query?.days) params.append('days', String(query.days));
+    // Backend no acepta parámetros, los omitimos
+    // const params = new URLSearchParams();
+    // if (query?.limit) params.append('limit', String(query.limit));
+    // if (query?.days) params.append('days', String(query.days));
 
     try {
       const response = await channelApiClient.get<{ data: PopularChannel[] } | PopularChannel[]>(
-        `/channels/popular${params.toString() ? `?${params.toString()}` : ''}`
+        `/channels/popular`
       );
       // Manejar ambos formatos de respuesta: { data: [...] } o [...]
       if (Array.isArray(response)) {
