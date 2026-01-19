@@ -43,6 +43,17 @@ export const videoKeys = {
 };
 
 // ============================================================================
+// HELPERS
+// ============================================================================
+
+/**
+ * Validar si un ID o slug es válido
+ */
+const isValidIdOrSlug = (value: string | undefined | null): boolean => {
+  return !!value && value !== 'null' && value !== 'undefined' && value.trim() !== '';
+};
+
+// ============================================================================
 // HOOKS DE CONSULTA
 // ============================================================================
 
@@ -103,7 +114,7 @@ export function useVideo(idOrSlug: string) {
   return useQuery({
     queryKey: videoKeys.detail(idOrSlug),
     queryFn: () => videoService.getVideo(idOrSlug),
-    enabled: !!idOrSlug,
+    enabled: isValidIdOrSlug(idOrSlug),
     staleTime: 1000 * 60 * 5, // 5 minutos
   });
 }
@@ -115,7 +126,7 @@ export function useVideoBySlug(slug: string) {
   return useQuery({
     queryKey: videoKeys.detail(slug),
     queryFn: () => videoService.getVideoBySlug(slug),
-    enabled: !!slug,
+    enabled: isValidIdOrSlug(slug),
     staleTime: 1000 * 60 * 5, // 5 minutos
   });
 }

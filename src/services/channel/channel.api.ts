@@ -4,7 +4,7 @@
  * Base URL: http://localhost:4000/api
  */
 
-import { ApiClient } from '@/lib/api/client';
+import { apiClient, ApiClient } from '@/lib/api/client';
 import type {
   Channel,
   ChannelStats,
@@ -208,11 +208,11 @@ export const channelApi = {
 
   /**
    * Actualizar canal propio
-   * PUT /channels/:id
+   * PATCH /channels/:id
    */
   async updateChannel(id: string, data: UpdateChannelDto): Promise<Channel> {
     ensureAuthToken();
-    const response = await channelApiClient.put<Channel>(`/channels/${id}`, data);
+    const response = await channelApiClient.patch<Channel>(`/channels/${id}`, data);
     return response as unknown as Channel;
   },
 
@@ -343,6 +343,16 @@ export const channelApi = {
   },
 
   /**
+   * Actualizar cualquier canal - Admin
+   * PATCH /channels/admin/:id
+   */
+  async updateChannelAdmin(id: string, data: UpdateChannelDto): Promise<Channel> {
+    ensureAuthToken();
+    const response = await channelApiClient.patch<Channel>(`/channels/admin/${id}`, data);
+    return response as unknown as Channel;
+  },
+
+  /**
    * Verificar o desverificar un canal - Admin
    * PATCH /channels/:id/verify
    */
@@ -382,3 +392,5 @@ export const channelApi = {
 };
 
 export default channelApi;
+
+

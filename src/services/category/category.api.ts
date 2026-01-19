@@ -4,7 +4,7 @@
  * Base URL: http://localhost:4000/api
  */
 
-import { ApiClient } from '@/lib/api/client';
+import { apiClient, ApiClient } from '@/lib/api/client';
 import { extractData } from '@/lib/api/helpers';
 import type {
   Category,
@@ -254,7 +254,7 @@ export const categoryApi = {
    */
   async updateCategory(id: string, data: UpdateCategoryDto): Promise<Category> {
     ensureAuthToken();
-    const response = await categoryApiClient.put<Category>(`/categories/${id}`, data);
+    const response = await categoryApiClient.patch<Category>(`/categories/${id}`, data);
     return response as unknown as Category;
   },
 
@@ -329,3 +329,5 @@ export function removeCategoryAuthToken() {
 
 export { categoryApiClient };
 export default categoryApi;
+
+

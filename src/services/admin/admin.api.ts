@@ -4,7 +4,7 @@
  * Base URL: http://localhost:4000/api
  */
 
-import { ApiClient } from '@/lib/api/client';
+import { apiClient, ApiClient } from '@/lib/api/client';
 import type {
   DashboardStats,
   SystemStats,
@@ -340,7 +340,7 @@ export const adminApi = {
    */
   async updateRole(roleId: string, data: UpdateRoleDto): Promise<Role> {
     ensureAdminAuthToken();
-    const response = await adminApiClient.put<Role>(`/admin/roles/${roleId}`, data);
+    const response = await adminApiClient.patch<Role>(`/admin/roles/${roleId}`, data);
     return response as unknown as Role;
   },
 
@@ -455,3 +455,5 @@ export const adminApi = {
 };
 
 export default adminApi;
+
+

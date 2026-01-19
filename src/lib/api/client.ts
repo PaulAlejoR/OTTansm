@@ -4,6 +4,9 @@ import type { ApiResponse, RequestConfig } from './types';
 import { AppError } from '@/lib/validation/errors';
 import { ERROR_CODES } from '@/lib/validation/constants';
 
+// Re-export ApiResponse for convenience
+export type { ApiResponse } from './types';
+
 /**
  * Base API client class
  */
@@ -45,7 +48,21 @@ export class ApiClient {
     data?: unknown,
     config?: RequestConfig
   ): Promise<ApiResponse<T>> {
-    const url = `${this.baseUrl}${endpoint}`;
+    // Build URL with query params if provided
+    let url = `${this.baseUrl}${endpoint}`;
+    if (config?.params) {
+      const searchParams = new URLSearchParams();
+      Object.entries(config.params).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          searchParams.append(key, String(value));
+        }
+      });
+      const queryString = searchParams.toString();
+      if (queryString) {
+        url += (url.includes('?') ? '&' : '?') + queryString;
+      }
+    }
+    
     const headers = {
       ...this.defaultHeaders,
       ...config?.headers,
@@ -143,13 +160,33 @@ export class ApiClient {
 
   /**
    * GET request
+   * @param endpoint - URL endpoint
+   * @param paramsOrConfig - Either direct params object or RequestConfig with params property
+   * @param config - Optional RequestConfig when using direct params
    */
   async get<T>(
     endpoint: string,
-    params?: Record<string, string | number | boolean | null | undefined>,
+    paramsOrConfig?: Record<string, string | number | boolean | null | undefined> | { params?: unknown },
     config?: RequestConfig
   ): Promise<ApiResponse<T>> {
-    const queryString = params
+    // Check if second argument is { params: ... } format
+    let params: Record<string, string | number | boolean | null | undefined> | undefined;
+    let finalConfig: RequestConfig | undefined = config;
+    
+    if (paramsOrConfig && 'params' in paramsOrConfig && paramsOrConfig.params) {
+      // Convert params object to flat query params
+      params = {};
+      const rawParams = paramsOrConfig.params as Record<string, unknown>;
+      Object.entries(rawParams).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          params![key] = value as string | number | boolean;
+        }
+      });
+    } else if (paramsOrConfig && !('params' in paramsOrConfig)) {
+      params = paramsOrConfig as Record<string, string | number | boolean | null | undefined>;
+    }
+    
+    const queryString = params && Object.keys(params).length > 0
       ? '?' +
         new URLSearchParams(
           Object.entries(params)
@@ -161,7 +198,7 @@ export class ApiClient {
     const fullUrl = endpoint + queryString;
 
 
-    return this.request<T>('GET', fullUrl, undefined, config);
+    return this.request<T>('GET', fullUrl, undefined, finalConfig);
   }
 
   /**

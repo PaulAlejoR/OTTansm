@@ -29,6 +29,10 @@ export interface ResponseMeta {
   timestamp: string;
   requestId?: string;
   version?: string;
+  total?: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
 }
 
 /**
@@ -74,6 +78,7 @@ export interface RequestConfig {
   withCredentials?: boolean;
   signal?: AbortSignal;
   onUploadProgress?: UploadProgressCallback;
+  params?: Record<string, unknown>;
 }
 
 /**

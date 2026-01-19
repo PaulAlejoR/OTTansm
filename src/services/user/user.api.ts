@@ -4,7 +4,7 @@
  * Base URL: http://localhost:4000/api
  */
 
-import { ApiClient } from '@/lib/api/client';
+import { apiClient, ApiClient } from '@/lib/api/client';
 import type {
   User,
   UserStats,
@@ -167,7 +167,7 @@ export const userApi = {
    * PUT /users/me
    */
   async updateCurrentUser(data: UpdateUserDto): Promise<User> {
-    const response = await userApiClient.put<User>('/users/me', data);
+    const response = await userApiClient.patch<User>('/users/me', data);
     return response as unknown as User;
   },
 
@@ -176,7 +176,7 @@ export const userApi = {
    * PUT /users/:id
    */
   async updateUser(id: string, data: UpdateUserDto): Promise<User> {
-    const response = await userApiClient.put<User>(`/users/${id}`, data);
+    const response = await userApiClient.patch<User>(`/users/${id}`, data);
     return response as unknown as User;
   },
 
@@ -214,7 +214,7 @@ export const userApi = {
    * PUT /users/me/profile
    */
   async updateProfile(data: UpdateProfileDto): Promise<User> {
-    const response = await userApiClient.put<User>('/users/me/profile', data);
+    const response = await userApiClient.patch<User>('/users/me/profile', data);
     return response as unknown as User;
   },
 
@@ -517,7 +517,7 @@ export const userApi = {
    */
   async updateRole(id: string, data: UpdateRoleDto): Promise<Role> {
     ensureUserAuthToken();
-    const response = await userApiClient.put<Role>(`/admin/roles/${id}`, data);
+    const response = await userApiClient.patch<Role>(`/admin/roles/${id}`, data);
     return response as unknown as Role;
   },
 
@@ -629,3 +629,5 @@ export const userApi = {
     return response as unknown as PaginatedAuditLogsResponse;
   },
 };
+
+

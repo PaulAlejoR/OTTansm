@@ -10,11 +10,13 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   useChannel,
-  useUpdateChannel,
+  useUpdateChannelAdmin,
   useVerifyChannel,
   useMonetizeChannel,
   useDeleteChannelAdmin,
 } from '@/hooks/useChannel';
+import { useCategories } from '@/hooks/useCategory';
+import { useUploadFile } from '@/hooks/useStorage';
 import type { UpdateChannelDto, SocialLinksDto } from '@/types/channel.types';
 import {
   ArrowLeft,
@@ -36,6 +38,8 @@ import {
   Trash2,
   ToggleLeft,
   ToggleRight,
+  Tags,
+  Upload,
 } from 'lucide-react';
 
 // =============================================================================
@@ -50,6 +54,7 @@ interface ChannelFormData {
   avatarUrl: string;
   bannerUrl: string;
   isActive: boolean;
+  category: string;
   // Social Links
   website: string;
   youtube: string;
@@ -69,6 +74,7 @@ const initialFormData: ChannelFormData = {
   avatarUrl: '',
   bannerUrl: '',
   isActive: true,
+  category: '',
   website: '',
   youtube: '',
   twitter: '',
@@ -245,11 +251,54 @@ export default function AdminEditChannelPage({ params }: { params: Promise<{ id:
     error: channelError,
   } = useChannel(id);
 
+  const { data: categoriesResponse } = useCategories({ isActive: true });
+  const categories = categoriesResponse?.data || [];
+
   // Mutations
-  const updateMutation = useUpdateChannel();
+  const updateMutation = useUpdateChannelAdmin();
   const verifyMutation = useVerifyChannel();
   const monetizeMutation = useMonetizeChannel();
   const deleteMutation = useDeleteChannelAdmin();
+  const uploadMutation = useUploadFile();
+
+  // Handler de carga de archivos
+  const handleFileUpload = async (file: File, type: 'avatar' | 'banner') => {
+    try {
+      const result = await uploadMutation.mutateAsync({
+        file,
+        options: {
+          isPublic: true,
+          folder: `channels/${channel?.id}`,
+        },
+      });
+
+      if (result.storageUrl) {
+        setFormData((prev) => ({
+          ...prev,
+          [type === 'avatar' ? 'avatarUrl' : 'bannerUrl']: result.storageUrl,
+        }));
+        setHasChanges(true);
+        setSaveSuccess(false);
+      }
+    } catch (error) {
+      console.error(`Error uploading ${type}:`, error);
+      alert(`Error al subir ${type === 'avatar' ? 'avatar' : 'banner'}`);
+    }
+  };
+
+  const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleFileUpload(file, 'avatar');
+    }
+  };
+
+  const handleBannerFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleFileUpload(file, 'banner');
+    }
+  };
 
   // Cargar datos del canal en el formulario
   useEffect(() => {
@@ -262,6 +311,7 @@ export default function AdminEditChannelPage({ params }: { params: Promise<{ id:
         avatarUrl: channel.avatarUrl || '',
         bannerUrl: channel.bannerUrl || '',
         isActive: channel.isActive ?? true,
+        category: channel.metadata?.category || '',
         website: channel.socialLinks?.website || '',
         youtube: channel.socialLinks?.youtube || '',
         twitter: channel.socialLinks?.twitter || '',
@@ -275,7 +325,7 @@ export default function AdminEditChannelPage({ params }: { params: Promise<{ id:
   }, [channel]);
 
   // Handler de cambios
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     setHasChanges(true);
@@ -289,6 +339,17 @@ export default function AdminEditChannelPage({ params }: { params: Promise<{ id:
     if (!channel) return;
 
     try {
+      // Helper para validar si es una URL válida
+      const isValidUrl = (str: string) => {
+        if (!str) return false;
+        try {
+          new URL(str);
+          return true;
+        } catch {
+          return str.startsWith('http://') || str.startsWith('https://');
+        }
+      };
+
       // Construir socialLinks solo con valores no vacíos
       const socialLinks: SocialLinksDto = {};
       if (formData.website) socialLinks.website = formData.website;
@@ -305,9 +366,10 @@ export default function AdminEditChannelPage({ params }: { params: Promise<{ id:
         slug: formData.slug,
         description: formData.description || undefined,
         bio: formData.bio || undefined,
-        avatarUrl: formData.avatarUrl || undefined,
-        bannerUrl: formData.bannerUrl || undefined,
+        avatarUrl: isValidUrl(formData.avatarUrl) ? formData.avatarUrl : undefined,
+        bannerUrl: isValidUrl(formData.bannerUrl) ? formData.bannerUrl : undefined,
         socialLinks: Object.keys(socialLinks).length > 0 ? socialLinks : undefined,
+        metadata: formData.category ? { category: formData.category } : undefined,
       };
 
       await updateMutation.mutateAsync({ id: channel.id, data: updateData });
@@ -487,6 +549,30 @@ export default function AdminEditChannelPage({ params }: { params: Promise<{ id:
                 helpText="Descripción corta para vistas previas"
               />
 
+              {/* Selector de Categoría */}
+              <div className="space-y-2">
+                <label htmlFor="category" className="flex items-center gap-2 text-sm font-medium text-gray-300">
+                  <Tags className="h-4 w-4" />
+                  Categoría
+                  <span className="text-xs font-normal text-gray-500">(Opcional)</span>
+                </label>
+                <select
+                  id="category"
+                  name="category"
+                  value={formData.category}
+                  onChange={handleChange}
+                  className="w-full rounded-lg border border-gray-700 bg-gray-800 px-4 py-3 text-white transition-colors focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                >
+                  <option value="">Sin categoría</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.slug}>
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-xs text-gray-500">Selecciona la categoría que mejor describe tu canal (opcional)</p>
+              </div>
+
               <InputField
                 label="Descripción"
                 name="description"
@@ -510,28 +596,70 @@ export default function AdminEditChannelPage({ params }: { params: Promise<{ id:
 
             <div className="space-y-6">
               <div>
-                <InputField
-                  label="URL del Avatar"
-                  name="avatarUrl"
-                  value={formData.avatarUrl}
-                  onChange={handleChange}
-                  type="url"
-                  placeholder="https://ejemplo.com/avatar.jpg"
-                  helpText="Imagen cuadrada (mínimo 200x200px)"
-                />
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2 text-sm font-medium text-gray-300">
+                    <Upload className="h-4 w-4" />
+                    Avatar del Canal
+                  </label>
+                  <div className="flex gap-4">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarFileChange}
+                      disabled={uploadMutation.isPending}
+                      className="flex-1 rounded-lg border border-gray-700 bg-gray-800 px-4 py-3 text-white file:mr-4 file:rounded-lg file:border-0 file:bg-primary-600 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-primary-700 disabled:opacity-50"
+                    />
+                  </div>
+                  <InputField
+                    label="O ingresa la ruta manualmente"
+                    name="avatarUrl"
+                    value={formData.avatarUrl}
+                    onChange={handleChange}
+                    type="text"
+                    placeholder="/image/avatar.jpg"
+                    helpText="Imagen cuadrada (mínimo 200x200px)"
+                  />
+                </div>
+                {uploadMutation.isPending && (
+                  <div className="mt-2 flex items-center gap-2 text-sm text-blue-400">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Subiendo imagen...
+                  </div>
+                )}
                 <ImagePreview url={formData.avatarUrl} alt="Avatar preview" type="avatar" />
               </div>
 
               <div>
-                <InputField
-                  label="URL del Banner"
-                  name="bannerUrl"
-                  value={formData.bannerUrl}
-                  onChange={handleChange}
-                  type="url"
-                  placeholder="https://ejemplo.com/banner.jpg"
-                  helpText="Relación 3:1 recomendada (mínimo 1200x400px)"
-                />
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2 text-sm font-medium text-gray-300">
+                    <Upload className="h-4 w-4" />
+                    Banner del Canal
+                  </label>
+                  <div className="flex gap-4">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleBannerFileChange}
+                      disabled={uploadMutation.isPending}
+                      className="flex-1 rounded-lg border border-gray-700 bg-gray-800 px-4 py-3 text-white file:mr-4 file:rounded-lg file:border-0 file:bg-primary-600 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-primary-700 disabled:opacity-50"
+                    />
+                  </div>
+                  <InputField
+                    label="O ingresa la ruta manualmente"
+                    name="bannerUrl"
+                    value={formData.bannerUrl}
+                    onChange={handleChange}
+                    type="text"
+                    placeholder="/image/banner.jpg"
+                    helpText="Relación 3:1 recomendada (mínimo 1200x400px)"
+                  />
+                </div>
+                {uploadMutation.isPending && (
+                  <div className="mt-2 flex items-center gap-2 text-sm text-blue-400">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Subiendo imagen...
+                  </div>
+                )}
                 <ImagePreview url={formData.bannerUrl} alt="Banner preview" type="banner" />
               </div>
             </div>

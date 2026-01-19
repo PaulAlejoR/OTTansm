@@ -1,5 +1,490 @@
 // Social & Sharing Types
 
+// =============================================================================
+// ENUMS ADICIONALES (SOCIAL API)
+// =============================================================================
+
+/**
+ * Estado de seguimiento
+ */
+export enum FollowStatus {
+  PENDING = 'pending',
+  ACCEPTED = 'accepted',
+  REJECTED = 'rejected',
+}
+
+/**
+ * Tipo de objetivo (target)
+ */
+export enum TargetType {
+  VIDEO = 'video',
+  CHANNEL = 'channel',
+  PLAYLIST = 'playlist',
+  COMMENT = 'comment',
+  USER = 'user',
+  POST = 'post',
+}
+
+/**
+ * Tipo de reacción
+ */
+export enum ReactionType {
+  LIKE = 'like',
+  DISLIKE = 'dislike',
+  LOVE = 'love',
+  HAHA = 'haha',
+  WOW = 'wow',
+  SAD = 'sad',
+  ANGRY = 'angry',
+}
+
+/**
+ * Tipo de actividad extendido
+ */
+export enum ActivityType {
+  // Basic activity types used by social.service.ts
+  FOLLOW = 'follow',
+  UNFOLLOW = 'unfollow',
+  LIKE = 'like',
+  COMMENT = 'comment',
+  SHARE = 'share',
+  WATCH = 'watch',
+  UPLOAD = 'upload',
+  SUBSCRIBE = 'subscribe',
+  REACTION = 'reaction',
+  MENTION = 'mention',
+  REPLY = 'reply',
+  PLAYLIST_ADD = 'playlist_add',
+  FAVORITE = 'favorite',
+  RATE = 'rate',
+  // Extended activity types
+  VIDEO_UPLOAD = 'video_upload',
+  VIDEO_LIKE = 'video_like',
+  VIDEO_COMMENT = 'video_comment',
+  VIDEO_SHARE = 'video_share',
+  USER_FOLLOW = 'user_follow',
+  USER_UNFOLLOW = 'user_unfollow',
+  USER_MENTION = 'user_mention',
+  CHANNEL_SUBSCRIBE = 'channel_subscribe',
+  CHANNEL_UNSUBSCRIBE = 'channel_unsubscribe',
+  PLAYLIST_CREATE = 'playlist_create',
+  PLAYLIST_ADD_VIDEO = 'playlist_add_video',
+  BADGE_EARNED = 'badge_earned',
+  MILESTONE_REACHED = 'milestone_reached',
+}
+
+/**
+ * Plataforma de compartir
+ */
+export enum SharePlatform {
+  FACEBOOK = 'facebook',
+  TWITTER = 'twitter',
+  WHATSAPP = 'whatsapp',
+  TELEGRAM = 'telegram',
+  REDDIT = 'reddit',
+  LINKEDIN = 'linkedin',
+  EMAIL = 'email',
+  COPY_LINK = 'copy_link',
+  NATIVE = 'native',
+  PINTEREST = 'pinterest',
+}
+
+// =============================================================================
+// INTERFACES - SOCIAL API ENTITIES
+// =============================================================================
+
+/**
+ * Resumen de usuario
+ */
+export interface IUserSummary {
+  id: string;
+  username: string;
+  displayName?: string;
+  avatarUrl?: string;
+  isVerified?: boolean;
+  isPrivate?: boolean;
+}
+
+/**
+ * Entidad de seguimiento completa
+ */
+export interface IFollow {
+  id: string;
+  followerId: string;
+  followingId: string;
+  notificationsEnabled: boolean;
+  status: FollowStatus;
+  expiresAt?: string;
+  createdAt: string;
+  updatedAt: string;
+  follower?: IUserSummary;
+  following?: IUserSummary;
+}
+
+/**
+ * Entidad de bloqueo
+ */
+export interface IBlock {
+  id: string;
+  blockerId: string;
+  blockedId: string;
+  reason?: string;
+  expiresAt?: string;
+  createdAt: string;
+  blocker?: IUserSummary;
+  blocked?: IUserSummary;
+}
+
+/**
+ * Metadata de compartir
+ */
+export interface IShareMetadata {
+  recipientUserIds?: string[];
+  startTime?: number;
+  embedCode?: string;
+  shortUrl?: string;
+  campaign?: string;
+  referrer?: string;
+}
+
+/**
+ * Entidad de compartir
+ */
+export interface IShare {
+  id: string;
+  userId: string;
+  targetType: TargetType;
+  targetId: string;
+  platform: SharePlatform;
+  message?: string;
+  shareUrl: string;
+  clickCount: number;
+  metadata: IShareMetadata;
+  createdAt: string;
+  user?: IUserSummary;
+  target?: unknown;
+}
+
+/**
+ * Entidad de reacción
+ */
+export interface IReaction {
+  id: string;
+  userId: string;
+  targetType: TargetType;
+  targetId: string;
+  reactionType: ReactionType;
+  createdAt: string;
+  updatedAt: string;
+  user?: IUserSummary;
+}
+
+/**
+ * Metadata de actividad
+ */
+export interface IActivityMetadata {
+  videoTitle?: string;
+  channelName?: string;
+  playlistName?: string;
+  commentPreview?: string;
+  badgeName?: string;
+  milestoneValue?: number;
+  [key: string]: unknown;
+}
+
+/**
+ * Entidad de actividad
+ */
+export interface IActivity {
+  id: string;
+  userId: string;
+  targetUserId?: string;
+  type: ActivityType;
+  targetType?: TargetType;
+  targetId?: string;
+  content?: string;
+  metadata: IActivityMetadata;
+  isPublic: boolean;
+  expiresAt?: string;
+  createdAt: string;
+  user?: IUserSummary;
+  targetUser?: IUserSummary;
+  target?: unknown;
+}
+
+/**
+ * Entidad de mención
+ */
+export interface IMention {
+  id: string;
+  mentionedUserId: string;
+  mentionedByUserId: string;
+  context: string;
+  sourceType: TargetType;
+  sourceId: string;
+  content?: string;
+  isRead: boolean;
+  readAt?: string;
+  createdAt: string;
+  mentionedUser?: IUserSummary;
+  mentionedByUser?: IUserSummary;
+}
+
+/**
+ * Conteo de reacciones
+ */
+export interface IReactionCounts {
+  likes: number;
+  dislikes: number;
+  love: number;
+  haha: number;
+  wow: number;
+  sad: number;
+  angry: number;
+  total: number;
+}
+
+/**
+ * Estadísticas sociales completas
+ */
+export interface ISocialStats {
+  userId: string;
+  followersCount: number;
+  followingCount: number;
+  mutualFollowsCount: number;
+  totalLikes: number;
+  totalShares: number;
+  totalComments: number;
+  totalVideos: number;
+  totalViews: number;
+  engagementRate: number;
+  lastActivityAt?: string;
+}
+
+/**
+ * Estadísticas de seguimiento
+ */
+export interface IFollowStats {
+  followersCount: number;
+  followingCount: number;
+  mutualCount: number;
+  pendingRequestsCount: number;
+}
+
+/**
+ * Estadísticas de compartir
+ */
+export interface IShareStats {
+  totalShares: number;
+  byPlatform: Record<SharePlatform, number>;
+  totalClicks: number;
+  conversionRate: number;
+}
+
+// =============================================================================
+// DTOs - SOCIAL API
+// =============================================================================
+
+export interface FollowQueryDto {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: FollowStatus;
+}
+
+export interface FeedQueryDto {
+  page?: number;
+  limit?: number;
+  types?: ActivityType[];
+  includeFollowing?: boolean;
+}
+
+export interface ShareContentDto {
+  targetType: TargetType;
+  targetId: string;
+  platform: SharePlatform;
+  message?: string;
+  metadata?: IShareMetadata;
+}
+
+export interface AddReactionDto {
+  targetType: TargetType;
+  targetId: string;
+  reactionType: ReactionType;
+}
+
+export interface MentionQueryDto {
+  page?: number;
+  limit?: number;
+  isRead?: boolean;
+}
+
+export interface BlockUserDto {
+  reason?: string;
+}
+
+// =============================================================================
+// RESPONSES - SOCIAL API
+// =============================================================================
+
+export interface PaginatedSocialResponse<T> {
+  data: T[];
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
+  };
+}
+
+export type FollowersResponse = PaginatedSocialResponse<IFollow>;
+export type BlocksResponse = PaginatedSocialResponse<IBlock>;
+export type SharesResponse = PaginatedSocialResponse<IShare>;
+export type ReactionsResponse = PaginatedSocialResponse<IReaction>;
+export type ActivityFeedResponse = PaginatedSocialResponse<IActivity>;
+export type MentionsResponse = PaginatedSocialResponse<IMention>;
+
+// =============================================================================
+// CONSTANTES - SOCIAL
+// =============================================================================
+
+export const REACTION_ICONS: Record<ReactionType, string> = {
+  [ReactionType.LIKE]: '👍',
+  [ReactionType.DISLIKE]: '👎',
+  [ReactionType.LOVE]: '❤️',
+  [ReactionType.HAHA]: '😂',
+  [ReactionType.WOW]: '😮',
+  [ReactionType.SAD]: '😢',
+  [ReactionType.ANGRY]: '😠',
+};
+
+export const REACTION_NAMES: Record<ReactionType, string> = {
+  [ReactionType.LIKE]: 'Me gusta',
+  [ReactionType.DISLIKE]: 'No me gusta',
+  [ReactionType.LOVE]: 'Me encanta',
+  [ReactionType.HAHA]: 'Me divierte',
+  [ReactionType.WOW]: 'Me asombra',
+  [ReactionType.SAD]: 'Me entristece',
+  [ReactionType.ANGRY]: 'Me enoja',
+};
+
+export const REACTION_COLORS: Record<ReactionType, string> = {
+  [ReactionType.LIKE]: 'text-blue-400',
+  [ReactionType.DISLIKE]: 'text-gray-400',
+  [ReactionType.LOVE]: 'text-red-400',
+  [ReactionType.HAHA]: 'text-yellow-400',
+  [ReactionType.WOW]: 'text-purple-400',
+  [ReactionType.SAD]: 'text-blue-300',
+  [ReactionType.ANGRY]: 'text-orange-400',
+};
+
+export const PLATFORM_ICONS: Record<SharePlatform, string> = {
+  [SharePlatform.FACEBOOK]: '📘',
+  [SharePlatform.TWITTER]: '𝕏',
+  [SharePlatform.WHATSAPP]: '💬',
+  [SharePlatform.TELEGRAM]: '✈️',
+  [SharePlatform.REDDIT]: '🔴',
+  [SharePlatform.LINKEDIN]: '💼',
+  [SharePlatform.EMAIL]: '📧',
+  [SharePlatform.COPY_LINK]: '📋',
+  [SharePlatform.NATIVE]: '📤',
+  [SharePlatform.PINTEREST]: '📌',
+};
+
+export const PLATFORM_NAMES: Record<SharePlatform, string> = {
+  [SharePlatform.FACEBOOK]: 'Facebook',
+  [SharePlatform.TWITTER]: 'Twitter/X',
+  [SharePlatform.WHATSAPP]: 'WhatsApp',
+  [SharePlatform.TELEGRAM]: 'Telegram',
+  [SharePlatform.REDDIT]: 'Reddit',
+  [SharePlatform.LINKEDIN]: 'LinkedIn',
+  [SharePlatform.EMAIL]: 'Email',
+  [SharePlatform.COPY_LINK]: 'Copiar enlace',
+  [SharePlatform.NATIVE]: 'Compartir',
+  [SharePlatform.PINTEREST]: 'Pinterest',
+};
+
+export const ACTIVITY_ICONS: Record<ActivityType, string> = {
+  [ActivityType.FOLLOW]: '👤',
+  [ActivityType.UNFOLLOW]: '👋',
+  [ActivityType.LIKE]: '👍',
+  [ActivityType.COMMENT]: '💬',
+  [ActivityType.SHARE]: '🔗',
+  [ActivityType.WATCH]: '👁️',
+  [ActivityType.UPLOAD]: '📹',
+  [ActivityType.SUBSCRIBE]: '🔔',
+  [ActivityType.REACTION]: '😄',
+  [ActivityType.MENTION]: '@',
+  [ActivityType.REPLY]: '↩️',
+  [ActivityType.PLAYLIST_ADD]: '➕',
+  [ActivityType.FAVORITE]: '❤️',
+  [ActivityType.RATE]: '⭐',
+  [ActivityType.VIDEO_UPLOAD]: '📹',
+  [ActivityType.VIDEO_LIKE]: '👍',
+  [ActivityType.VIDEO_COMMENT]: '💬',
+  [ActivityType.VIDEO_SHARE]: '🔗',
+  [ActivityType.USER_FOLLOW]: '👤',
+  [ActivityType.USER_UNFOLLOW]: '👋',
+  [ActivityType.USER_MENTION]: '@',
+  [ActivityType.CHANNEL_SUBSCRIBE]: '🔔',
+  [ActivityType.CHANNEL_UNSUBSCRIBE]: '🔕',
+  [ActivityType.PLAYLIST_CREATE]: '📁',
+  [ActivityType.PLAYLIST_ADD_VIDEO]: '➕',
+  [ActivityType.BADGE_EARNED]: '🏆',
+  [ActivityType.MILESTONE_REACHED]: '🎯',
+};
+
+export const ACTIVITY_NAMES: Record<ActivityType, string> = {
+  [ActivityType.FOLLOW]: 'Siguió a',
+  [ActivityType.UNFOLLOW]: 'Dejó de seguir a',
+  [ActivityType.LIKE]: 'Le gustó',
+  [ActivityType.COMMENT]: 'Comentó',
+  [ActivityType.SHARE]: 'Compartió',
+  [ActivityType.WATCH]: 'Vio',
+  [ActivityType.UPLOAD]: 'Subió',
+  [ActivityType.SUBSCRIBE]: 'Se suscribió',
+  [ActivityType.REACTION]: 'Reaccionó',
+  [ActivityType.MENTION]: 'Mencionó a',
+  [ActivityType.REPLY]: 'Respondió',
+  [ActivityType.PLAYLIST_ADD]: 'Añadió a playlist',
+  [ActivityType.FAVORITE]: 'Añadió a favoritos',
+  [ActivityType.RATE]: 'Calificó',
+  [ActivityType.VIDEO_UPLOAD]: 'Subió un video',
+  [ActivityType.VIDEO_LIKE]: 'Le gustó un video',
+  [ActivityType.VIDEO_COMMENT]: 'Comentó',
+  [ActivityType.VIDEO_SHARE]: 'Compartió',
+  [ActivityType.USER_FOLLOW]: 'Siguió a',
+  [ActivityType.USER_UNFOLLOW]: 'Dejó de seguir a',
+  [ActivityType.USER_MENTION]: 'Mencionó a',
+  [ActivityType.CHANNEL_SUBSCRIBE]: 'Se suscribió a',
+  [ActivityType.CHANNEL_UNSUBSCRIBE]: 'Se desuscribió de',
+  [ActivityType.PLAYLIST_CREATE]: 'Creó playlist',
+  [ActivityType.PLAYLIST_ADD_VIDEO]: 'Añadió a playlist',
+  [ActivityType.BADGE_EARNED]: 'Ganó insignia',
+  [ActivityType.MILESTONE_REACHED]: 'Alcanzó hito',
+};
+
+export const TARGET_TYPE_ICONS: Record<TargetType, string> = {
+  [TargetType.VIDEO]: '🎬',
+  [TargetType.CHANNEL]: '📺',
+  [TargetType.PLAYLIST]: '📁',
+  [TargetType.COMMENT]: '💬',
+  [TargetType.USER]: '👤',
+  [TargetType.POST]: '📝',
+};
+
+export const FOLLOW_STATUS_NAMES: Record<FollowStatus, string> = {
+  [FollowStatus.PENDING]: 'Pendiente',
+  [FollowStatus.ACCEPTED]: 'Aceptado',
+  [FollowStatus.REJECTED]: 'Rechazado',
+};
+
+// =============================================================================
+// ORIGINAL TYPES
+// =============================================================================
+
 export interface SocialPost {
   id: string;
   userId: string;
@@ -110,18 +595,6 @@ export interface ShareOptions {
   description?: string;
   image?: string;
   hashtags?: string[];
-}
-
-export enum SharePlatform {
-  FACEBOOK = 'facebook',
-  TWITTER = 'twitter',
-  WHATSAPP = 'whatsapp',
-  TELEGRAM = 'telegram',
-  REDDIT = 'reddit',
-  LINKEDIN = 'linkedin',
-  EMAIL = 'email',
-  COPY_LINK = 'copy_link',
-  NATIVE = 'native',
 }
 
 export interface ShareResult {

@@ -16,15 +16,47 @@ const isUUID = (str: string): boolean => {
 export default function VideoPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   
-  // Determinar si es UUID o slug
-  const isId = isUUID(slug);
+  // Validar que el slug no sea 'null', 'undefined' o vacío
+  const isInvalidSlug = !slug || slug === 'null' || slug === 'undefined' || slug.trim() === '';
   
-  // Usar el hook apropiado según sea ID o slug
-  const videoByIdQuery = useVideo(slug);
-  const videoBySlugQuery = useVideoBySlug(slug);
+  // Determinar si es UUID o slug
+  const isId = !isInvalidSlug && isUUID(slug);
+  
+  // Usar el hook apropiado según sea ID o slug (solo si el slug es válido)
+  const videoByIdQuery = useVideo(isInvalidSlug ? '' : slug);
+  const videoBySlugQuery = useVideoBySlug(isInvalidSlug ? '' : slug);
   
   // Seleccionar la query apropiada
   const { data: video, isLoading, error } = isId ? videoByIdQuery : videoBySlugQuery;
+
+  // Si el slug es inválido, mostrar error directamente
+  if (isInvalidSlug) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-black text-white">
+        <div className="text-center space-y-6">
+          <div className="text-8xl font-bold text-gray-700">404</div>
+          <h1 className="text-3xl font-bold">Video no encontrado</h1>
+          <p className="text-gray-400 max-w-md">
+            El enlace al video no es válido.
+          </p>
+          <div className="flex gap-4 justify-center">
+            <Link
+              href="/videos/categoria"
+              className="rounded-lg bg-white px-6 py-3 font-semibold text-black transition-colors hover:bg-gray-200"
+            >
+              Ver categorías
+            </Link>
+            <Link
+              href="/"
+              className="rounded-lg border border-gray-600 px-6 py-3 font-semibold transition-colors hover:bg-gray-800"
+            >
+              Volver al inicio
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (

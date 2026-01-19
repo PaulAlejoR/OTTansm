@@ -62,10 +62,17 @@ export function ContentRow({
 
   const displayItems = limit ? items.slice(0, limit) : items;
 
+  // Helper para generar href seguro
+  const getItemHref = (item: ContentItem) => {
+    const identifier = item.slug || item.id;
+    if (!identifier) return '#';
+    return variant === 'category' ? `/videos/categoria/${identifier}` : `/videos/${identifier}`;
+  };
+
   const renderCard = (item: ContentItem) => (
     <Link
       key={item.id}
-      href={variant === 'category' ? `/videos/categoria/${item.slug || item.id}` : `/videos/${item.slug || item.id}`}
+      href={getItemHref(item)}
       className={cn(
         "group/card relative transition-transform duration-300 hover:z-10 hover:scale-105",
         layout === 'carousel' && "flex-shrink-0"

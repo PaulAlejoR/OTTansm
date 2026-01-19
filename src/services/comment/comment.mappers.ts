@@ -3,7 +3,7 @@
  * Transform comment data for UI
  */
 
-import type { Comment } from './comment.api';
+import type { ICommentWithRelations } from '@/types/comment.types';
 
 export interface CommentDisplay {
   id: string;
@@ -15,11 +15,12 @@ export interface CommentDisplay {
   replies?: CommentDisplay[];
 }
 
-export function mapCommentToDisplay(comment: Comment): CommentDisplay {
+export function mapCommentToDisplay(comment: ICommentWithRelations): CommentDisplay {
   return {
     id: comment.id,
     content: comment.content,
-    authorName: 'Usuario', // Would be populated from user data
+    authorName: comment.user?.username || 'Usuario',
+    authorAvatar: comment.user?.avatarUrl,
     createdAt: comment.createdAt,
     isReply: !!comment.parentId,
   };

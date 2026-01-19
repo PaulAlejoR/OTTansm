@@ -8,7 +8,7 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Pagination, Autoplay, EffectFade } from 'swiper/modules';
 import { useCategories } from '@/hooks/useCategory';
 import { useVideos } from '@/hooks/useVideo';
-import { ContentRow } from '@/components/features/carousel/ContentRow';
+import { CategoryInfiniteCarousel } from '@/components/features/carousel/CategoryInfiniteCarousel';
 import type { Video } from '@/types/video.types';
 
 import 'swiper/css';
@@ -258,17 +258,22 @@ export default function CategoriasPage() {
                 id: video.id,
                 title: video.title,
                 posterUrl: video.thumbnailUrl || video.posterUrl || FALLBACK_IMAGE,
+                thumbnailUrl: video.thumbnailUrl || video.posterUrl || FALLBACK_IMAGE,
                 slug: video.slug,
+                type: 'video' as const,
+                category: category.name,
+                rating: video.likes > 0 ? Math.min(5, Math.round(video.likes / 100)) : undefined,
+                views: video.views,
+                duration: video.duration ? `${Math.floor(video.duration / 60)}:${String(video.duration % 60).padStart(2, '0')}` : undefined,
+                year: new Date(video.publishedAt || video.createdAt).getFullYear(),
               }));
 
               return (
-                <ContentRow
+                <CategoryInfiniteCarousel
                   key={category.id}
                   title={category.name}
                   items={items}
-                  href={`/videos/categoria/${category.slug}`}
-                  layout="grid"
-                  limit={8}
+                  categorySlug={category.slug}
                 />
               );
             })}

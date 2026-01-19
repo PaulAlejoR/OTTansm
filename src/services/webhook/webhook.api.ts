@@ -82,7 +82,7 @@ export const WebhookApi = {
    * Update a webhook
    */
   async updateWebhook(id: string, data: IUpdateWebhookDto): Promise<IWebhookEntity> {
-    const response = await apiClient.put<IWebhookEntity>(`${WEBHOOK_BASE_URL}/${id}`, data);
+    const response = await apiClient.patch<IWebhookEntity>(`${WEBHOOK_BASE_URL}/${id}`, data);
     return extractData(response);
   },
 

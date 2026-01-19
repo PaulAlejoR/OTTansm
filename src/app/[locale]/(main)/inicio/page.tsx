@@ -8,6 +8,7 @@ import {
   LiveChannels,
   UpcomingReleases,
   ScheduleSection,
+  InfiniteCarousel,
 } from '@/components/features/home';
 
 export default function Inicio() {
@@ -25,6 +26,11 @@ export default function Inicio() {
           
           {/* BOTONES DE ACCIÓN */}
           <ActionButtons />
+
+          {/* CARRUSEL INFINITO - Videos y Contenido en Vivo */}
+          <div className="mb-8 sm:mb-10 md:mb-12">
+            <InfiniteCarousel />
+          </div>
 
           {/* CONTENIDO DESTACADO */}
           <FeaturedContent />

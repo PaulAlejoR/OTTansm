@@ -28,6 +28,7 @@ interface CreateChannelDto {
   avatarUrl?: string;               // URL del avatar (opcional)
   bannerUrl?: string;               // URL del banner (opcional)
   trailerVideoId?: string;          // UUID del video trailer (opcional)
+  categoryId?: string;              // UUID de la categoría del canal (opcional)
   socialLinks?: SocialLinksDto;     // Enlaces a redes sociales (opcional)
   metadata?: Record<string, any>;   // Metadata adicional (opcional)
 }
@@ -57,6 +58,7 @@ interface UpdateChannelDto {
   avatarUrl?: string;
   bannerUrl?: string;
   trailerVideoId?: string;          // UUID
+  categoryId?: string;              // UUID de la categoría
   socialLinks?: SocialLinksDto;
   metadata?: Record<string, any>;
 }
@@ -178,6 +180,12 @@ interface ChannelEntity {
   avatarUrl?: string;               // URL del avatar
   bannerUrl?: string;               // URL del banner
   trailerVideoId?: string;          // UUID del video trailer
+  categoryId?: string;              // UUID de la categoría
+  category?: {                      // Información de la categoría
+    id: string;
+    name: string;
+    slug: string;
+  };
   isVerified: boolean;              // Estado de verificación
   isMonetized: boolean;             // Estado de monetización
   isActive: boolean;                // Estado activo
@@ -242,6 +250,9 @@ model Channel {
   bannerUrl      String? @map("banner_url") @db.VarChar(500)
   trailerVideoId String? @map("trailer_video_id") @db.Uuid
 
+  // Category
+  categoryId String? @map("category_id") @db.Uuid
+
   // Channel settings
   isVerified  Boolean @default(false) @map("is_verified")
   isMonetized Boolean @default(false) @map("is_monetized")
@@ -267,6 +278,7 @@ model Channel {
   // Relations
   user          User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   trailerVideo  Video?                @relation("ChannelTrailer", fields: [trailerVideoId], references: [id], onDelete: SetNull)
+  category      Category?             @relation("ChannelCategory", fields: [categoryId], references: [id], onDelete: SetNull)
   videos        Video[]               @relation("ChannelVideos")
   streams       Stream[]
   subscriptions ChannelSubscription[]
@@ -583,7 +595,7 @@ Content-Type: application/json
 
 ---
 
-#### PUT /channels/:id
+#### PATCH /channels/:id
 Actualizar canal propio.
 
 **Headers:**
@@ -971,6 +983,70 @@ Content-Type: application/json
 
 ---
 
+#### PATCH /channels/admin/:id
+Actualizar cualquier canal (Admin/Superadmin).
+
+**Headers:**
+```
+Authorization: Bearer <admin_token>
+Content-Type: application/json
+```
+
+**Roles requeridos:** `admin`, `superadmin`
+
+**Parámetros de ruta:**
+| Parámetro | Tipo | Descripción |
+|-----------|------|-------------|
+| `id` | UUID | ID del canal |
+
+**Request Body (UpdateChannelDto):**
+```json
+{
+  "name": "Updated Channel Name",
+  "description": "Updated description",
+  "categoryId": "123e4567-e89b-12d3-a456-426614174000",
+  "bio": "Updated bio",
+  "avatarUrl": "https://example.com/avatar.jpg",
+  "bannerUrl": "https://example.com/banner.jpg",
+  "socialLinks": {
+    "youtube": "https://youtube.com/channel",
+    "twitter": "https://twitter.com/channel"
+  }
+}
+```
+
+**Respuesta exitosa (200):**
+```json
+{
+  "id": "123e4567-e89b-12d3-a456-426614174000",
+  "name": "Updated Channel Name",
+  "slug": "updated-channel-name",
+  "description": "Updated description",
+  "bio": "Updated bio",
+  "avatarUrl": "https://example.com/avatar.jpg",
+  "bannerUrl": "https://example.com/banner.jpg",
+  "categoryId": "123e4567-e89b-12d3-a456-426614174000",
+  "category": {
+    "id": "123e4567-e89b-12d3-a456-426614174000",
+    "name": "Technology",
+    "slug": "technology"
+  },
+  "socialLinks": {
+    "youtube": "https://youtube.com/channel",
+    "twitter": "https://twitter.com/channel"
+  },
+  "isVerified": false,
+  "isMonetized": false,
+  "subscribersCount": 1500,
+  "videosCount": 25,
+  "viewsCount": 50000,
+  "createdAt": "2024-01-15T00:00:00.000Z",
+  "updatedAt": "2024-01-16T00:00:00.000Z"
+}
+```
+
+---
+
 #### DELETE /channels/admin/:id
 Eliminar cualquier canal (Admin).
 
@@ -1006,7 +1082,7 @@ Authorization: Bearer <admin_token>
 | GET | `/channels/:id` | ❌ | - | Obtener canal por ID |
 | GET | `/channels/me/channel` | ✅ | user | Obtener mi canal |
 | POST | `/channels` | ✅ | user | Crear canal |
-| PUT | `/channels/:id` | ✅ | user | Actualizar canal propio |
+| PATCH | `/channels/:id` | ✅ | user | Actualizar canal propio |
 | DELETE | `/channels/:id` | ✅ | user | Eliminar canal propio |
 | POST | `/channels/:id/subscribe` | ✅ | user | Suscribirse a canal |
 | DELETE | `/channels/:id/subscribe` | ✅ | user | Cancelar suscripción |
@@ -1016,6 +1092,7 @@ Authorization: Bearer <admin_token>
 | GET | `/channels/admin/all` | ✅ | admin/mod | Listar todos los canales |
 | PATCH | `/channels/:id/verify` | ✅ | admin | Verificar canal |
 | PATCH | `/channels/:id/monetize` | ✅ | admin | Monetizar canal |
+| PATCH | `/channels/admin/:id` | ✅ | admin/superadmin | Actualizar cualquier canal |
 | DELETE | `/channels/admin/:id` | ✅ | admin | Eliminar cualquier canal |
 
 ---

@@ -4,7 +4,7 @@
  * Base URL: http://localhost:4000/api
  */
 
-import { ApiClient } from '@/lib/api/client';
+import { apiClient, ApiClient } from '@/lib/api/client';
 import { extractData, extractOptionalData } from '@/lib/api/helpers';
 import type {
   Video,
@@ -267,7 +267,7 @@ export const videoApi = {
    * PUT /videos/:id
    */
   async updateVideo(id: string, data: UpdateVideoDto): Promise<Video> {
-    const response = await videoApiClient.put<Video>(`/videos/${id}`, data);
+    const response = await videoApiClient.patch<Video>(`/videos/${id}`, data);
     return extractData(response);
   },
 
@@ -556,3 +556,6 @@ export const videoApi = {
 };
 
 export default videoApi;
+
+
+

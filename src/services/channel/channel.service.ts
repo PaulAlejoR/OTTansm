@@ -233,6 +233,16 @@ export const channelService = {
   },
 
   /**
+   * Actualizar canal (Admin, invalida caché)
+   */
+  async updateChannelAdmin(id: string, data: UpdateChannelDto): Promise<Channel> {
+    const channel = await channelApi.updateChannelAdmin(id, data);
+    // Invalidar caché del canal y listas relacionadas
+    cache.invalidatePattern(new RegExp(`^(id:${id}|slug:|channels:|admin:)`));
+    return channel;
+  },
+
+  /**
    * Verificar canal (Admin, invalida caché)
    */
   async verifyChannel(id: string, data: VerifyChannelDto): Promise<StatusChangeResponse> {

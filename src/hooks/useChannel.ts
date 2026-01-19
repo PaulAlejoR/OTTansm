@@ -282,6 +282,24 @@ export function useMonetizeChannel() {
 }
 
 /**
+ * Hook para actualizar cualquier canal (Admin)
+ */
+export function useUpdateChannelAdmin() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateChannelDto }) =>
+      channelService.updateChannelAdmin(id, data),
+    onSuccess: (_, variables) => {
+      // Invalidar caché del canal específico y listados de admin
+      queryClient.invalidateQueries({ queryKey: channelKeys.detail(variables.id) });
+      queryClient.invalidateQueries({ queryKey: channelKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: ['adminChannels'] });
+    },
+  });
+}
+
+/**
  * Hook para eliminar cualquier canal (Admin)
  */
 export function useDeleteChannelAdmin() {

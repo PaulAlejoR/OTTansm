@@ -39,7 +39,9 @@ export function FeaturedCard({
   slug,
   href,
 }: FeaturedCardProps) {
-  const linkHref = href || `/${type === 'movie' ? 'videos' : 'videos'}/${slug || id}`;
+  // Generar href seguro, evitando null/undefined
+  const identifier = slug || id;
+  const linkHref = href || (identifier ? `/videos/${identifier}` : '#');
 
   return (
     <Link href={linkHref} className="group relative">

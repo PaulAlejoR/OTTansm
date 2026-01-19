@@ -3,5 +3,5 @@
  */
 export * from './comment.api';
 export * from './comment.service';
-export * from './comment.mappers';
-export * from './comment.types';
+export { commentApi } from './comment.api';
+export { commentService } from './comment.service';

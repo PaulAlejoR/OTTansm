@@ -4,7 +4,7 @@
  * Base URL: http://localhost:4000/api
  */
 
-import { ApiClient } from '@/lib/api/client';
+import { apiClient, ApiClient } from '@/lib/api/client';
 import type {
   // Entities
   TranscodingJobEntity,
@@ -216,7 +216,7 @@ export const mediaProcessingApi = {
    * PUT /media-processing/pipelines/:id
    */
   async updatePipeline(id: string, data: UpdatePipelineDto): Promise<PipelineEntity> {
-    const response = await mediaProcessingApiClient.put<PipelineEntity>(
+    const response = await mediaProcessingApiClient.patch<PipelineEntity>(
       `/media-processing/pipelines/${id}`,
       data
     );
@@ -341,3 +341,5 @@ export const mediaProcessingApi = {
 };
 
 export default mediaProcessingApi;
+
+

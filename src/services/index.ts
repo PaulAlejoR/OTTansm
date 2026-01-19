@@ -86,3 +86,12 @@ export * from './content';
 
 // Transcoding services
 export * from './transcoding';
+
+// Payment services
+export * from './payment';
+// Billing services
+export * from './billing';
+// Email services
+export * from './email';
+// Chat services
+export * from './chat';

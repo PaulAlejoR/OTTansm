@@ -3,9 +3,10 @@
  */
 
 export type {
-  Comment,
+  IComment,
+  ICommentWithRelations,
   CreateCommentDto,
   UpdateCommentDto,
-} from './comment.api';
+} from '@/types/comment.types';
 
 export type { CommentDisplay } from './comment.mappers';

@@ -18,7 +18,6 @@ import type { Channel } from '@/types/channel.types';
 import { Plus, Edit2, Trash2 } from 'lucide-react';
 
 export default function AdminChannelsPage() {
-  const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [filterVerified, setFilterVerified] = useState<boolean | undefined>(undefined);
   const [filterMonetized, setFilterMonetized] = useState<boolean | undefined>(undefined);
@@ -29,8 +28,6 @@ export default function AdminChannelsPage() {
     isLoading: isLoadingChannels,
     error: channelsError,
   } = useAdminChannels({
-    page,
-    limit: 20,
     search: search || undefined,
     isVerified: filterVerified,
     isMonetized: filterMonetized,
@@ -343,29 +340,6 @@ export default function AdminChannelsPage() {
               </tbody>
             </table>
           </div>
-
-          {/* Pagination */}
-          {channelsData.meta && channelsData.meta.totalPages > 1 && (
-            <div className="mt-6 flex items-center justify-center gap-2">
-              <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                className="rounded-lg bg-gray-800 px-4 py-2 text-white transition-colors hover:bg-gray-700 disabled:opacity-50"
-              >
-                Anterior
-              </button>
-              <span className="text-gray-400">
-                Página {page} de {channelsData.meta.totalPages}
-              </span>
-              <button
-                onClick={() => setPage((p) => Math.min(channelsData.meta.totalPages, p + 1))}
-                disabled={page === channelsData.meta.totalPages}
-                className="rounded-lg bg-gray-800 px-4 py-2 text-white transition-colors hover:bg-gray-700 disabled:opacity-50"
-              >
-                Siguiente
-              </button>
-            </div>
-          )}
         </>
       )}
     </div>

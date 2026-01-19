@@ -150,11 +150,13 @@ export * from './download.types';
 // Recommendations & Discovery
 export * from './recommendation.types';
 
-// Social & Sharing
-export * from './social.types';
+// Social & Sharing - export as namespace to avoid conflicts
+import * as socialTypes from './social.types';
+export { socialTypes };
 
-// Re-export all entity types
-export * from './entities';
+// Re-export all entity types - export as namespace to avoid conflicts  
+import * as entityTypes from './entities';
+export { entityTypes };
 
 // Re-export all API types - excluir conflictos con auth.types
 export {
@@ -175,6 +177,135 @@ export {
 
 // Re-export all form types
 export * from './form';
+
+// Payment types
+export * from './payment.types';
+
+// Billing types
+export * from './billing.types';
+
+// Email types
+export * from './email.types';
+
+// Chat types
+export * from './chat.types';
+
+// Comment types - using named exports to avoid conflicts
+export type {
+  IComment,
+  ICommentWithRelations,
+  CommentStatus,
+  CommentSortBy,
+  // Note: ICommentReport, ReportQueryDto, ResolveReportDto conflict with reporting.types
+  CreateCommentDto,
+  UpdateCommentDto,
+  ReplyCommentDto,
+  CommentQueryDto,
+  RepliesQueryDto,
+  CommentReactionDto,
+  AdminUpdateCommentDto,
+  HighlightCommentDto,
+  ModerationActionDto,
+  BulkModerationDto,
+  PaginatedCommentsResponse,
+  ICommentStats,
+  IVideoCommentStats,
+  ReportCommentDto,
+  PaginatedReportsResponse,
+  PendingReportsCountResponse,
+} from './comment.types';
+
+// Re-export comment report types with aliases to avoid conflicts
+export type {
+  ICommentReport as ICommentReportType,
+  ReportQueryDto as CommentReportQueryDto,
+  ResolveReportDto as CommentResolveReportDto,
+} from './comment.types';
+
+// EPG types
+export * from './epg.types';
+
+// SMS types
+export * from './sms.types';
+
+// Ads types - exclude DeviceType (conflicts with auth.types and analytics.types) and AdType (conflicts with player.types)
+export {
+  AdStatus,
+  CampaignStatus,
+  AdSlotType,
+  type IAd,
+  type IAdImpression,
+  type IAdStats,
+  type IAdPreview,
+  type ICampaign,
+  type ICampaignStats,
+  type ICampaignBudget,
+  type IAdsOverview,
+  type IRealTimeMetrics,
+  type IAdTrends,
+  type IVideoAdAnalytics,
+  type IChannelAdAnalytics,
+  type IAdRevenue,
+  type ICreatorRevenue,
+  type IEstimatedRevenue,
+  type IAdvertiserSpend,
+  type IPayoutInfo,
+  type IAdDecisionResponse,
+  type IAudienceEstimate,
+  type ITargetingSuggestion,
+  type CreateAdDto,
+  type UpdateAdDto,
+  type UpdateAdStatusDto,
+  type BulkUpdateStatusDto,
+  type AdsQueryDto,
+  type CreateCampaignDto,
+  type UpdateCampaignDto,
+  type CampaignsQueryDto,
+  type RecordImpressionDto,
+  type RecordClickDto,
+  type RecordConversionDto,
+  type AdDecisionRequestDto,
+  type AnalyticsQueryDto,
+  type AudienceEstimateDto,
+  type AdsResponse,
+  type CampaignsResponse,
+} from './ads.types';
+
+// Re-export ads specific types with aliases
+export { AdType as AdsAdType, DeviceType as AdsDeviceType } from './ads.types';
+
+// Scheduler types - exclude ScheduleType (conflicts with schedule.types)
+export {
+  JobType,
+  JobStatus,
+  type ISchedulerJob,
+  type ISchedulerStatistics,
+  type IUpcomingJob,
+  type IJobExecutionResult,
+  type IJobExecutionHistory,
+  type CreateSchedulerJobDto,
+  type CreateOneTimeJobDto,
+  type CreateRecurringJobDto,
+  type CreateCronJobDto,
+  type UpdateSchedulerJobDto,
+  type RunJobNowDto,
+  type PauseJobDto,
+  type RescheduleJobDto,
+  type UpdatePayloadDto,
+  type BulkUpdateJobsDto,
+  type SchedulerJobQueryDto,
+  type ISchedulerJobsResponse,
+  type ISchedulerStatisticsResponse,
+  type ISchedulerJobResponse,
+  type IJobExecutionResponse,
+  type IJobExecutionHistoryResponse,
+} from './scheduler.types';
+
+// Re-export scheduler ScheduleType with alias
+export { ScheduleType as SchedulerScheduleType } from './scheduler.types';
+
+// Reporting types
+export * from './reporting.types';
 
 // Re-export UI types - excluir ThemeConfig que está en config.types
 export {

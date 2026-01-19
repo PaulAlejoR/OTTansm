@@ -41,7 +41,15 @@ export function VideoCard({
   const formattedDuration = video.duration ? videoService.formatDuration(video.duration) : null;
   const formattedViews = video.views ? videoService.formatViews(video.views) : null;
 
+  // Construir href seguro - usar slug si existe, sino id
+  const videoHref = video.slug ? `/videos/${video.slug}` : video.id ? `/videos/${video.id}` : '#';
+  const isValidLink = !!(video.slug || video.id);
+
   const handleClick = (e: React.MouseEvent) => {
+    if (!isValidLink) {
+      e.preventDefault();
+      return;
+    }
     if (onPlay) {
       e.preventDefault();
       onPlay(video);
@@ -51,7 +59,7 @@ export function VideoCard({
   if (variant === 'horizontal') {
     return (
       <Link
-        href={`/videos/${video.id}`}
+        href={videoHref}
         className={cn(
           'group flex gap-4 rounded-lg p-2 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800',
           className
@@ -93,7 +101,7 @@ export function VideoCard({
   if (variant === 'compact') {
     return (
       <Link
-        href={`/videos/${video.id}`}
+        href={videoHref}
         className={cn(
           'group flex gap-3 rounded-md p-1.5 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800',
           className
@@ -122,7 +130,7 @@ export function VideoCard({
   if (variant === 'featured') {
     return (
       <Link
-        href={`/videos/${video.id}`}
+        href={videoHref}
         className={cn(
           'group relative block aspect-video overflow-hidden rounded-xl bg-gray-200 dark:bg-gray-700',
           className
@@ -187,7 +195,7 @@ export function VideoCard({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <Link href={`/videos/${video.id}`} onClick={handleClick}>
+      <Link href={videoHref} onClick={handleClick}>
         {/* Thumbnail */}
         <div className="relative aspect-video overflow-hidden rounded-xl bg-gray-200 dark:bg-gray-700">
           <Image

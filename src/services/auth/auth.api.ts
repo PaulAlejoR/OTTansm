@@ -7,7 +7,7 @@
  * devuelve los datos directamente
  */
 
-import { ApiClient } from '@/lib/api/client';
+import { apiClient, ApiClient } from '@/lib/api/client';
 import type {
   RegisterDto,
   LoginDto,
@@ -242,3 +242,5 @@ export const authApi = {
 };
 
 export default authApi;
+
+
