@@ -4,8 +4,10 @@
  */
 
 import { authApi } from './auth.api';
+import { apiClient } from '@/lib/api/client';
 import { setCategoryAuthToken, removeCategoryAuthToken } from '@/services/category';
 import { setUserAuthToken, removeUserAuthToken } from '@/services/user';
+import { setAdminAuthToken, removeAdminAuthToken } from '@/services/admin';
 import type {
   RegisterDto,
   LoginDto,
@@ -179,8 +181,11 @@ export class AuthService {
       response.tokens.expiresIn
     );
     tokenStorage.saveUser(response.user);
+    apiClient.setAuthToken(response.tokens.accessToken);
     authApi.setAuthToken(response.tokens.accessToken);
+    setCategoryAuthToken(response.tokens.accessToken);
     setUserAuthToken(response.tokens.accessToken);
+    setAdminAuthToken(response.tokens.accessToken);
 
     return response;
   }
@@ -203,9 +208,11 @@ export class AuthService {
       response.tokens.expiresIn
     );
     tokenStorage.saveUser(response.user);
+    apiClient.setAuthToken(response.tokens.accessToken);
     authApi.setAuthToken(response.tokens.accessToken);
     setCategoryAuthToken(response.tokens.accessToken);
     setUserAuthToken(response.tokens.accessToken);
+    setAdminAuthToken(response.tokens.accessToken);
 
     return response;
   }
@@ -227,9 +234,11 @@ export class AuthService {
     } finally {
       // Limpiar datos locales siempre (esto es lo importante)
       tokenStorage.clear();
+      apiClient.removeAuthToken();
       authApi.removeAuthToken();
       removeCategoryAuthToken();
       removeUserAuthToken();
+      removeAdminAuthToken();
     }
   }
 
@@ -248,8 +257,11 @@ export class AuthService {
 
       // Actualizar tokens
       tokenStorage.saveTokens(tokens.accessToken, tokens.refreshToken, tokens.expiresIn);
+      apiClient.setAuthToken(tokens.accessToken);
       authApi.setAuthToken(tokens.accessToken);
       setCategoryAuthToken(tokens.accessToken);
+      setUserAuthToken(tokens.accessToken);
+      setAdminAuthToken(tokens.accessToken);
 
       return true;
     } catch (error) {
@@ -367,7 +379,14 @@ export class AuthService {
   initialize(): void {
     const token = tokenStorage.getAccessToken();
     if (token) {
+      console.log('[AuthService] Inicializando servicios con token existente');
+      apiClient.setAuthToken(token);
       authApi.setAuthToken(token);
+      setCategoryAuthToken(token);
+      setUserAuthToken(token);
+      setAdminAuthToken(token);
+    } else {
+      console.log('[AuthService] No hay token para inicializar');
     }
   }
 }

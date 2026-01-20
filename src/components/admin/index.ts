@@ -22,3 +22,6 @@ export type { AdminSubSidebarProps, SubMenuItem } from './AdminSubSidebar';
 
 export { AdminDualSidebar } from './AdminDualSidebar';
 export type { AdminDualSidebarProps, DualSidebarSection } from './AdminDualSidebar';
+
+// Global Layout alternativo para admin
+export { default as AdminGlobalLayout } from './AdminGlobalLayout';

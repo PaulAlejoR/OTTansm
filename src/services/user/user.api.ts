@@ -49,11 +49,17 @@ const userApiClient = new ApiClient(
 function ensureUserAuthToken(): void {
   if (typeof window !== 'undefined') {
     const token = localStorage.getItem('accessToken');
+    console.log('[UserAPI] Verificando token:', {
+      hasToken: !!token,
+      tokenPreview: token ? token.substring(0, 30) + '...' : 'NONE',
+      allKeys: Object.keys(localStorage),
+    });
     if (token) {
       userApiClient.setAuthToken(token);
-      console.log('[UserAPI] Token configurado:', token.substring(0, 20) + '...');
+      console.log('[UserAPI] Token configurado correctamente');
     } else {
-      console.warn('[UserAPI] No se encontró token en localStorage');
+      console.error('[UserAPI] ❌ No se encontró token en localStorage - petición fallará con 401');
+      console.log('[UserAPI] localStorage keys disponibles:', Object.keys(localStorage));
     }
   } else {
     console.warn('[UserAPI] ensureUserAuthToken llamado en servidor (SSR)');

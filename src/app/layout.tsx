@@ -5,12 +5,16 @@ import './globals.css';
 import Header from '@/components/layout/Header/Header';
 import Footer from '@/components/layout/Footer';
 import { AppProviders } from '@/providers';
+import { usePathname } from 'next/navigation';
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const pathname = usePathname();
+  const isAdminRoute = pathname?.includes('/admin') || false;
+
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
@@ -19,9 +23,9 @@ export default function RootLayout({
       </head>
       <body className="flex min-h-screen flex-col bg-black text-white antialiased">
         <AppProviders>
-          <Header />
+          {!isAdminRoute && <Header />}
           <main className="flex-1">{children}</main>
-          <Footer />
+          {!isAdminRoute && <Footer />}
         </AppProviders>
       </body>
     </html>
