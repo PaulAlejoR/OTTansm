@@ -185,14 +185,14 @@ export default function NavMenu({ pageTitle, onMenuClick }: NavMenuProps) {
             <NotificationBell />
 
             {/* User Menu Component */}
-            {isAuthenticathandleLd && user ? (
+            {isAuthenticated && user ? (
               <UserMenu 
                 userName={getUserFullName()}
                 userEmail={user.email}
                 userRole={user.role}
                 userInitials={getUserInitials()}
                 userAvatar={user.avatarUrl || undefined}
-                onLogout={logout}
+                onLogout={handleLogout}
               />
             ) : (
               <UserMenu 
