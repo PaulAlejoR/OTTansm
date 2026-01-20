@@ -6,6 +6,7 @@ import MessagesMenu from '@/components/shared/Messages/MessagesMenu';
 import Image from 'next/image';
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { useRouter } from 'next/navigation';
 
 const THEME = {
   primary: '#6366f1',
@@ -21,6 +22,13 @@ interface NavMenuProps {
 export default function NavMenu({ pageTitle, onMenuClick }: NavMenuProps) {
   const [logoError, setLogoError] = useState(false);
   const { user, isAuthenticated, logout } = useAuth();
+  const router = useRouter();
+
+  // Manejar logout con redirección
+  const handleLogout = async () => {
+    await logout();
+    router.push('/');
+  };
 
   // Obtener nombre completo del usuario
   const getUserFullName = () => {
@@ -177,7 +185,7 @@ export default function NavMenu({ pageTitle, onMenuClick }: NavMenuProps) {
             <NotificationBell />
 
             {/* User Menu Component */}
-            {isAuthenticated && user ? (
+            {isAuthenticathandleLd && user ? (
               <UserMenu 
                 userName={getUserFullName()}
                 userEmail={user.email}
