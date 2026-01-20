@@ -13,21 +13,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     // Esperar a que termine de cargar la sesión
     if (isLoading) return;
 
-    // Si no está autenticado, redirigir a la página principal
+    // Si no está autenticado, redirigir inmediatamente a la página principal
     if (!isAuthenticated) {
-      router.push('/');
+      router.replace('/');
       return;
     }
 
     // Si está autenticado pero no tiene rol de admin, redirigir a la página principal
     if (user && user.role !== 'admin') {
-      router.push('/');
+      router.replace('/');
       return;
     }
   }, [isAuthenticated, user, isLoading, router]);
 
-  // Mostrar loader mientras se valida la sesión
-  if (isLoading) {
+  // Mostrar loader mientras se valida la sesión o si no está autenticado
+  if (isLoading || !isAuthenticated || !user || user.role !== 'admin') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
@@ -36,11 +36,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
       </div>
     );
-  }
-
-  // Si no está autenticado o no es admin, no renderizar nada (ya se está redirigiendo)
-  if (!isAuthenticated || !user || user.role !== 'admin') {
-    return null;
   }
 
   return (
