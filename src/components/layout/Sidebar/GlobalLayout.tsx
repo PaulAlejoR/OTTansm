@@ -3,9 +3,10 @@
 import MainSidebar from '@/components/layout/Sidebar/MainSidebar';
 import SecondarySidebar from '@/components/layout/Sidebar/SecondarySidebar';
 import NavMenu from '@/components/layout/Sidebar/NavMenu';
-import { usePathname } from 'next/navigation';
-import { useState, ReactNode, useMemo } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useState, ReactNode, useMemo, useEffect } from 'react';
 import { navigationConfig, getCategoryName } from '@/data/navigationConfig';
+import { useAuth } from '@/hooks/useAuth';
 
 // Función para obtener el título de la página según la ruta
 const getPageTitle = (pathname: string): string => {
@@ -204,11 +205,20 @@ interface GlobalLayoutProps {
 
 export default function GlobalLayout({ children }: GlobalLayoutProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const pageTitle = getPageTitle(pathname);
+  const { isAuthenticated, isLoading } = useAuth();
   
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [manuallySelectedCategory, setManuallySelectedCategory] = useState<string | null>(null);
   const [closedAtPathname, setClosedAtPathname] = useState<string | null>(null);
+
+  // Redirigir a la página de inicio cuando se cierra la sesión
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      router.push('/');
+    }
+  }, [isAuthenticated, isLoading, router]);
 
   // Derivar si el sidebar debe estar cerrado basándose en el pathname
   const isSidebarManuallyClosed = useMemo(() => {
