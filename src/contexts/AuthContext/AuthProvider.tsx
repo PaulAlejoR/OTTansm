@@ -82,6 +82,30 @@ export function AuthProvider({ children, onLogin, onLogout, onAuthError }: AuthP
   }, []);
 
   /**
+   * Escuchar cambios en el storage (logout en otra pestaña)
+   */
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      // Si se borró el token, significa que se cerró sesión
+      if (e.key === 'accessToken' && !e.newValue && e.oldValue) {
+        setState({
+          user: null,
+          isAuthenticated: false,
+          isLoading: false,
+          isInitialized: true,
+          error: null,
+        });
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
+
+  /**
    * Login
    */
   const login = useCallback(

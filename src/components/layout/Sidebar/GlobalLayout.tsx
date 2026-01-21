@@ -6,7 +6,7 @@ import NavMenu from '@/components/layout/Sidebar/NavMenu';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, ReactNode, useMemo, useEffect } from 'react';
 import { navigationConfig, getCategoryName } from '@/data/navigationConfig';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthContext } from '@/contexts/AuthContext';
 
 // Función para obtener el título de la página según la ruta
 const getPageTitle = (pathname: string): string => {
@@ -207,7 +207,7 @@ export default function GlobalLayout({ children }: GlobalLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
   const pageTitle = getPageTitle(pathname);
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading } = useAuthContext();
   
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [manuallySelectedCategory, setManuallySelectedCategory] = useState<string | null>(null);

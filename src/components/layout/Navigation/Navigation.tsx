@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { categoryService } from '@/services/category';
 import type { CategorySummary } from '@/types/category.types';
@@ -207,6 +208,7 @@ export default function Navigation() {
   const adminRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
+  const router = useRouter();
   const { isAuthenticated, user, logout, isLoading } = useAuthContext();
 
   // Cargar categorías desde la API
@@ -941,8 +943,16 @@ export default function Navigation() {
                     <div style={{ paddingTop: '12px' }}>
                       <button
                         onClick={async () => {
-                          await logout();
-                          setShowUserMenu(false);
+                          try {
+                            await logout();
+                            setShowUserMenu(false);
+                            // Forzar recarga de la página para asegurar que se limpie todo el estado
+                            window.location.href = '/';
+                          } catch (error) {
+                            console.error('Error al cerrar sesión:', error);
+                            // Redirigir de todos modos para limpiar el estado
+                            window.location.href = '/';
+                          }
                         }}
                         disabled={isLoading}
                         style={{

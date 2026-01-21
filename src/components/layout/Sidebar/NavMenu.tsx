@@ -5,7 +5,7 @@ import UserMenu from '@/components/shared/User/UserMenu';
 import MessagesMenu from '@/components/shared/Messages/MessagesMenu';
 import Image from 'next/image';
 import { useState } from 'react';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuthContext } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 
 const THEME = {
@@ -21,13 +21,20 @@ interface NavMenuProps {
 
 export default function NavMenu({ pageTitle, onMenuClick }: NavMenuProps) {
   const [logoError, setLogoError] = useState(false);
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuthContext();
   const router = useRouter();
 
   // Manejar logout con redirección
   const handleLogout = async () => {
-    await logout();
-    router.push('/');
+    try {
+      await logout();
+      // Forzar recarga de la página para asegurar que se limpie todo el estado
+      window.location.href = '/';
+    } catch (error) {
+      console.error('Error al cerrar sesión:', error);
+      // Redirigir de todos modos para limpiar el estado
+      window.location.href = '/';
+    }
   };
 
   // Obtener nombre completo del usuario
