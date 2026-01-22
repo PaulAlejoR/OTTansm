@@ -7,7 +7,6 @@ jobs:
   deploy-preview:
     name: Deploy Preview to Vercel
     runs-on: ubuntu-latest
-    if: ${{ secrets.VERCEL_TOKEN != '' }}
     environment:
       name: preview
       url: ${{ steps.deploy.outputs.url }}
