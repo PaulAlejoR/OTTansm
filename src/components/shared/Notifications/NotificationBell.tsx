@@ -78,10 +78,10 @@ export default function NotificationBell({ notifications = demoNotifications }: 
 
   const getTypeColor = (type: Notification['type']) => {
     switch (type) {
-      case 'success': return 'bg-green-100 text-green-600';
-      case 'warning': return 'bg-yellow-100 text-yellow-600';
-      case 'error': return 'bg-red-100 text-red-600';
-      default: return 'bg-blue-100 text-blue-600';
+      case 'success': return 'bg-green-900/50 text-green-400';
+      case 'warning': return 'bg-yellow-900/50 text-yellow-400';
+      case 'error': return 'bg-red-900/50 text-red-400';
+      default: return 'bg-blue-900/50 text-blue-400';
     }
   };
 
@@ -92,11 +92,11 @@ export default function NotificationBell({ notifications = demoNotifications }: 
         onClick={() => setIsOpen(!isOpen)}
         className="relative p-2 rounded-lg transition-colors flex-shrink-0"
         style={{ 
-          backgroundColor: THEME.light,
+          backgroundColor: '#1f2937',
           color: THEME.primary 
         }}
-        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = THEME.hover}
-        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = THEME.light}
+        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#374151'}
+        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#1f2937'}
         aria-label={`Notificaciones${unreadCount > 0 ? ` (${unreadCount} sin leer)` : ''}`}
       >
         <BellIcon className="h-5 w-5" />
@@ -109,16 +109,16 @@ export default function NotificationBell({ notifications = demoNotifications }: 
 
       {/* Dropdown */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-200 z-50 overflow-hidden">
+        <div className="absolute right-0 mt-2 w-80 bg-gray-900 rounded-xl shadow-xl border border-gray-700 z-50 overflow-hidden">
           {/* Header */}
-          <div className="px-4 py-3 border-b border-gray-100">
+          <div className="px-4 py-3 border-b border-gray-700">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900">Notificaciones</h3>
+              <h3 className="font-semibold text-white">Notificaciones</h3>
               {unreadCount > 0 && (
                 <span 
                   className="text-xs font-medium px-2 py-1 rounded-full"
                   style={{ 
-                    backgroundColor: THEME.light,
+                    backgroundColor: '#1f2937',
                     color: THEME.primary 
                   }}
                 >
@@ -131,7 +131,7 @@ export default function NotificationBell({ notifications = demoNotifications }: 
           {/* Notifications List */}
           <div className="max-h-80 overflow-y-auto">
             {notifications.length === 0 ? (
-              <div className="px-4 py-8 text-center text-gray-500">
+              <div className="px-4 py-8 text-center text-gray-400">
                 <BellIcon className="h-8 w-8 mx-auto mb-2 opacity-50" />
                 <p className="text-sm">No hay notificaciones</p>
               </div>
@@ -139,8 +139,8 @@ export default function NotificationBell({ notifications = demoNotifications }: 
               notifications.map((notification) => (
                 <div
                   key={notification.id}
-                  className={`px-4 py-3 border-b border-gray-50 hover:bg-gray-50 transition-colors cursor-pointer ${
-                    !notification.read ? 'bg-blue-50/30' : ''
+                  className={`px-4 py-3 border-b border-gray-800 hover:bg-gray-800 transition-colors cursor-pointer ${
+                    !notification.read ? 'bg-gray-800/50' : ''
                   }`}
                 >
                   <div className="flex gap-3">
@@ -149,17 +149,17 @@ export default function NotificationBell({ notifications = demoNotifications }: 
                     }`} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
-                        <p className={`text-sm font-medium ${!notification.read ? 'text-gray-900' : 'text-gray-700'}`}>
+                        <p className={`text-sm font-medium ${!notification.read ? 'text-white' : 'text-gray-300'}`}>
                           {notification.title}
                         </p>
                         <span className={`text-xs px-1.5 py-0.5 rounded ${getTypeColor(notification.type)}`}>
                           {notification.type}
                         </span>
                       </div>
-                      <p className="text-xs text-gray-600 mt-0.5 line-clamp-2">
+                      <p className="text-xs text-gray-400 mt-0.5 line-clamp-2">
                         {notification.message}
                       </p>
-                      <p className="text-xs text-gray-400 mt-1">
+                      <p className="text-xs text-gray-500 mt-1">
                         {notification.time}
                       </p>
                     </div>
@@ -170,11 +170,11 @@ export default function NotificationBell({ notifications = demoNotifications }: 
           </div>
 
           {/* Footer */}
-          <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
+          <div className="px-4 py-3 border-t border-gray-700 bg-gray-800">
             <button
               className="w-full text-sm font-medium text-center py-1.5 rounded-lg transition-colors"
               style={{ color: THEME.primary }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = THEME.light}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#374151'}
               onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
             >
               Ver todas las notificaciones

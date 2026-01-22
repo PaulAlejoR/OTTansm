@@ -81,9 +81,9 @@ export default function UserMenu({
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-2 p-1.5 rounded-lg transition-colors"
         style={{ 
-          backgroundColor: isOpen ? THEME.light : 'transparent',
+          backgroundColor: isOpen ? '#1f2937' : 'transparent',
         }}
-        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = THEME.light}
+        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1f2937'}
         onMouseLeave={(e) => {
           if (!isOpen) e.currentTarget.style.backgroundColor = 'transparent';
         }}
@@ -106,10 +106,10 @@ export default function UserMenu({
         
         {/* Name (hidden on mobile) */}
         <div className="hidden md:block text-left">
-          <p className="text-sm font-medium text-gray-900 truncate max-w-[120px]">
+          <p className="text-sm font-medium text-white truncate max-w-[120px]">
             {userName}
           </p>
-          <p className="text-xs text-gray-500 truncate max-w-[120px]">
+          <p className="text-xs text-gray-400 truncate max-w-[120px]">
             {userRole}
           </p>
         </div>
@@ -127,9 +127,9 @@ export default function UserMenu({
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-gray-200 z-50 overflow-hidden">
+        <div className="absolute right-0 mt-2 w-64 bg-gray-900 rounded-xl shadow-xl border border-gray-700 z-50 overflow-hidden">
           {/* User Info Header */}
-          <div className="px-4 py-3 border-b border-gray-100 bg-gray-50">
+          <div className="px-4 py-3 border-b border-gray-700 bg-gray-800">
             <div className="flex items-center gap-3">
               {userAvatar ? (
                 <img 
@@ -146,10 +146,10 @@ export default function UserMenu({
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-gray-900 truncate">
+                <p className="text-sm font-semibold text-white truncate">
                   {userName}
                 </p>
-                <p className="text-xs text-gray-500 truncate">
+                <p className="text-xs text-gray-400 truncate">
                   {userEmail}
                 </p>
               </div>
@@ -164,7 +164,7 @@ export default function UserMenu({
                 <Link
                   key={index}
                   href={item.href}
-                  className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-300 hover:bg-gray-800 transition-colors"
                   onClick={() => setIsOpen(false)}
                 >
                   <Icon className="h-5 w-5 text-gray-400" />
@@ -175,9 +175,9 @@ export default function UserMenu({
           </div>
 
           {/* Logout */}
-          <div className="border-t border-gray-100 py-2">
+          <div className="border-t border-gray-700 py-2">
             <button
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-400 hover:bg-gray-800 transition-colors"
               onClick={() => {
                 setIsOpen(false);
                 onLogout?.();

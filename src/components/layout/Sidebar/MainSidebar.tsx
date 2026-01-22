@@ -137,7 +137,7 @@ export default function MainSidebar({
   onClose,
 }: MainSidebarProps) {
   return (
-    <aside className="h-full w-20 bg-white border-r border-gray-200 flex flex-col shadow-sm overflow-hidden">
+    <aside className="h-full w-20 bg-black border-r border-gray-800 flex flex-col shadow-sm overflow-hidden">
       {/* Navigation Icons */}
       <nav className="flex-1 py-4">
         <ul className="space-y-2 px-2">
@@ -152,7 +152,7 @@ export default function MainSidebar({
                   className={`group relative w-full p-3 rounded-xl transition-all duration-200 flex items-center justify-center ${
                     isActive 
                       ? 'text-white shadow-md' 
-                      : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                      : 'text-gray-400 hover:bg-gray-900 hover:text-white'
                   }`}
                   style={isActive ? {
                     backgroundColor: THEME.primary,

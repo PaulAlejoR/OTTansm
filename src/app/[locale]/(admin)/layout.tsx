@@ -29,10 +29,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // Mostrar loader mientras se valida la sesión o si no está autenticado
   if (isLoading || !isAuthenticated || !user || user.role !== 'admin') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-black">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-          <p className="mt-4 text-gray-600">Verificando permisos...</p>
+          <p className="mt-4 text-gray-400">Verificando permisos...</p>
         </div>
       </div>
     );

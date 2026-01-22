@@ -66,10 +66,10 @@ export default function SecondarySidebar({
   };
 
   return (
-    <aside className="h-full w-64 bg-white border-r border-gray-200 flex flex-col shadow-sm">
+    <aside className="h-full w-64 bg-black border-r border-gray-800 flex flex-col shadow-sm">
       {/* Header */}
-      <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200">
-        <h2 className="text-base font-semibold text-gray-900 truncate">
+      <div className="h-16 flex items-center justify-between px-4 border-b border-gray-800">
+        <h2 className="text-base font-semibold text-white truncate">
           {categoryName}
         </h2>
         <button
@@ -77,7 +77,7 @@ export default function SecondarySidebar({
             e.stopPropagation();
             onClose();
           }}
-          className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors"
+          className="p-1.5 rounded-lg hover:bg-gray-900 text-gray-400 hover:text-white transition-colors"
           aria-label="Cerrar panel"
           type="button"
         >
@@ -91,7 +91,7 @@ export default function SecondarySidebar({
           <div key={sectionIndex} className="mb-6">
             {/* Section Title */}
             {section.title && (
-              <h3 className="px-4 mb-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              <h3 className="px-4 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">
                 {section.title}
               </h3>
             )}
@@ -109,7 +109,7 @@ export default function SecondarySidebar({
                       className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 relative ${
                         active 
                           ? 'text-white shadow-sm' 
-                          : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                          : 'text-gray-300 hover:bg-gray-900 hover:text-white'
                       }`}
                       style={active ? {
                         backgroundColor: THEME.primary,

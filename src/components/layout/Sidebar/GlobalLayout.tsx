@@ -266,9 +266,9 @@ export default function GlobalLayout({ children }: GlobalLayoutProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-black">
       {/* ==================== TOP NAVIGATION - FIXED FULL WIDTH ==================== */}
-      <div className="fixed top-0 left-0 right-0 h-16 z-50 bg-white border-b border-gray-200">
+      <div className="fixed top-0 left-0 right-0 h-16 z-50 bg-black border-b border-gray-800">
         <NavMenu
           pageTitle={pageTitle}
           onMenuClick={() => setIsMobileSidebarOpen(true)}
@@ -336,9 +336,9 @@ export default function GlobalLayout({ children }: GlobalLayoutProps) {
         )}
 
         {/* ==================== MAIN CONTENT AREA ==================== */}
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 bg-black">
           {/* Page Content */}
-          <main className="p-4 sm:p-6 lg:p-8">
+          <main className="p-4 sm:p-6 lg:p-8 bg-black">
             <div className={selectedCategory ? "max-w-7xl mx-auto" : ""}>
               {children}
             </div>
