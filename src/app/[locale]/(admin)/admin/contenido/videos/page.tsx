@@ -1,7 +1,19 @@
 'use client';
 
 import Link from 'next/link';
-import { Plus, Search, Video, Eye, Clock, Edit, Trash2, BarChart3, AlertCircle, Loader2 } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  Video,
+  Eye,
+  Clock,
+  Edit,
+  Trash2,
+  BarChart3,
+  AlertCircle,
+  Loader2,
+  Upload,
+} from 'lucide-react';
 import { useState } from 'react';
 import Image from 'next/image';
 import { useVideos } from '@/hooks/useVideo';
@@ -15,7 +27,12 @@ export default function VideosPage() {
   const [filterStatus, setFilterStatus] = useState<'todos' | VideoStatus>('todos');
 
   // Obtener videos del backend
-  const { data: videosResponse, isLoading, error, refetch } = useVideos({
+  const {
+    data: videosResponse,
+    isLoading,
+    error,
+    refetch,
+  } = useVideos({
     limit: 100,
     sortBy: 'createdAt',
     sortOrder: 'desc',
@@ -26,7 +43,7 @@ export default function VideosPage() {
   const videos = videosResponse?.data || [];
 
   // Filtrar videos
-  const filteredVideos = videos.filter(video => {
+  const filteredVideos = videos.filter((video) => {
     const matchesSearch = video.title.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesFilter = filterStatus === 'todos' || video.status === filterStatus;
     return matchesSearch && matchesFilter;
@@ -93,21 +110,21 @@ export default function VideosPage() {
           href="/admin/contenido/videos/nuevo"
           className="flex items-center gap-2 rounded-lg bg-purple-600 px-4 py-2 font-medium text-white transition-colors hover:bg-purple-500"
         >
-          <Plus className="h-5 w-5" />
+          <Upload className="h-5 w-5" />
           Subir Video
         </Link>
       </div>
 
       {/* Filters */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-500" />
+        <div className="relative max-w-md flex-1">
+          <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-zinc-500" />
           <input
             type="text"
             placeholder="Buscar videos..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800/50 py-2 pl-10 pr-4 text-white placeholder-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-800/50 py-2 pr-4 pl-10 text-white placeholder-zinc-500 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none"
           />
         </div>
         <div className="flex gap-2">
@@ -129,7 +146,7 @@ export default function VideosPage() {
                 : 'bg-zinc-800 text-zinc-400 hover:text-white'
             }`}
           >
-            Publicados ({videos.filter(v => v.status === VideoStatus.PUBLISHED).length})
+            Publicados ({videos.filter((v) => v.status === VideoStatus.PUBLISHED).length})
           </button>
           <button
             onClick={() => setFilterStatus(VideoStatus.DRAFT)}
@@ -139,7 +156,7 @@ export default function VideosPage() {
                 : 'bg-zinc-800 text-zinc-400 hover:text-white'
             }`}
           >
-            Borradores ({videos.filter(v => v.status === VideoStatus.DRAFT).length})
+            Borradores ({videos.filter((v) => v.status === VideoStatus.DRAFT).length})
           </button>
         </div>
       </div>
@@ -153,11 +170,11 @@ export default function VideosPage() {
 
       {/* Videos Grid */}
       {!isLoading && (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-5">
           {filteredVideos.map((video) => (
             <div
               key={video.id}
-              className="group rounded-xl border border-zinc-800 bg-zinc-900/50 overflow-hidden transition-all hover:border-zinc-700"
+              className="group overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/50 transition-all hover:border-zinc-700"
             >
               {/* Thumbnail */}
               <div className="relative aspect-video bg-zinc-800">
@@ -174,16 +191,16 @@ export default function VideosPage() {
                   </div>
                 )}
                 {video.duration > 0 && (
-                  <div className="absolute bottom-2 right-2 rounded bg-black/80 px-2 py-1 text-xs font-medium text-white">
+                  <div className="absolute right-2 bottom-2 rounded bg-black/80 px-2 py-1 text-xs font-medium text-white">
                     {formatDuration(video.duration)}
                   </div>
                 )}
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
+                <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20" />
               </div>
 
               {/* Content */}
               <div className="p-4">
-                <h3 className="font-semibold text-white line-clamp-2 group-hover:text-purple-400 transition-colors">
+                <h3 className="line-clamp-2 font-semibold text-white transition-colors group-hover:text-purple-400">
                   {video.title}
                 </h3>
                 <div className="mt-2 flex items-center gap-2 text-sm text-zinc-400">
@@ -193,13 +210,12 @@ export default function VideosPage() {
                   </span>
                   <span>•</span>
                   <span>
-                    {video.createdAt && !isNaN(new Date(video.createdAt).getTime()) 
-                      ? formatDistanceToNow(new Date(video.createdAt), { 
-                          addSuffix: true, 
-                          locale: es 
+                    {video.createdAt && !isNaN(new Date(video.createdAt).getTime())
+                      ? formatDistanceToNow(new Date(video.createdAt), {
+                          addSuffix: true,
+                          locale: es,
                         })
-                      : 'Fecha no disponible'
-                    }
+                      : 'Fecha no disponible'}
                   </span>
                 </div>
                 <div className="mt-3 flex items-center justify-between">
@@ -208,10 +224,10 @@ export default function VideosPage() {
                       video.status === VideoStatus.PUBLISHED
                         ? 'bg-green-500/20 text-green-400'
                         : video.status === VideoStatus.DRAFT
-                        ? 'bg-yellow-500/20 text-yellow-400'
-                        : video.status === VideoStatus.SCHEDULED
-                        ? 'bg-blue-500/20 text-blue-400'
-                        : 'bg-gray-500/20 text-gray-400'
+                          ? 'bg-yellow-500/20 text-yellow-400'
+                          : video.status === VideoStatus.SCHEDULED
+                            ? 'bg-blue-500/20 text-blue-400'
+                            : 'bg-gray-500/20 text-gray-400'
                     }`}
                   >
                     {video.status === VideoStatus.PUBLISHED && 'Publicado'}
@@ -223,14 +239,14 @@ export default function VideosPage() {
                   <div className="flex gap-1">
                     <Link
                       href={`/admin/contenido/videos/${video.id}/editar`}
-                      className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors"
+                      className="rounded-lg p-2 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
                       title="Editar"
                     >
                       <Edit className="h-4 w-4" />
                     </Link>
                     <Link
                       href={`/admin/contenido/videos/${video.id}/estadisticas`}
-                      className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors"
+                      className="rounded-lg p-2 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
                       title="Estadísticas"
                     >
                       <BarChart3 className="h-4 w-4" />
@@ -238,7 +254,7 @@ export default function VideosPage() {
                     <button
                       onClick={() => handleDelete(video.id, video.title)}
                       disabled={deleteVideoMutation.isPending}
-                      className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-800 hover:text-red-400 transition-colors disabled:opacity-50"
+                      className="rounded-lg p-2 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-red-400 disabled:opacity-50"
                       title="Eliminar"
                     >
                       <Trash2 className="h-4 w-4" />
