@@ -18,6 +18,7 @@ import {
 } from '@/hooks/useCategory';
 import { CategoryTree, CategoryGrid } from '@/components/features/category';
 import type { Category, CreateCategoryDto } from '@/types/category.types';
+import { BadgePlus, Video } from 'lucide-react';
 
 export default function AdminCategoriesPage() {
   const [view, setView] = useState<'grid' | 'tree'>('tree');
@@ -25,7 +26,11 @@ export default function AdminCategoriesPage() {
   const [showCreateModal, setShowCreateModal] = useState(false);
 
   // Queries
-  const { data: categories, isLoading: isLoadingCategories, error: categoriesError } = useAdminCategories();
+  const {
+    data: categories,
+    isLoading: isLoadingCategories,
+    error: categoriesError,
+  } = useAdminCategories();
   const { data: tree = [], isLoading: isLoadingTree } = useCategoryTree();
   const { data: stats, isLoading: isLoadingStats } = useCategoryStats();
 
@@ -91,9 +96,10 @@ export default function AdminCategoriesPage() {
 
           <Link
             href="/admin/contenido/categorias/crear"
-            className="bg-primary-600 hover:bg-primary-700 rounded-lg px-4 py-2 text-white transition-colors"
+            className="hover:bg-primary-700 flex items-center gap-2 rounded-lg bg-indigo-500 px-3 py-2 text-white transition-colors"
           >
-            + Nueva Categoría
+            <BadgePlus className="w-5 text-white" />
+            Nueva Categoría
           </Link>
         </div>
       </header>
@@ -106,7 +112,7 @@ export default function AdminCategoriesPage() {
             {isLoadingStats ? (
               <span className="inline-block h-7 w-12 animate-pulse rounded bg-gray-700" />
             ) : (
-              stats?.total ?? 0
+              (stats?.total ?? 0)
             )}
           </p>
         </div>
@@ -116,7 +122,7 @@ export default function AdminCategoriesPage() {
             {isLoadingStats ? (
               <span className="inline-block h-7 w-12 animate-pulse rounded bg-gray-700" />
             ) : (
-              stats?.active ?? 0
+              (stats?.active ?? 0)
             )}
           </p>
         </div>
@@ -126,7 +132,7 @@ export default function AdminCategoriesPage() {
             {isLoadingStats ? (
               <span className="inline-block h-7 w-12 animate-pulse rounded bg-gray-700" />
             ) : (
-              stats?.inactive ?? 0
+              (stats?.inactive ?? 0)
             )}
           </p>
         </div>
@@ -136,7 +142,7 @@ export default function AdminCategoriesPage() {
             {isLoadingStats ? (
               <span className="inline-block h-7 w-12 animate-pulse rounded bg-gray-700" />
             ) : (
-              stats?.withVideos ?? 0
+              (stats?.withVideos ?? 0)
             )}
           </p>
         </div>
@@ -188,7 +194,7 @@ export default function AdminCategoriesPage() {
             categories && (
               <CategoryGrid
                 categories={categories.data}
-                columns={4}
+                columns={5}
                 showCount={true}
                 showIcon={true}
                 onCategoryClick={(cat) => setSelectedCategory(cat as Category)}
