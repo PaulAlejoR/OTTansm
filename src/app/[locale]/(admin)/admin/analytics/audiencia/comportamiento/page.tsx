@@ -462,7 +462,7 @@ export default function ComportamientoPage() {
                     borderRadius: '8px',
                   }}
                   itemStyle={{ color: '#fff' }}
-                  formatter={(value: number | string) => `${value}%`}
+                  formatter={(value) => `${value}%`}
                 />
               </PieChart>
             </ResponsiveContainer>

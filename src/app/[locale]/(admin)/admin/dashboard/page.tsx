@@ -315,7 +315,7 @@ export default function DashboardPage() {
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
-                tickFormatter={(value) => `$${value}`}
+                tickFormatter={(value: number) => `$${value}`}
               />
               <Tooltip content={<CustomTooltip />} />
               <Area
