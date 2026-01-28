@@ -1,7 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import { List, Plus, Edit, Trash2, Play, Eye, EyeOff, Loader2, Search, RefreshCw } from 'lucide-react';
+import {
+  List,
+  Plus,
+  Edit,
+  Trash2,
+  Play,
+  Eye,
+  EyeOff,
+  Loader2,
+  Search,
+  RefreshCw,
+  ListVideo,
+  Globe,
+  Video,
+} from 'lucide-react';
 import Link from 'next/link';
 import {
   usePlaylists,
@@ -63,10 +77,11 @@ export default function PlaylistsPage() {
   };
 
   const handleToggleVisibility = async (id: string, currentVisibility: PlaylistVisibility) => {
-    const newVisibility = currentVisibility === PlaylistVisibility.PUBLIC
-      ? PlaylistVisibility.PRIVATE
-      : PlaylistVisibility.PUBLIC;
-    
+    const newVisibility =
+      currentVisibility === PlaylistVisibility.PUBLIC
+        ? PlaylistVisibility.PRIVATE
+        : PlaylistVisibility.PUBLIC;
+
     try {
       await visibilityMutation.mutateAsync({ id, data: { visibility: newVisibility } });
     } catch (error) {
@@ -92,30 +107,57 @@ export default function PlaylistsPage() {
 
       {/* Stats */}
       <div className="grid gap-4 md:grid-cols-4">
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
-          <p className="text-sm text-zinc-400">Total Playlists</p>
-          <p className="mt-2 text-2xl font-bold text-white">{stats?.totalPlaylists || 0}</p>
+        <div className="grid grid-cols-2 items-center rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+          <div>
+            <p className="text-sm text-zinc-400">Total Playlists</p>
+            <p className="mt-2 text-2xl font-bold text-white">{stats?.totalPlaylists || 0}</p>
+          </div>
+          <div className="flex justify-end">
+            <ListVideo className="h-10 w-10" />
+          </div>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
-          <p className="text-sm text-zinc-400">Videos en Playlists</p>
-          <p className="mt-2 text-2xl font-bold text-white">{stats?.totalVideosInPlaylists || 0}</p>
+
+        <div className="grid grid-cols-2 items-center rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+          <div>
+            <p className="text-sm text-zinc-400">Videos en Playlists</p>
+            <p className="mt-2 text-2xl font-bold text-white">
+              {stats?.totalVideosInPlaylists || 0}
+            </p>
+          </div>
+          <div className="flex justify-end">
+            <Video className="h-10 w-10 text-red-700" />
+          </div>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
-          <p className="text-sm text-zinc-400">Públicas</p>
-          <p className="mt-2 text-2xl font-bold text-green-400">{stats?.publicPlaylists || 0}</p>
+
+        <div className="grid grid-cols-2 items-center rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+          <div>
+            <p className="text-sm text-zinc-400">Públicas</p>
+            <p className="mt-2 text-2xl font-bold text-green-400">{stats?.publicPlaylists || 0}</p>
+          </div>
+          <div className="flex justify-end">
+            <Globe className="h-10 w-10 text-green-600" />
+          </div>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
-          <p className="text-sm text-zinc-400">Total Vistas</p>
-          <p className="mt-2 text-2xl font-bold text-purple-400">{stats?.totalViews?.toLocaleString() || 0}</p>
+
+        <div className="grid grid-cols-2 items-center rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+          <div>
+            <p className="text-sm text-zinc-400">Total Vistas</p>
+            <p className="mt-2 text-2xl font-bold text-purple-400">
+              {stats?.totalViews?.toLocaleString() || 0}
+            </p>
+          </div>
+          <div className="flex justify-end">
+            <Eye className="h-10 w-10 text-purple-400" />
+          </div>
         </div>
       </div>
 
       {/* Filters */}
       <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
         <div className="flex flex-wrap gap-4">
-          <div className="flex-1 min-w-[200px]">
+          <div className="min-w-[200px] flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+              <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-500" />
               <input
                 type="text"
                 placeholder="Buscar playlists..."
@@ -124,7 +166,7 @@ export default function PlaylistsPage() {
                   setSearchQuery(e.target.value);
                   setPage(1);
                 }}
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-800 pl-10 pr-4 py-2 text-white placeholder-zinc-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-800 py-2 pr-4 pl-10 text-white placeholder-zinc-500 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none"
               />
             </div>
           </div>
@@ -153,7 +195,9 @@ export default function PlaylistsPage() {
             <option value={PlaylistSortBy.VIEWS_COUNT}>Vistas</option>
           </select>
           <button
-            onClick={() => setSortOrder(sortOrder === SortOrder.DESC ? SortOrder.ASC : SortOrder.DESC)}
+            onClick={() =>
+              setSortOrder(sortOrder === SortOrder.DESC ? SortOrder.ASC : SortOrder.DESC)
+            }
             className="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white hover:bg-zinc-700"
           >
             {sortOrder === SortOrder.DESC ? '↓ Desc' : '↑ Asc'}
@@ -180,7 +224,9 @@ export default function PlaylistsPage() {
           <List className="mx-auto h-12 w-12 text-zinc-600" />
           <p className="mt-4 text-lg font-medium text-white">No hay playlists</p>
           <p className="mt-2 text-zinc-400">
-            {searchQuery ? 'No se encontraron playlists con esos criterios' : 'Crea tu primera playlist para organizar tu contenido'}
+            {searchQuery
+              ? 'No se encontraron playlists con esos criterios'
+              : 'Crea tu primera playlist para organizar tu contenido'}
           </p>
           {!searchQuery && (
             <Link
@@ -196,37 +242,44 @@ export default function PlaylistsPage() {
 
       {/* Playlists Grid */}
       {!isLoading && playlists.length > 0 && (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-5">
           {playlists.map((playlist) => (
-            <div key={playlist.id} className="group rounded-xl border border-zinc-800 bg-zinc-900/50 overflow-hidden transition-all hover:border-zinc-700">
-              <div className="aspect-video bg-zinc-800 flex items-center justify-center relative">
+            <div
+              key={playlist.id}
+              className="group overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/50 transition-all hover:border-zinc-700"
+            >
+              <div className="relative flex aspect-video items-center justify-center bg-zinc-800">
                 {playlist.thumbnailUrl ? (
                   <img
                     src={playlist.thumbnailUrl}
                     alt={playlist.name}
-                    className="w-full h-full object-cover"
+                    className="h-full w-full object-cover"
                   />
                 ) : (
                   <List className="h-12 w-12 text-zinc-600" />
                 )}
-                <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded bg-black/70 px-2 py-1 text-xs text-white">
+                <div className="absolute right-2 bottom-2 flex items-center gap-1 rounded bg-black/70 px-2 py-1 text-xs text-white">
                   <Play className="h-3 w-3" />
                   {playlist.videosCount} videos
                 </div>
               </div>
               <div className="p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-white truncate">{playlist.name}</h3>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate font-bold text-white">{playlist.name}</h3>
                     {playlist.description && (
-                      <p className="mt-1 text-sm text-zinc-400 line-clamp-2">{playlist.description}</p>
+                      <p className="mt-1 line-clamp-2 text-sm text-zinc-400">
+                        {playlist.description}
+                      </p>
                     )}
                     <div className="mt-2 flex items-center gap-3 text-sm text-zinc-400">
                       <span>{playlist.viewsCount?.toLocaleString() || 0} vistas</span>
                       <span>{playlist.likesCount || 0} likes</span>
                     </div>
                   </div>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${VISIBILITY_COLORS[playlist.visibility].bg} ${VISIBILITY_COLORS[playlist.visibility].text}`}>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${VISIBILITY_COLORS[playlist.visibility].bg} ${VISIBILITY_COLORS[playlist.visibility].text}`}
+                  >
                     {VISIBILITY_LABELS[playlist.visibility]}
                   </span>
                 </div>
@@ -255,7 +308,11 @@ export default function PlaylistsPage() {
                   <button
                     onClick={() => handleToggleVisibility(playlist.id, playlist.visibility)}
                     className="rounded-lg border border-zinc-700 bg-zinc-800 p-2 text-white transition-colors hover:bg-zinc-700"
-                    title={playlist.visibility === PlaylistVisibility.PUBLIC ? 'Hacer privada' : 'Hacer pública'}
+                    title={
+                      playlist.visibility === PlaylistVisibility.PUBLIC
+                        ? 'Hacer privada'
+                        : 'Hacer pública'
+                    }
                     disabled={visibilityMutation.isPending}
                   >
                     {playlist.visibility === PlaylistVisibility.PUBLIC ? (
@@ -283,9 +340,9 @@ export default function PlaylistsPage() {
       {meta && meta.totalPages > 1 && (
         <div className="flex items-center justify-center gap-2">
           <button
-            onClick={() => setPage(p => Math.max(1, p - 1))}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={!meta.hasPrevious}
-            className="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white disabled:opacity-50 hover:bg-zinc-700 disabled:hover:bg-zinc-800"
+            className="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white hover:bg-zinc-700 disabled:opacity-50 disabled:hover:bg-zinc-800"
           >
             Anterior
           </button>
@@ -293,9 +350,9 @@ export default function PlaylistsPage() {
             Página {meta.page} de {meta.totalPages}
           </span>
           <button
-            onClick={() => setPage(p => p + 1)}
+            onClick={() => setPage((p) => p + 1)}
             disabled={!meta.hasNext}
-            className="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white disabled:opacity-50 hover:bg-zinc-700 disabled:hover:bg-zinc-800"
+            className="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-white hover:bg-zinc-700 disabled:opacity-50 disabled:hover:bg-zinc-800"
           >
             Siguiente
           </button>
