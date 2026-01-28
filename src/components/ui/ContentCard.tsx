@@ -11,12 +11,12 @@ import { Film, Tv, Radio, Video, FileVideo, Play, Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { LucideIcon } from 'lucide-react';
 
-export type ContentType = 
-  | 'movie' 
-  | 'series' 
-  | 'channel' 
-  | 'live' 
-  | 'documentary' 
+export type ContentType =
+  | 'movie'
+  | 'series'
+  | 'channel'
+  | 'live'
+  | 'documentary'
   | 'video'
   | 'playlist'
   | 'category'
@@ -27,19 +27,19 @@ export interface ContentCardProps {
   id: string;
   title: string;
   href?: string;
-  
+
   // Tipo de contenido
   type: ContentType;
-  
+
   // Visual
   thumbnailUrl?: string;
   placeholder?: string;
   aspectRatio?: 'video' | 'poster' | 'square' | 'landscape';
-  
+
   // Información descriptiva
   description?: string;
   category?: string;
-  
+
   // Metadata
   year?: number;
   rating?: number;
@@ -47,25 +47,25 @@ export interface ContentCardProps {
   duration?: string;
   episodeCount?: number;
   subscriberCount?: string | number;
-  
+
   // Badges y estados
   badge?: string;
   isLive?: boolean;
   isNew?: boolean;
   isPremium?: boolean;
   progress?: number; // 0-100 para barra de progreso
-  
+
   // Personalización
   customIcon?: LucideIcon;
   customEmoji?: string;
   customLabel?: string;
   showHoverInfo?: boolean;
   showTypeIcon?: boolean;
-  
+
   // Estilos
   className?: string;
   imageClassName?: string;
-  
+
   // Interacción
   onClick?: () => void;
   onContextMenu?: (e: React.MouseEvent) => void;
@@ -151,12 +151,7 @@ export function ContentCard({
   const content = (
     <>
       {/* Thumbnail Container */}
-      <div
-        className={cn(
-          'relative overflow-hidden bg-zinc-800',
-          aspectRatioClasses[aspectRatio]
-        )}
-      >
+      <div className={cn('relative overflow-hidden bg-zinc-800', aspectRatioClasses[aspectRatio])}>
         {/* Gradient Overlay */}
         <div className="absolute inset-0 z-10 bg-gradient-to-t from-black via-transparent to-transparent opacity-40 transition-opacity group-hover:opacity-60" />
 
@@ -177,7 +172,7 @@ export function ContentCard({
 
         {/* Progress Bar */}
         {progress !== undefined && progress > 0 && (
-          <div className="absolute bottom-0 left-0 right-0 z-30 h-1 bg-zinc-700">
+          <div className="absolute right-0 bottom-0 left-0 z-30 h-1 bg-zinc-700">
             <div
               className="h-full bg-purple-500 transition-all"
               style={{ width: `${Math.min(progress, 100)}%` }}
@@ -186,7 +181,7 @@ export function ContentCard({
         )}
 
         {/* Top Badges */}
-        <div className="absolute left-2 top-2 z-20 flex flex-wrap gap-1">
+        <div className="absolute top-2 left-2 z-20 flex flex-wrap gap-1">
           {/* Type Badge */}
           {showTypeIcon && (
             <div className="flex items-center gap-1 rounded-md border border-zinc-700 bg-black/80 px-2 py-1 text-[10px] text-white backdrop-blur-sm">
@@ -211,7 +206,7 @@ export function ContentCard({
         </div>
 
         {/* Top Right Badges */}
-        <div className="absolute right-2 top-2 z-20 flex flex-col gap-1">
+        <div className="absolute top-2 right-2 z-20 flex flex-col gap-1">
           {/* Live Badge */}
           {(isLive || type === 'live') && (
             <div className="flex items-center gap-1 rounded-full bg-red-600 px-2 py-1 text-[10px] font-bold text-white shadow-lg">
@@ -232,7 +227,7 @@ export function ContentCard({
         {showHoverInfo && (
           <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black via-black/90 to-transparent p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
             <h3 className="line-clamp-2 text-sm font-bold text-white">{title}</h3>
-            
+
             {description && (
               <p className="mt-1 line-clamp-2 text-xs text-gray-400">{description}</p>
             )}
@@ -240,11 +235,7 @@ export function ContentCard({
             {/* Meta Info */}
             <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] text-gray-500">
               {year && <span>📅 {year}</span>}
-              {rating && (
-                <span className="flex items-center gap-0.5">
-                  ⭐ {rating.toFixed(1)}
-                </span>
-              )}
+              {rating && <span className="flex items-center gap-0.5">⭐ {rating.toFixed(1)}</span>}
               {views && (
                 <span className="flex items-center gap-1">
                   <Eye className="h-3 w-3" />
@@ -253,9 +244,7 @@ export function ContentCard({
               )}
               {duration && <span>⏱️ {duration}</span>}
               {episodeCount && <span>📺 {episodeCount} eps</span>}
-              {subscriberCount && (
-                <span>👥 {formatCount(subscriberCount)}</span>
-              )}
+              {subscriberCount && <span>👥 {formatCount(subscriberCount)}</span>}
               {category && (
                 <span className="rounded bg-purple-600/30 px-1.5 py-0.5 text-purple-300">
                   {category}
@@ -266,29 +255,23 @@ export function ContentCard({
         )}
       </div>
 
-      {/* Bottom Title (Always Visible) */}
-      <div className="p-2">
-        <h3 className="line-clamp-2 text-sm font-semibold text-white group-hover:text-purple-400 transition-colors">
-          {title}
-        </h3>
-        {!showHoverInfo && category && (
-          <p className="mt-1 text-xs text-gray-500">{category}</p>
-        )}
-      </div>
+      {/* Title */}
     </>
   );
 
   return (
     <div
-      className={cn('group block', className)}
+      className={cn('group block h-full px-1 py-2', className)}
       onClick={handleClick}
       onContextMenu={onContextMenu}
     >
-      <div className="relative overflow-hidden rounded-lg bg-zinc-900/50 transition-all duration-300 hover:scale-105 hover:ring-2 hover:ring-purple-500/50">
+      <div className="relative flex h-full flex-col overflow-hidden rounded-lg bg-zinc-900/50 transition-all duration-300 hover:scale-105 hover:ring-2 hover:ring-purple-500/50">
         {onClick ? (
-          <div className="cursor-pointer">{content}</div>
+          <div className="flex h-full cursor-pointer flex-col">{content}</div>
         ) : (
-          <Link href={linkHref}>{content}</Link>
+          <Link href={linkHref} className="flex h-full flex-col">
+            {content}
+          </Link>
         )}
       </div>
     </div>
