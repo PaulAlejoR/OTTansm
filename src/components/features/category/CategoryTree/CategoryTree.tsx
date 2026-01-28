@@ -242,7 +242,7 @@ export function CategoryTree({
 
   return (
     <nav className={cn('py-2', className)}>
-      <ul className="space-y-0.5">
+      <ul className="grid auto-cols-max grid-flow-col grid-rows-5 space-y-0.5 gap-x-12 gap-y-1">
         {tree.map((node) => (
           <TreeNode
             key={node.id}
