@@ -1,27 +1,43 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
   ListMusic,
-  Plus,
   RefreshCw,
   Eye,
-  EyeOff,
-  Link2,
-  Globe,
   Lock,
+  Globe,
+  Link2,
+  Trash2,
+  Search,
   Users,
   Video,
-  Search,
-  Filter,
   ChevronLeft,
   ChevronRight,
-  Trash2,
-  MoreVertical,
+  PlaySquare,
+  Edit,
+  LucideIcon,
+  Settings,
 } from 'lucide-react';
 import { useAdminPlaylists, useAdminDeletePlaylist } from '@/hooks/usePlaylist';
 import { PlaylistVisibility, PlaylistSortBy, SortOrder } from '@/types/playlist.types';
+
+// --- INTERFACES ---
+interface StatCardProps {
+  label: string;
+  value: string | number;
+  icon: LucideIcon;
+  colorClass: string;
+  bgClass: string;
+}
+
+interface MetricCardProps {
+  label: string;
+  value: string | number;
+  icon: LucideIcon;
+  color: string;
+}
 
 export default function AdminPlaylistsPage() {
   const [page, setPage] = useState(1);
@@ -30,7 +46,9 @@ export default function AdminPlaylistsPage() {
   const [sortBy, setSortBy] = useState<PlaylistSortBy>(PlaylistSortBy.CREATED_AT);
   const [sortOrder, setSortOrder] = useState<SortOrder>(SortOrder.DESC);
 
-  const { data, isLoading, error, refetch } = useAdminPlaylists({
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const { data, isLoading, refetch } = useAdminPlaylists({
     page,
     limit: 20,
     search: search || undefined,
@@ -41,332 +59,433 @@ export default function AdminPlaylistsPage() {
 
   const deletePlaylist = useAdminDeletePlaylist();
 
+  const activePlaylist = useMemo(() => {
+    if (!data?.data) return null;
+    if (selectedId) return data.data.find((p) => p.id === selectedId) || null;
+    return data.data[0] || null;
+  }, [data, selectedId]);
+
   const handleDelete = async (id: string, name: string) => {
     if (confirm(`¿Eliminar la playlist "${name}"? Esta acción no se puede deshacer.`)) {
       await deletePlaylist.mutateAsync(id);
+      if (selectedId === id) setSelectedId(null);
     }
   };
 
-  const getVisibilityIcon = (vis: PlaylistVisibility) => {
+  const getVisibilityConfig = (vis: PlaylistVisibility) => {
     switch (vis) {
       case PlaylistVisibility.PUBLIC:
-        return <Globe className="w-4 h-4 text-green-400" />;
+        return {
+          icon: Globe,
+          color: 'text-green-400',
+          bg: 'bg-green-500/20',
+          border: 'border-green-500/20',
+          label: 'Pública',
+        };
       case PlaylistVisibility.PRIVATE:
-        return <Lock className="w-4 h-4 text-red-400" />;
+        return {
+          icon: Lock,
+          color: 'text-red-400',
+          bg: 'bg-red-500/20',
+          border: 'border-red-500/20',
+          label: 'Privada',
+        };
       case PlaylistVisibility.UNLISTED:
-        return <Link2 className="w-4 h-4 text-yellow-400" />;
+        return {
+          icon: Link2,
+          color: 'text-yellow-400',
+          bg: 'bg-yellow-500/20',
+          border: 'border-yellow-500/20',
+          label: 'No listada',
+        };
       default:
-        return <Eye className="w-4 h-4 text-zinc-400" />;
+        return {
+          icon: Eye,
+          color: 'text-zinc-400',
+          bg: 'bg-zinc-500/20',
+          border: 'border-zinc-500/20',
+          label: 'Desconocido',
+        };
     }
   };
 
-  const getVisibilityLabel = (vis: PlaylistVisibility) => {
-    switch (vis) {
-      case PlaylistVisibility.PUBLIC:
-        return 'Pública';
-      case PlaylistVisibility.PRIVATE:
-        return 'Privada';
-      case PlaylistVisibility.UNLISTED:
-        return 'No listada';
-      default:
-        return vis;
-    }
-  };
-
-  const getVisibilityColor = (vis: PlaylistVisibility) => {
-    switch (vis) {
-      case PlaylistVisibility.PUBLIC:
-        return 'bg-green-500/20 text-green-400 border-green-500/30';
-      case PlaylistVisibility.PRIVATE:
-        return 'bg-red-500/20 text-red-400 border-red-500/30';
-      case PlaylistVisibility.UNLISTED:
-        return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
-      default:
-        return 'bg-zinc-500/20 text-zinc-400 border-zinc-500/30';
-    }
-  };
-
-  // Cálculo de estadísticas
   const totalPlaylists = data?.meta?.total || 0;
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    // FIX SCROLL 1: Forzamos h-screen para que la pagina no crezca infinitamente
+    <div className="flex h-screen w-full flex-col gap-6 overflow-hidden p-4 text-zinc-100 sm:p-6 lg:p-8">
+      {/* FONDO */}
+      <div className="pointer-events-none fixed inset-0 z-[-1]">
+        <div className="absolute top-[-10%] left-[-10%] h-[500px] w-[500px] rounded-full bg-indigo-900/20 blur-[100px]" />
+        <div className="absolute right-[-10%] bottom-[-10%] h-[500px] w-[500px] rounded-full bg-purple-900/10 blur-[100px]" />
+      </div>
+
+      {/* HEADER */}
+      <div className="flex shrink-0 flex-col items-start justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-            <ListMusic className="w-7 h-7 text-purple-500" />
+          <h1 className="flex items-center gap-3 text-3xl font-bold text-white">
+            <span className="rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-2.5 text-indigo-400">
+              <ListMusic className="h-6 w-6" />
+            </span>
             Gestión de Playlists
           </h1>
-          <p className="text-zinc-400 mt-1">
-            Administra todas las playlists de la plataforma
+          <p className="mt-1 ml-1 text-sm text-zinc-400 md:ml-16">
+            Administra el contenido y visibilidad de la plataforma.
           </p>
         </div>
         <button
           onClick={() => refetch()}
-          className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-indigo-900/20 transition-all hover:bg-indigo-500 active:scale-95 md:w-auto"
         >
-          <RefreshCw className="w-4 h-4" />
-          Actualizar
+          <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+          Actualizar Datos
         </button>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-zinc-900/50 rounded-xl border border-zinc-800 p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-purple-500/20 rounded-lg">
-              <ListMusic className="w-5 h-5 text-purple-400" />
-            </div>
-            <div>
-              <p className="text-sm text-zinc-400">Total Playlists</p>
-              <p className="text-2xl font-bold text-white">{totalPlaylists}</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-zinc-900/50 rounded-xl border border-zinc-800 p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-green-500/20 rounded-lg">
-              <Globe className="w-5 h-5 text-green-400" />
-            </div>
-            <div>
-              <p className="text-sm text-zinc-400">Públicas</p>
-              <p className="text-2xl font-bold text-white">
-                {data?.data?.filter(p => p.visibility === PlaylistVisibility.PUBLIC).length || '-'}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-zinc-900/50 rounded-xl border border-zinc-800 p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-red-500/20 rounded-lg">
-              <Lock className="w-5 h-5 text-red-400" />
-            </div>
-            <div>
-              <p className="text-sm text-zinc-400">Privadas</p>
-              <p className="text-2xl font-bold text-white">
-                {data?.data?.filter(p => p.visibility === PlaylistVisibility.PRIVATE).length || '-'}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-zinc-900/50 rounded-xl border border-zinc-800 p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-yellow-500/20 rounded-lg">
-              <Link2 className="w-5 h-5 text-yellow-400" />
-            </div>
-            <div>
-              <p className="text-sm text-zinc-400">No Listadas</p>
-              <p className="text-2xl font-bold text-white">
-                {data?.data?.filter(p => p.visibility === PlaylistVisibility.UNLISTED).length || '-'}
-              </p>
-            </div>
-          </div>
-        </div>
+      {/* KPIS */}
+      <div className="grid shrink-0 grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard
+          label="Total Playlists"
+          value={totalPlaylists}
+          icon={ListMusic}
+          colorClass="text-indigo-400"
+          bgClass="bg-indigo-500/10"
+        />
+        <StatCard
+          label="Públicas (Pág)"
+          value={
+            data?.data?.filter((p) => p.visibility === PlaylistVisibility.PUBLIC).length || '-'
+          }
+          icon={Globe}
+          colorClass="text-green-400"
+          bgClass="bg-green-500/10"
+        />
+        <StatCard
+          label="Privadas (Pág)"
+          value={
+            data?.data?.filter((p) => p.visibility === PlaylistVisibility.PRIVATE).length || '-'
+          }
+          icon={Lock}
+          colorClass="text-red-400"
+          bgClass="bg-red-500/10"
+        />
+        <StatCard
+          label="No Listadas (Pág)"
+          value={
+            data?.data?.filter((p) => p.visibility === PlaylistVisibility.UNLISTED).length || '-'
+          }
+          icon={Link2}
+          colorClass="text-yellow-400"
+          bgClass="bg-yellow-500/10"
+        />
       </div>
 
-      {/* Filters */}
-      <div className="bg-zinc-900/50 rounded-xl border border-zinc-800 p-4">
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-zinc-400" />
-            <span className="text-sm text-zinc-400">Filtros:</span>
+      {/* CONSOLA PRINCIPAL - FIX SCROLL 2: flex-1 y min-h-0 es CLAVE para scroll anidado */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-white/5 bg-zinc-900/40 shadow-2xl backdrop-blur-xl lg:flex-row">
+        {/* IZQUIERDA: LISTA */}
+        {/* FIX SCROLL 3: flex flex-col h-full asegura que ocupe toda la altura disponible */}
+        <div className="flex h-full w-full flex-col border-b border-white/5 bg-black/20 lg:w-[35%] lg:border-r lg:border-b-0 xl:w-[30%]">
+          {/* HEADER LISTA (FIJO) - shrink-0 para que no se aplaste */}
+          <div className="shrink-0 space-y-3 border-b border-white/5 p-4">
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Buscar playlist..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pr-4 pl-10 text-sm text-zinc-200 placeholder-zinc-600 transition-all outline-none focus:border-indigo-500/50 focus:bg-white/10"
+              />
+              <Search className="absolute top-2.5 left-3 h-4 w-4 text-zinc-500" />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={visibility}
+                onChange={(e) => setVisibility(e.target.value as PlaylistVisibility)}
+                className="w-full rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-xs text-zinc-400 outline-none focus:border-indigo-500/50"
+              >
+                <option value="">Todas</option>
+                <option value={PlaylistVisibility.PUBLIC}>Públicas</option>
+                <option value={PlaylistVisibility.PRIVATE}>Privadas</option>
+                <option value={PlaylistVisibility.UNLISTED}>Ocultas</option>
+              </select>
+
+              <div className="flex gap-1">
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as PlaylistSortBy)}
+                  className="flex-1 rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-xs text-zinc-400 outline-none focus:border-indigo-500/50"
+                >
+                  <option value={PlaylistSortBy.CREATED_AT}>Fecha</option>
+                  <option value={PlaylistSortBy.NAME}>Nombre</option>
+                  <option value={PlaylistSortBy.VIEWS_COUNT}>Vistas</option>
+                </select>
+                <button
+                  onClick={() =>
+                    setSortOrder((prev) =>
+                      prev === SortOrder.ASC ? SortOrder.DESC : SortOrder.ASC
+                    )
+                  }
+                  className="rounded-lg border border-white/10 bg-white/5 px-2 text-zinc-400 hover:text-white"
+                >
+                  {sortOrder === SortOrder.ASC ? '↑' : '↓'}
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-            <input
-              type="text"
-              placeholder="Buscar por nombre..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-zinc-800 text-white rounded-lg pl-10 pr-4 py-2 text-sm border border-zinc-700 focus:border-purple-500 focus:outline-none"
-            />
-          </div>
+          {/* LISTA ITEMS (SCROLLABLE) */}
+          {/* FIX SCROLL 4: flex-1 y overflow-y-auto hace que ESTO sea lo único que scrollea a la izquierda */}
+          <div className="custom-scrollbar flex-1 space-y-2 overflow-y-auto p-3">
+            {isLoading ? (
+              <div className="py-10 text-center text-sm text-zinc-500">Cargando...</div>
+            ) : (
+              data?.data?.map((playlist) => {
+                const isActive = activePlaylist?.id === playlist.id;
+                const visConfig = getVisibilityConfig(playlist.visibility);
 
-          <select
-            value={visibility}
-            onChange={(e) => setVisibility(e.target.value as PlaylistVisibility | '')}
-            className="bg-zinc-800 text-white rounded-lg px-3 py-2 text-sm border border-zinc-700 focus:border-purple-500 focus:outline-none"
-          >
-            <option value="">Todas las visibilidades</option>
-            <option value={PlaylistVisibility.PUBLIC}>Públicas</option>
-            <option value={PlaylistVisibility.PRIVATE}>Privadas</option>
-            <option value={PlaylistVisibility.UNLISTED}>No listadas</option>
-          </select>
-
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as PlaylistSortBy)}
-            className="bg-zinc-800 text-white rounded-lg px-3 py-2 text-sm border border-zinc-700 focus:border-purple-500 focus:outline-none"
-          >
-            <option value={PlaylistSortBy.CREATED_AT}>Fecha creación</option>
-            <option value={PlaylistSortBy.UPDATED_AT}>Última actualización</option>
-            <option value={PlaylistSortBy.NAME}>Nombre</option>
-            <option value={PlaylistSortBy.VIDEOS_COUNT}>Nº de videos</option>
-            <option value={PlaylistSortBy.VIEWS_COUNT}>Nº de vistas</option>
-            <option value={PlaylistSortBy.LIKES_COUNT}>Nº de likes</option>
-          </select>
-
-          <select
-            value={sortOrder}
-            onChange={(e) => setSortOrder(e.target.value as SortOrder)}
-            className="bg-zinc-800 text-white rounded-lg px-3 py-2 text-sm border border-zinc-700 focus:border-purple-500 focus:outline-none"
-          >
-            <option value={SortOrder.DESC}>Descendente</option>
-            <option value={SortOrder.ASC}>Ascendente</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Playlists Table */}
-      <div className="bg-zinc-900/50 rounded-xl border border-zinc-800 overflow-hidden">
-        {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <RefreshCw className="w-8 h-8 animate-spin text-purple-500" />
-          </div>
-        ) : error ? (
-          <div className="text-center py-12 text-red-400">
-            Error al cargar playlists
-          </div>
-        ) : data?.data && data.data.length > 0 ? (
-          <table className="w-full">
-            <thead className="bg-zinc-800/50">
-              <tr>
-                <th className="text-left px-4 py-3 text-sm font-medium text-zinc-400">Playlist</th>
-                <th className="text-left px-4 py-3 text-sm font-medium text-zinc-400">Usuario</th>
-                <th className="text-left px-4 py-3 text-sm font-medium text-zinc-400">Visibilidad</th>
-                <th className="text-left px-4 py-3 text-sm font-medium text-zinc-400">Videos</th>
-                <th className="text-left px-4 py-3 text-sm font-medium text-zinc-400">Vistas</th>
-                <th className="text-left px-4 py-3 text-sm font-medium text-zinc-400">Likes</th>
-                <th className="text-left px-4 py-3 text-sm font-medium text-zinc-400">Creada</th>
-                <th className="text-left px-4 py-3 text-sm font-medium text-zinc-400">Acciones</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-800">
-              {data.data.map((playlist) => (
-                <tr key={playlist.id} className="hover:bg-zinc-800/30">
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      {playlist.thumbnailUrl ? (
-                        <img
-                          src={playlist.thumbnailUrl}
-                          alt={playlist.name}
-                          className="w-12 h-8 object-cover rounded"
-                        />
-                      ) : (
-                        <div className="w-12 h-8 bg-zinc-700 rounded flex items-center justify-center">
-                          <ListMusic className="w-4 h-4 text-zinc-500" />
-                        </div>
-                      )}
-                      <div>
-                        <Link
-                          href={`/admin/playlists/${playlist.id}`}
-                          className="text-white hover:text-purple-400 font-medium"
-                        >
-                          {playlist.name}
-                        </Link>
-                        {playlist.description && (
-                          <p className="text-xs text-zinc-500 line-clamp-1 max-w-xs">
-                            {playlist.description}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      {playlist.user?.avatarUrl ? (
-                        <img
-                          src={playlist.user.avatarUrl}
-                          alt={playlist.user.username}
-                          className="w-6 h-6 rounded-full"
-                        />
-                      ) : (
-                        <div className="w-6 h-6 bg-zinc-700 rounded-full flex items-center justify-center">
-                          <Users className="w-3 h-3 text-zinc-500" />
-                        </div>
-                      )}
-                      <span className="text-sm text-zinc-300">
-                        {playlist.user?.username || 'Usuario'}
+                return (
+                  <div
+                    key={playlist.id}
+                    onClick={() => setSelectedId(playlist.id)}
+                    className={`group relative cursor-pointer overflow-hidden rounded-xl border p-3 transition-all ${
+                      isActive
+                        ? 'border-indigo-500/30 bg-indigo-500/10'
+                        : 'border-transparent hover:border-white/10 hover:bg-white/5'
+                    }`}
+                  >
+                    {isActive && (
+                      <div className="absolute top-0 bottom-0 left-0 w-1 bg-indigo-500" />
+                    )}
+                    <div className="mb-1 flex items-start justify-between pl-2">
+                      <h4
+                        className={`truncate pr-2 text-sm font-bold ${isActive ? 'text-white' : 'text-zinc-300 group-hover:text-white'}`}
+                      >
+                        {playlist.name}
+                      </h4>
+                      <span
+                        className={`flex-shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] ${visConfig.bg} ${visConfig.color} ${visConfig.border}`}
+                      >
+                        {visConfig.label}
                       </span>
                     </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${getVisibilityColor(playlist.visibility)}`}>
-                      {getVisibilityIcon(playlist.visibility)}
-                      {getVisibilityLabel(playlist.visibility)}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-1 text-sm text-zinc-300">
-                      <Video className="w-4 h-4 text-zinc-500" />
-                      {playlist.videosCount}
+                    <p className="mb-2 truncate pl-2 text-xs text-zinc-500">
+                      @{playlist.user?.username || 'Sin usuario'}
+                    </p>
+                    <div className="flex items-center gap-4 pl-2 text-[10px] text-zinc-600 group-hover:text-zinc-500">
+                      <span className="flex items-center gap-1">
+                        <Video className="h-3 w-3" /> {playlist.videosCount}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Eye className="h-3 w-3" /> {playlist.viewsCount}
+                      </span>
                     </div>
-                  </td>
-                  <td className="px-4 py-3 text-sm text-zinc-400">
-                    {playlist.viewsCount.toLocaleString()}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-zinc-400">
-                    {playlist.likesCount.toLocaleString()}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-zinc-400">
-                    {new Date(playlist.createdAt).toLocaleDateString()}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-1">
-                      <Link
-                        href={`/admin/playlists/${playlist.id}`}
-                        className="p-1.5 hover:bg-zinc-700 rounded-lg transition-colors"
-                        title="Ver detalles"
-                      >
-                        <Eye className="w-4 h-4 text-zinc-400" />
-                      </Link>
-                      <button
-                        onClick={() => handleDelete(playlist.id, playlist.name)}
-                        className="p-1.5 hover:bg-zinc-700 rounded-lg transition-colors"
-                        title="Eliminar"
-                      >
-                        <Trash2 className="w-4 h-4 text-red-400" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <div className="text-center py-12 text-zinc-400">
-            <ListMusic className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p>No hay playlists que coincidan con los filtros</p>
+                  </div>
+                );
+              })
+            )}
           </div>
-        )}
 
-        {/* Pagination */}
-        {data && data.meta.totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-zinc-800">
-            <div className="text-sm text-zinc-400">
-              Página {page} de {data.meta.totalPages} ({data.meta.total} playlists)
-            </div>
-            <div className="flex items-center gap-2">
+          {/* PAGINACIÓN (FIJO ABAJO) - shrink-0 */}
+          {data && data.meta.totalPages > 1 && (
+            <div className="flex shrink-0 items-center justify-between border-t border-white/5 bg-black/20 p-3 text-xs text-zinc-400">
               <button
-                onClick={() => setPage(p => Math.max(1, p - 1))}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={!data.meta.hasPrevious}
-                className="p-2 hover:bg-zinc-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                className="rounded p-1.5 hover:bg-zinc-700 disabled:opacity-30"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="h-4 w-4" />
               </button>
+              <span>
+                Pág {page} de {data.meta.totalPages}
+              </span>
               <button
-                onClick={() => setPage(p => p + 1)}
+                onClick={() => setPage((p) => p + 1)}
                 disabled={!data.meta.hasNext}
-                className="p-2 hover:bg-zinc-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                className="rounded p-1.5 hover:bg-zinc-700 disabled:opacity-30"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="h-4 w-4" />
               </button>
             </div>
-          </div>
-        )}
+          )}
+        </div>
+
+        {/* DERECHA: DETALLE (SCROLLABLE INDEPENDIENTE) */}
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-gradient-to-br from-white/[0.02] to-black/40">
+          <div className="pointer-events-none absolute top-0 right-0 h-[400px] w-[400px] rounded-full bg-indigo-500/5 blur-3xl" />
+
+          {activePlaylist ? (
+            <div className="custom-scrollbar relative z-10 flex-1 overflow-y-auto p-6 lg:p-10">
+              {/* Header Info */}
+              <div className="mb-10 flex flex-col items-start gap-6 sm:flex-row">
+                <div className="flex h-40 w-full flex-shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-zinc-800 shadow-2xl sm:h-32 sm:w-32">
+                  {activePlaylist.thumbnailUrl ? (
+                    <img
+                      src={activePlaylist.thumbnailUrl}
+                      alt="Cover"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <PlaySquare className="h-12 w-12 text-zinc-600" />
+                  )}
+                </div>
+                <div className="w-full flex-1 pt-1">
+                  <div className="flex items-start justify-between">
+                    <h2 className="mb-2 text-3xl font-bold text-white">{activePlaylist.name}</h2>
+                    <div className="hidden sm:block">
+                      <span
+                        className={`rounded-full border px-3 py-1 text-xs font-bold tracking-wider uppercase ${getVisibilityConfig(activePlaylist.visibility).bg} ${getVisibilityConfig(activePlaylist.visibility).color} ${getVisibilityConfig(activePlaylist.visibility).border}`}
+                      >
+                        {getVisibilityConfig(activePlaylist.visibility).label}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-zinc-400">
+                    <span className="rounded border border-white/10 bg-white/5 px-2 py-0.5 text-xs font-medium text-zinc-300">
+                      @{activePlaylist.user?.username}
+                    </span>
+                    <span>•</span>
+                    <span>Creado el {new Date(activePlaylist.createdAt).toLocaleDateString()}</span>
+                  </div>
+                  <p className="max-w-2xl text-sm leading-relaxed text-zinc-500">
+                    {activePlaylist.description || 'Sin descripción disponible.'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Métricas */}
+              <div className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <MetricCard
+                  label="Videos"
+                  value={activePlaylist.videosCount}
+                  icon={Video}
+                  color="text-indigo-400"
+                />
+                <MetricCard
+                  label="Vistas"
+                  value={activePlaylist.viewsCount}
+                  icon={Eye}
+                  color="text-purple-400"
+                />
+                <MetricCard
+                  label="Likes"
+                  value={activePlaylist.likesCount}
+                  icon={Users}
+                  color="text-pink-400"
+                />
+              </div>
+
+              {/* GESTIÓN (EDITAR) - ARRIBA */}
+              <h3 className="mb-4 text-sm font-bold tracking-wider text-white uppercase opacity-80">
+                Gestión
+              </h3>
+              <div className="mb-8 w-full rounded-xl border border-indigo-500/20 bg-indigo-950/10 p-6">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-indigo-500/10 text-indigo-400">
+                      <Settings className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <h4 className="text-base font-bold text-indigo-100">Editar Playlist</h4>
+                      <p className="text-sm text-indigo-300/60">
+                        Modifica el contenido y los detalles de esta lista.
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    href={`/admin/playlists/${activePlaylist.id}`}
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-900/20 transition-all hover:bg-indigo-500 active:scale-95 sm:w-auto"
+                  >
+                    <Edit className="h-4 w-4" />
+                    Editar Detalles
+                  </Link>
+                </div>
+              </div>
+
+              {/* ZONA DE RIESGO (ELIMINAR) - ABAJO */}
+              <h3 className="mb-4 text-sm font-bold tracking-wider text-white uppercase opacity-80">
+                Zona de Riesgo
+              </h3>
+              <div className="w-full rounded-xl border border-red-900/20 bg-red-950/10 p-6">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-500/10 text-red-400">
+                      <Trash2 className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <h4 className="text-base font-bold text-red-100">Eliminar esta Playlist</h4>
+                      <p className="text-sm text-red-400/60">
+                        Esta acción eliminará la lista y todo su contenido permanentemente.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => handleDelete(activePlaylist.id, activePlaylist.name)}
+                    className="w-full rounded-lg bg-red-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-red-900/20 transition-all hover:bg-red-700 active:scale-95 sm:w-auto"
+                  >
+                    Eliminar Playlist
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-1 flex-col items-center justify-center text-zinc-500">
+              <ListMusic className="mb-4 h-16 w-16 opacity-20" />
+              <p>Selecciona una playlist para ver los detalles</p>
+            </div>
+          )}
+        </div>
       </div>
+
+      <style jsx global>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: #3f3f46;
+          border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: #52525b;
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function StatCard({ label, value, icon: Icon, colorClass, bgClass }: StatCardProps) {
+  return (
+    <div
+      className={`group flex items-center justify-between rounded-2xl border border-white/5 bg-zinc-900/40 p-5 backdrop-blur-md hover:border-${colorClass.split('-')[1]}/30 transition-colors`}
+    >
+      <div>
+        <p className="text-xs font-bold tracking-wider text-zinc-500 uppercase">{label}</p>
+        <p
+          className={`mt-1 text-2xl font-bold text-white group-hover:${colorClass} transition-colors`}
+        >
+          {value}
+        </p>
+      </div>
+      <div
+        className={`h-10 w-10 rounded-lg ${bgClass} flex items-center justify-center ${colorClass}`}
+      >
+        <Icon className="h-5 w-5" />
+      </div>
+    </div>
+  );
+}
+
+function MetricCard({ label, value, icon: Icon, color }: MetricCardProps) {
+  return (
+    <div className="group relative overflow-hidden rounded-2xl border border-white/5 bg-zinc-900/40 p-5">
+      <div className={`absolute top-0 right-0 p-3 opacity-20 ${color}`}>
+        <Icon className="h-6 w-6" />
+      </div>
+      <p className="mb-1 text-xs font-bold tracking-wider text-zinc-500 uppercase">{label}</p>
+      <p className="text-3xl font-bold text-white">{value}</p>
     </div>
   );
 }
