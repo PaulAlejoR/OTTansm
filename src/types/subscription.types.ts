@@ -6,8 +6,8 @@
  * Tier de suscripción a canal
  */
 export enum ChannelSubscriptionTier {
-  FREE = 'free',       // Suscripción gratuita (seguidor)
-  BASIC = 'basic',     // Suscripción básica con beneficios
+  FREE = 'free', // Suscripción gratuita (seguidor)
+  BASIC = 'basic', // Suscripción básica con beneficios
   PREMIUM = 'premium', // Suscripción premium con todos los beneficios
 }
 
@@ -211,6 +211,8 @@ export interface ISubscriptionPlan {
   priceMonthly?: number;
   priceYearly?: number;
   priceLifetime?: number;
+  price?: number; // Alias for priceMonthly
+  billingPeriod?: BillingPeriod;
   currency: string;
   features: string[];
   maxVideosPerMonth?: number;
@@ -296,6 +298,14 @@ export interface IGlobalNotificationPreferences {
   quietHoursEnabled: boolean;
   quietHoursStart?: string;
   quietHoursEnd?: string;
+  // Additional properties for compatibility
+  emailNewContent?: boolean;
+  emailPromotions?: boolean;
+  emailNewsletter?: boolean;
+  pushNewContent?: boolean;
+  pushRecommendations?: boolean;
+  pushActivity?: boolean;
+  smsAlerts?: boolean;
 }
 
 // ============ INTERFACES - Payment ============
@@ -384,8 +394,10 @@ export interface Payment {
   currency: string;
   status: PaymentStatus;
   method: PaymentMethodType;
+  paymentMethod?: PaymentMethodType; // Alias for method
   description?: string;
   metadata?: Record<string, unknown>;
+  paidAt?: string;
   createdAt: string;
 }
 
@@ -490,6 +502,14 @@ export interface UpdateGlobalNotificationPreferencesDto {
   quietHoursEnabled?: boolean;
   quietHoursStart?: string;
   quietHoursEnd?: string;
+  // Additional properties for compatibility
+  emailNewContent?: boolean;
+  emailPromotions?: boolean;
+  emailNewsletter?: boolean;
+  pushNewContent?: boolean;
+  pushRecommendations?: boolean;
+  pushActivity?: boolean;
+  smsAlerts?: boolean;
 }
 
 // ============ DTOs - Subscription Plan ============
@@ -784,11 +804,11 @@ export interface ITrialEndingSoon {
 
 // ============ LEGACY TYPES (for backwards compatibility) ============
 
-export interface SubscriptionPlan extends ISubscriptionPlan {}
+export type SubscriptionPlan = ISubscriptionPlan;
 
-export interface UserSubscription extends IUserSubscriptionWithRelations {}
+export type UserSubscription = IUserSubscriptionWithRelations;
 
-export interface CreateSubscriptionDTO extends CreateUserSubscriptionDto {}
+export type CreateSubscriptionDTO = CreateUserSubscriptionDto;
 
 export interface UpdateSubscriptionDTO {
   planId?: string;

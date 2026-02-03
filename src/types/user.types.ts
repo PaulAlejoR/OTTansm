@@ -74,6 +74,7 @@ export interface UpdateUserDto {
   bio?: string;
   avatarUrl?: string;
   coverImageUrl?: string;
+  phone?: string; // Alias for phoneNumber
   phoneNumber?: string;
   dateOfBirth?: string;
   gender?: Gender;
@@ -115,10 +116,17 @@ export interface UpdatePreferencesDto {
     showOnlineStatus?: boolean;
     allowMessages?: boolean;
     profileVisibility?: 'public' | 'private' | 'friends';
+    showWatchHistory?: boolean;
+    showPlaylists?: boolean;
   };
   contentPreferences?: {
     autoplay?: boolean;
     quality?: 'auto' | '360p' | '480p' | '720p' | '1080p' | '4k';
+    subtitles?: boolean;
+  };
+  playback?: {
+    autoplay?: boolean;
+    quality?: string;
     subtitles?: boolean;
   };
 }
@@ -322,6 +330,9 @@ export interface UserPreferences {
   privacy?: {
     showEmail?: boolean;
     showActivity?: boolean;
+    profileVisibility?: 'public' | 'private' | 'friends';
+    showWatchHistory?: boolean;
+    showPlaylists?: boolean;
   };
   playback?: {
     autoplay?: boolean;

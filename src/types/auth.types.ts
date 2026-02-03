@@ -97,6 +97,10 @@ export interface AuthUserResponse {
   lastName?: string | null;
   avatarUrl?: string | null;
   isEmailVerified: boolean;
+  // Additional properties for compatibility
+  phone?: string | null;
+  country?: string | null;
+  language?: string | null;
 }
 
 /**
@@ -148,6 +152,11 @@ export interface SessionInfo {
   expiresAt: Date;
   isActive: boolean;
   createdAt: Date;
+  // Additional properties for compatibility
+  userAgent?: string;
+  location?: string;
+  lastActivity?: Date; // Alias for lastActivityAt
+  isCurrent?: boolean;
 }
 
 /**

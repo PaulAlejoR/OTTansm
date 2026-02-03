@@ -268,6 +268,7 @@ export interface SearchVideosDto {
 export interface TrendingVideosDto {
   limit?: number;
   timeframe?: 'today' | 'week' | 'month' | 'year';
+  period?: 'today' | 'week' | 'month' | 'year'; // Alias for timeframe
   categoryId?: string;
   language?: string;
 }
@@ -336,6 +337,7 @@ export interface ChannelRef {
   avatarUrl?: string;
   isVerified?: boolean;
   subscriberCount?: number;
+  subscribersCount?: number; // Alias for subscriberCount
 }
 
 /**
@@ -433,6 +435,11 @@ export interface Video {
   watchTimeTotal: number;
   avgWatchPercentage: number;
 
+  // Aliases for compatibility
+  likeCount?: number;
+  dislikeCount?: number;
+  viewsCount?: number;
+
   // SEO
   tags: string[];
   keywords: string[];
@@ -468,6 +475,7 @@ export interface VideoSummary {
   description: string | null;
   shortDescription: string | null;
   thumbnailUrl: string | null;
+  posterUrl?: string | null;
   duration: number;
   views: number;
   likes: number;
@@ -481,6 +489,11 @@ export interface VideoSummary {
   createdAt: string;
   updatedAt: string;
   channel?: ChannelRef;
+  category?: CategoryRef;
+  // Aliases for compatibility
+  likeCount?: number;
+  dislikeCount?: number;
+  viewsCount?: number;
 }
 
 /**

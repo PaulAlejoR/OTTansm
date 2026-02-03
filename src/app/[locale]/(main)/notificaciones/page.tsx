@@ -1,7 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { Bell, Video, Heart, MessageCircle, UserPlus, Tv, Calendar, Check, CheckCheck, Trash2, Settings, Loader2 } from 'lucide-react';
+import {
+  Bell,
+  Video,
+  Heart,
+  MessageCircle,
+  UserPlus,
+  Tv,
+  Calendar,
+  Check,
+  CheckCheck,
+  Trash2,
+  Settings,
+  Loader2,
+} from 'lucide-react';
 import { useState, useMemo } from 'react';
 import Footer from '@/components/layout/Footer';
 import { useNotificationPanel } from '@/hooks/useNotification';
@@ -14,7 +27,10 @@ const getNotificationConfig = (type: NotificationType) => {
     [NotificationType.NEW_VIDEO]: { icon: Video, color: 'bg-blue-500/20 text-blue-400' },
     [NotificationType.VIDEO_LIKE]: { icon: Heart, color: 'bg-red-500/20 text-red-400' },
     [NotificationType.COMMENT]: { icon: MessageCircle, color: 'bg-purple-500/20 text-purple-400' },
-    [NotificationType.COMMENT_REPLY]: { icon: MessageCircle, color: 'bg-purple-500/20 text-purple-400' },
+    [NotificationType.COMMENT_REPLY]: {
+      icon: MessageCircle,
+      color: 'bg-purple-500/20 text-purple-400',
+    },
     [NotificationType.NEW_SUBSCRIBER]: { icon: UserPlus, color: 'bg-green-500/20 text-green-400' },
     [NotificationType.STREAM_LIVE]: { icon: Tv, color: 'bg-orange-500/20 text-orange-400' },
     [NotificationType.REMINDER]: { icon: Calendar, color: 'bg-yellow-500/20 text-yellow-400' },
@@ -82,9 +98,9 @@ export default function NotificacionesPage() {
   // Estado de carga
   if (isLoading) {
     return (
-      <div className="w-full min-h-full bg-[#0a0a0a] text-white flex items-center justify-center">
+      <div className="flex min-h-full w-full items-center justify-center bg-[#0a0a0a] text-white">
         <div className="text-center">
-          <Loader2 className="h-12 w-12 animate-spin text-red-500 mx-auto mb-4" />
+          <Loader2 className="mx-auto mb-4 h-12 w-12 animate-spin text-red-500" />
           <p className="text-gray-400">Cargando notificaciones...</p>
         </div>
       </div>
@@ -94,13 +110,13 @@ export default function NotificacionesPage() {
   // Estado de error
   if (error) {
     return (
-      <div className="w-full min-h-full bg-[#0a0a0a] text-white flex items-center justify-center">
+      <div className="flex min-h-full w-full items-center justify-center bg-[#0a0a0a] text-white">
         <div className="text-center">
-          <Bell className="h-16 w-16 text-gray-600 mx-auto mb-4" />
-          <p className="text-red-400 mb-4">Error al cargar las notificaciones</p>
+          <Bell className="mx-auto mb-4 h-16 w-16 text-gray-600" />
+          <p className="mb-4 text-red-400">Error al cargar las notificaciones</p>
           <button
             onClick={() => refetch()}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-500"
+            className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-500"
           >
             Reintentar
           </button>
@@ -110,15 +126,15 @@ export default function NotificacionesPage() {
   }
 
   return (
-    <div className="w-full min-h-full bg-[#0a0a0a] text-white">
-      <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 pt-20 sm:pt-24 pb-8 sm:pb-12 md:pb-16 lg:pb-20">
+    <div className="min-h-full w-full bg-[#0a0a0a] text-white">
+      <div className="mx-auto max-w-[2000px] px-3 pt-20 pb-8 sm:px-4 sm:pt-24 sm:pb-12 md:px-6 md:pb-16 lg:px-8 lg:pb-20 xl:px-12">
         {/* Header */}
         <div className="mb-6 sm:mb-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold">Notificaciones</h1>
+              <h1 className="text-2xl font-bold sm:text-3xl">Notificaciones</h1>
               {unreadCount > 0 && (
-                <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-zinc-400">
+                <p className="mt-1 text-xs text-zinc-400 sm:mt-2 sm:text-sm">
                   Tienes {unreadCount} notificación{unreadCount !== 1 ? 'es' : ''} sin leer
                 </p>
               )}
@@ -179,7 +195,7 @@ export default function NotificacionesPage() {
         {filteredNotifications.length > 0 ? (
           <div className="space-y-2">
             {filteredNotifications.map((notification: INotification) => {
-              const config = getNotificationConfig(notification.type);
+              const config = getNotificationConfig(notification.type as NotificationType);
               const IconComponent = config.icon;
 
               return (
@@ -196,27 +212,29 @@ export default function NotificacionesPage() {
                       {/* Icon/Avatar */}
                       <div className="flex-shrink-0">
                         {notification.imageUrl ? (
-                          <div className="flex h-12 w-12 items-center justify-center rounded-full overflow-hidden">
-                            <img src={notification.imageUrl} alt="" className="h-full w-full object-cover" />
+                          <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full">
+                            <img
+                              src={notification.imageUrl}
+                              alt=""
+                              className="h-full w-full object-cover"
+                            />
                           </div>
                         ) : (
-                          <div className={`flex h-12 w-12 items-center justify-center rounded-full ${config.color}`}>
+                          <div
+                            className={`flex h-12 w-12 items-center justify-center rounded-full ${config.color}`}
+                          >
                             <IconComponent className="h-5 w-5" />
                           </div>
                         )}
                       </div>
 
                       {/* Content */}
-                      <div className="flex-1 min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <div className="flex-1 min-w-0">
+                          <div className="min-w-0 flex-1">
                             <p className="text-sm">
-                              <span className="font-semibold text-white">
-                                {notification.title}
-                              </span>{' '}
-                              <span className="text-zinc-400">
-                                {notification.body}
-                              </span>
+                              <span className="font-semibold text-white">{notification.title}</span>{' '}
+                              <span className="text-zinc-400">{notification.body}</span>
                             </p>
                             <p className="mt-1 text-xs text-zinc-500">
                               {formatRelativeTime(notification.createdAt)}
@@ -240,7 +258,7 @@ export default function NotificacionesPage() {
 
                       {/* Unread Indicator */}
                       {!notification.isRead && (
-                        <div className="absolute right-4 top-4">
+                        <div className="absolute top-4 right-4">
                           <div className="h-2 w-2 rounded-full bg-red-600" />
                         </div>
                       )}
@@ -248,7 +266,7 @@ export default function NotificacionesPage() {
                   </Link>
 
                   {/* Actions (visible on hover) */}
-                  <div className="absolute right-2 top-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                  <div className="absolute top-2 right-2 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                     {!notification.isRead && (
                       <button
                         onClick={(e) => {
@@ -284,7 +302,9 @@ export default function NotificacionesPage() {
               <Bell className="h-10 w-10 text-zinc-600" />
             </div>
             <h3 className="text-lg font-semibold text-white">
-              {filter === 'unread' ? 'No tienes notificaciones sin leer' : 'No tienes notificaciones'}
+              {filter === 'unread'
+                ? 'No tienes notificaciones sin leer'
+                : 'No tienes notificaciones'}
             </h3>
             <p className="mt-2 text-sm text-zinc-400">
               {filter === 'unread'
@@ -297,7 +317,7 @@ export default function NotificacionesPage() {
         {/* Info Card */}
         <div className="mt-8 rounded-xl border border-blue-900/50 bg-blue-950/30 p-4">
           <div className="flex gap-3">
-            <Bell className="h-5 w-5 text-blue-400 flex-shrink-0 mt-0.5" />
+            <Bell className="mt-0.5 h-5 w-5 flex-shrink-0 text-blue-400" />
             <div>
               <h3 className="font-semibold text-blue-400">Gestiona tus notificaciones</h3>
               <p className="mt-1 text-sm text-blue-300/80">

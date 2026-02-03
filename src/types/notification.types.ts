@@ -18,6 +18,8 @@ export enum NotificationType {
   VIDEO_LIKED = 'video_liked',
   VIDEO_COMMENTED = 'video_commented',
   VIDEO_SHARED = 'video_shared',
+  NEW_VIDEO = 'new_video',
+  COMMENT_REPLY = 'comment_reply',
 
   // Channel
   CHANNEL_SUBSCRIBED = 'channel_subscribed',
@@ -33,6 +35,7 @@ export enum NotificationType {
   SYSTEM_UPDATE = 'system_update',
   SECURITY_ALERT = 'security_alert',
   ACCOUNT_UPDATE = 'account_update',
+  REMINDER = 'reminder',
 
   // Live
   LIVE_STARTED = 'live_started',
@@ -119,9 +122,11 @@ export interface INotification {
   type: NotificationType | string;
   title: string;
   message?: string | null;
+  body?: string | null; // Alias for message
   relatedType?: string | null;
   relatedId?: string | null;
   actionUrl?: string | null;
+  imageUrl?: string | null;
   isRead: boolean;
   readAt?: string | null;
   priority: NotificationPriority;

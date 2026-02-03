@@ -55,6 +55,7 @@ export interface IPlaylistChannel {
   id: string;
   name: string;
   slug?: string;
+  avatarUrl?: string;
 }
 
 /**
@@ -65,10 +66,13 @@ export interface IPlaylistVideoInfo {
   title: string;
   slug?: string;
   thumbnailUrl?: string;
+  posterUrl?: string;
   duration?: number;
   viewsCount: number;
+  views?: number; // Alias for viewsCount
   status: string;
   channel?: IPlaylistChannel;
+  createdAt?: string | Date;
 }
 
 /**
@@ -100,6 +104,14 @@ export interface IPlaylistResponse {
   user?: IPlaylistUser;
   videos?: IVideoInPlaylist[];
   isOwner?: boolean;
+
+  // Aliases for compatibility
+  title?: string; // Alias for name
+  videoCount?: number; // Alias for videosCount
+  viewCount?: number; // Alias for viewsCount
+  totalViews?: number; // Alias for viewsCount
+  totalDuration?: number;
+  isPublic?: boolean; // Derived from visibility === 'public'
 }
 
 /**

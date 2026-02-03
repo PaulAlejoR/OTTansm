@@ -3,8 +3,22 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Clock, Film, CheckCircle2, Calendar, Search, Trash2, Play, Loader2 } from 'lucide-react';
-import { useWatchHistory, useDeleteFromWatchHistory, useClearWatchHistory } from '@/hooks/api/useAnalytics';
+import {
+  ArrowLeft,
+  Clock,
+  Film,
+  CheckCircle2,
+  Calendar,
+  Search,
+  Trash2,
+  Play,
+  Loader2,
+} from 'lucide-react';
+import {
+  useWatchHistory,
+  useDeleteFromWatchHistory,
+  useClearWatchHistory,
+} from '@/hooks/api/useAnalytics';
 import { useAuth } from '@/hooks/useAuth';
 import type { IWatchHistory } from '@/types/analytics.types';
 
@@ -42,8 +56,9 @@ const filterByPeriod = (items: IWatchHistory[], filter: string): IWatchHistory[]
   const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
   const monthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
 
-  return items.filter(item => {
-    const itemDate = new Date(item.lastWatchedAt || item.updatedAt);
+  return items.filter((item) => {
+    const dateValue = item.lastWatchedAt || item.updatedAt || new Date().toISOString();
+    const itemDate = new Date(dateValue);
     switch (filter) {
       case 'Hoy':
         return itemDate >= today;
@@ -65,11 +80,12 @@ export default function HistoryPage() {
   const { token, isAuthenticated } = useAuth();
 
   // Queries
-  const { data: historyData, isLoading, error, refetch } = useWatchHistory(
-    { limit: 50 },
-    token || '',
-    isAuthenticated
-  );
+  const {
+    data: historyData,
+    isLoading,
+    error,
+    refetch,
+  } = useWatchHistory({ limit: 50 }, token || '', isAuthenticated);
 
   // Mutations
   const deleteFromHistory = useDeleteFromWatchHistory(token || '');
@@ -81,7 +97,7 @@ export default function HistoryPage() {
     let filtered = filterByPeriod(items, activeFilter);
 
     if (searchQuery) {
-      filtered = filtered.filter(item =>
+      filtered = filtered.filter((item) =>
         item.video?.title?.toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
@@ -93,17 +109,25 @@ export default function HistoryPage() {
   const stats = useMemo(() => {
     const items = historyData?.history || [];
     const totalVideos = items.length;
-    const completedVideos = items.filter(item => item.completed).length;
+    const completedVideos = items.filter((item) => item.completed).length;
     const totalSeconds = items.reduce((acc, item) => acc + (item.watchTimeSeconds || 0), 0);
     const totalHours = Math.floor(totalSeconds / 3600);
 
     const now = new Date();
     const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-    const thisWeek = items.filter(item => new Date(item.lastWatchedAt || item.updatedAt) >= weekAgo).length;
+    const thisWeek = items.filter((item) => {
+      const dateValue = item.lastWatchedAt || item.updatedAt || new Date().toISOString();
+      return new Date(dateValue) >= weekAgo;
+    }).length;
 
     return [
       { label: 'Videos Vistos', value: String(totalVideos), icon: Film, color: 'text-gray-200' },
-      { label: 'Completados', value: String(completedVideos), icon: CheckCircle2, color: 'text-white' },
+      {
+        label: 'Completados',
+        value: String(completedVideos),
+        icon: CheckCircle2,
+        color: 'text-white',
+      },
       { label: 'Horas Totales', value: String(totalHours), icon: Clock, color: 'text-white' },
       { label: 'Esta Semana', value: String(thisWeek), icon: Calendar, color: 'text-red-500' },
     ];
@@ -123,9 +147,9 @@ export default function HistoryPage() {
   // Estado de carga
   if (isLoading) {
     return (
-      <div className="w-full min-h-full bg-[#0a0a0a] flex items-center justify-center">
+      <div className="flex min-h-full w-full items-center justify-center bg-[#0a0a0a]">
         <div className="text-center">
-          <Loader2 className="h-12 w-12 animate-spin text-violet-500 mx-auto mb-4" />
+          <Loader2 className="mx-auto mb-4 h-12 w-12 animate-spin text-violet-500" />
           <p className="text-gray-400">Cargando historial...</p>
         </div>
       </div>
@@ -135,12 +159,12 @@ export default function HistoryPage() {
   // Estado de error
   if (error) {
     return (
-      <div className="w-full min-h-full bg-[#0a0a0a] flex items-center justify-center">
+      <div className="flex min-h-full w-full items-center justify-center bg-[#0a0a0a]">
         <div className="text-center">
-          <p className="text-red-400 mb-4">Error al cargar el historial</p>
+          <p className="mb-4 text-red-400">Error al cargar el historial</p>
           <button
             onClick={() => refetch()}
-            className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-500"
+            className="rounded-lg bg-violet-600 px-4 py-2 text-white hover:bg-violet-500"
           >
             Reintentar
           </button>
@@ -150,7 +174,7 @@ export default function HistoryPage() {
   }
 
   return (
-    <div className="w-full min-h-full bg-[#0a0a0a] px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 pt-20 sm:pt-24 pb-8 sm:pb-12 md:pb-16 text-white">
+    <div className="min-h-full w-full bg-[#0a0a0a] px-3 pt-20 pb-8 text-white sm:px-4 sm:pt-24 sm:pb-12 md:px-6 md:pb-16 lg:px-8 xl:px-12">
       <div className="mx-auto max-w-[2000px] space-y-6 sm:space-y-8">
         {/* 1. Header y Botón Volver */}
         <div>
@@ -163,12 +187,14 @@ export default function HistoryPage() {
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="rounded-full bg-white p-1.5 sm:p-2 text-black">
+            <div className="rounded-full bg-white p-1.5 text-black sm:p-2">
               <Clock className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold">Historial de Visualización</h1>
+            <h1 className="text-2xl font-bold sm:text-3xl">Historial de Visualización</h1>
           </div>
-          <p className="mt-2 ml-0 sm:ml-14 text-sm sm:text-base text-gray-400">Todo el contenido que has visto</p>
+          <p className="mt-2 ml-0 text-sm text-gray-400 sm:ml-14 sm:text-base">
+            Todo el contenido que has visto
+          </p>
         </div>
 
         {/* 2. Tarjetas de Estadísticas */}
@@ -223,7 +249,7 @@ export default function HistoryPage() {
           <button
             onClick={handleClearAll}
             disabled={clearHistory.isPending || historyItems.length === 0}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-red-500/20 bg-red-900/20 px-4 py-2 text-sm font-medium text-red-500 transition-colors hover:bg-red-900/40 md:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-red-500/20 bg-red-900/20 px-4 py-2 text-sm font-medium text-red-500 transition-colors hover:bg-red-900/40 disabled:cursor-not-allowed disabled:opacity-50 md:w-auto"
           >
             {clearHistory.isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -236,15 +262,17 @@ export default function HistoryPage() {
 
         {/* 4. Lista de Videos */}
         {historyItems.length === 0 ? (
-          <div className="text-center py-16">
-            <Clock className="h-16 w-16 text-gray-600 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-white mb-2">No hay historial</h3>
-            <p className="text-gray-400 mb-6">
-              {searchQuery ? 'No se encontraron videos con ese término' : 'Los videos que veas aparecerán aquí'}
+          <div className="py-16 text-center">
+            <Clock className="mx-auto mb-4 h-16 w-16 text-gray-600" />
+            <h3 className="mb-2 text-xl font-bold text-white">No hay historial</h3>
+            <p className="mb-6 text-gray-400">
+              {searchQuery
+                ? 'No se encontraron videos con ese término'
+                : 'Los videos que veas aparecerán aquí'}
             </p>
             <Link
               href="/explorar"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-violet-600 text-white rounded-lg font-semibold hover:bg-violet-500 transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-violet-500"
             >
               <Play className="h-5 w-5" />
               Explorar contenido
@@ -267,20 +295,22 @@ export default function HistoryPage() {
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="h-full w-full bg-gradient-to-br from-violet-900 to-violet-600 flex items-center justify-center">
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-violet-900 to-violet-600">
                       <Play className="h-12 w-12 text-white/50" />
                     </div>
                   )}
                   <div className="absolute inset-0 bg-black/20" />
 
                   <span className="absolute right-2 bottom-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-bold text-white">
-                    {formatDuration(item.durationSeconds - item.progressSeconds)}
+                    {formatDuration((item.durationSeconds ?? 0) - item.progressSeconds)}
                   </span>
 
                   <div className="absolute bottom-0 left-0 h-1 w-full bg-gray-700">
                     <div
                       className="h-full rounded-r-full bg-red-600"
-                      style={{ width: `${Math.round((item.progressSeconds / item.durationSeconds) * 100)}%` }}
+                      style={{
+                        width: `${Math.round((item.progressSeconds / (item.durationSeconds ?? 1)) * 100)}%`,
+                      }}
                     />
                   </div>
                 </div>
@@ -301,9 +331,14 @@ export default function HistoryPage() {
                           {item.video.category.name}
                         </span>
                       )}
-                      <span className="text-gray-500">{formatRelativeDate(item.lastWatchedAt || item.updatedAt)}</span>
                       <span className="text-gray-500">
-                        {Math.round((item.progressSeconds / item.durationSeconds) * 100)}% visto
+                        {formatRelativeDate(
+                          item.lastWatchedAt || item.updatedAt || new Date().toISOString()
+                        )}
+                      </span>
+                      <span className="text-gray-500">
+                        {Math.round((item.progressSeconds / (item.durationSeconds ?? 1)) * 100)}%
+                        visto
                       </span>
                       {item.completed && (
                         <span className="flex items-center gap-1 text-green-400">

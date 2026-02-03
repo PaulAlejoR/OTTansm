@@ -203,6 +203,7 @@ export interface IActivity {
   targetType?: TargetType;
   targetId?: string;
   content?: string;
+  description?: string; // Alias for content
   metadata: IActivityMetadata;
   isPublic: boolean;
   expiresAt?: string;
@@ -259,6 +260,9 @@ export interface ISocialStats {
   totalViews: number;
   engagementRate: number;
   lastActivityAt?: string;
+  // Additional properties for compatibility
+  totalWatchTime?: number;
+  favoritesCount?: number;
 }
 
 /**

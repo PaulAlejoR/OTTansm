@@ -2,7 +2,23 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { Bell, BellOff, Share2, Play, Clock, Eye, ThumbsUp, MoreVertical, Grid, List, CheckCircle, Users, Video, Calendar, Loader2 } from 'lucide-react';
+import {
+  Bell,
+  BellOff,
+  Share2,
+  Play,
+  Clock,
+  Eye,
+  ThumbsUp,
+  MoreVertical,
+  Grid,
+  List,
+  CheckCircle,
+  Users,
+  Video,
+  Calendar,
+  Loader2,
+} from 'lucide-react';
 import { useState, use, useMemo } from 'react';
 import Footer from '@/components/layout/Footer';
 import { useChannel, useSubscribeToChannel, useUnsubscribeFromChannel } from '@/hooks/useChannel';
@@ -60,10 +76,9 @@ export default function CanalPage({ params }: { params: Promise<{ id: string }> 
   const { data: channel, isLoading: channelLoading, error: channelError } = useChannel(id);
 
   // Fetch channel videos
-  const { data: videosData, isLoading: videosLoading } = useChannelVideos(
-    channel?.id || id,
-    { limit: 20 }
-  );
+  const { data: videosData, isLoading: videosLoading } = useChannelVideos(channel?.id || id, {
+    limit: 20,
+  });
 
   // Fetch user's public playlists
   const { data: playlistsData, isLoading: playlistsLoading } = useUserPlaylists(
@@ -112,9 +127,12 @@ export default function CanalPage({ params }: { params: Promise<{ id: string }> 
         onSuccess: () => setIsSubscribed(false),
       });
     } else {
-      subscribeMutation.mutate({ id: channel.id }, {
-        onSuccess: () => setIsSubscribed(true),
-      });
+      subscribeMutation.mutate(
+        { id: channel.id },
+        {
+          onSuccess: () => setIsSubscribed(true),
+        }
+      );
     }
   };
 
@@ -123,7 +141,7 @@ export default function CanalPage({ params }: { params: Promise<{ id: string }> 
 
   if (channelLoading) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-[#0a0a0a] text-white">
         <Loader2 className="h-8 w-8 animate-spin text-red-500" />
       </div>
     );
@@ -131,9 +149,9 @@ export default function CanalPage({ params }: { params: Promise<{ id: string }> 
 
   if (channelError || !channel) {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-[#0a0a0a] text-white">
         <div className="text-center">
-          <h1 className="text-2xl font-bold mb-2">Canal no encontrado</h1>
+          <h1 className="mb-2 text-2xl font-bold">Canal no encontrado</h1>
           <p className="text-zinc-400">El canal que buscas no existe o ha sido eliminado.</p>
           <Link href="/" className="mt-4 inline-block text-red-500 hover:text-red-400">
             Volver al inicio
@@ -157,13 +175,17 @@ export default function CanalPage({ params }: { params: Promise<{ id: string }> 
     joinedDate: channel.createdAt
       ? new Date(channel.createdAt).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
       : '',
-    links: channel.socialLinks || [],
+    links: channel.socialLinks
+      ? Object.entries(channel.socialLinks)
+          .filter(([, url]) => url)
+          .map(([name, url]) => ({ name, url: url as string }))
+      : [],
   };
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white">
       {/* Banner del Canal */}
-      <div className="relative h-48 w-full md:h-64 overflow-hidden">
+      <div className="relative h-48 w-full overflow-hidden md:h-64">
         {channelData.banner ? (
           <Image
             src={channelData.banner}
@@ -184,7 +206,7 @@ export default function CanalPage({ params }: { params: Promise<{ id: string }> 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-6">
             {/* Avatar */}
             {channelData.hasAvatarUrl ? (
-              <div className="relative h-32 w-32 rounded-full shadow-xl ring-4 ring-[#0a0a0a] sm:h-40 sm:w-40 overflow-hidden">
+              <div className="relative h-32 w-32 overflow-hidden rounded-full ring-4 shadow-xl ring-[#0a0a0a] sm:h-40 sm:w-40">
                 <Image
                   src={channelData.avatar}
                   alt={channelData.name}
@@ -193,7 +215,7 @@ export default function CanalPage({ params }: { params: Promise<{ id: string }> 
                 />
               </div>
             ) : (
-              <div className="flex h-32 w-32 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-purple-600 text-4xl font-bold text-white shadow-xl ring-4 ring-[#0a0a0a] sm:h-40 sm:w-40 sm:text-5xl">
+              <div className="flex h-32 w-32 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-purple-600 text-4xl font-bold text-white ring-4 shadow-xl ring-[#0a0a0a] sm:h-40 sm:w-40 sm:text-5xl">
                 {channelData.avatar}
               </div>
             )}
@@ -325,17 +347,13 @@ export default function CanalPage({ params }: { params: Promise<{ id: string }> 
                   <Loader2 className="h-8 w-8 animate-spin text-red-500" />
                 </div>
               ) : videos.length === 0 ? (
-                <div className="text-center py-12 text-zinc-400">
+                <div className="py-12 text-center text-zinc-400">
                   Este canal aún no tiene videos
                 </div>
               ) : viewMode === 'grid' ? (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {videos.map((video) => (
-                    <Link
-                      key={video.id}
-                      href={`/video/${video.id}`}
-                      className="group"
-                    >
+                    <Link key={video.id} href={`/video/${video.id}`} className="group">
                       <div className="relative aspect-video overflow-hidden rounded-xl bg-zinc-900">
                         {video.thumbnailUrl ? (
                           <Image
@@ -353,7 +371,7 @@ export default function CanalPage({ params }: { params: Promise<{ id: string }> 
                             <Play className="h-6 w-6 fill-white text-white" />
                           </div>
                         </div>
-                        <div className="absolute bottom-2 right-2 rounded bg-black/80 px-2 py-1 text-xs font-semibold">
+                        <div className="absolute right-2 bottom-2 rounded bg-black/80 px-2 py-1 text-xs font-semibold">
                           {video.duration}
                         </div>
                       </div>
@@ -398,7 +416,7 @@ export default function CanalPage({ params }: { params: Promise<{ id: string }> 
                             <Play className="h-5 w-5 fill-white text-white" />
                           </div>
                         </div>
-                        <div className="absolute bottom-2 right-2 rounded bg-black/80 px-2 py-1 text-xs font-semibold">
+                        <div className="absolute right-2 bottom-2 rounded bg-black/80 px-2 py-1 text-xs font-semibold">
                           {video.duration}
                         </div>
                       </div>
@@ -440,22 +458,18 @@ export default function CanalPage({ params }: { params: Promise<{ id: string }> 
                   <Loader2 className="h-8 w-8 animate-spin text-red-500" />
                 </div>
               ) : playlists.length === 0 ? (
-                <div className="text-center py-12 text-zinc-400">
+                <div className="py-12 text-center text-zinc-400">
                   Este canal aún no tiene playlists
                 </div>
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {playlists.map((playlist) => (
-                    <Link
-                      key={playlist.id}
-                      href={`/playlists/${playlist.id}`}
-                      className="group"
-                    >
+                    <Link key={playlist.id} href={`/playlists/${playlist.id}`} className="group">
                       <div className="relative aspect-video overflow-hidden rounded-xl bg-zinc-900">
                         {playlist.thumbnailUrl ? (
                           <Image
                             src={playlist.thumbnailUrl}
-                            alt={playlist.name}
+                            alt={playlist.name || 'Playlist'}
                             fill
                             className="object-cover"
                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
@@ -467,11 +481,9 @@ export default function CanalPage({ params }: { params: Promise<{ id: string }> 
                           <div className="mb-2 text-4xl font-bold text-white">
                             {playlist.videoCount}
                           </div>
-                          <div className="text-sm font-semibold text-white/80">
-                            Videos
-                          </div>
+                          <div className="text-sm font-semibold text-white/80">Videos</div>
                         </div>
-                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
+                        <div className="absolute right-0 bottom-0 left-0 bg-gradient-to-t from-black/80 to-transparent p-4">
                           <div className="flex items-center gap-2 text-xs text-white/80">
                             <Eye className="h-3 w-3" />
                             {playlist.views} visualizaciones
@@ -482,9 +494,7 @@ export default function CanalPage({ params }: { params: Promise<{ id: string }> 
                         <h3 className="font-semibold text-white group-hover:text-red-500">
                           {playlist.name}
                         </h3>
-                        <p className="mt-1 text-xs text-zinc-400">
-                          Ver playlist completa →
-                        </p>
+                        <p className="mt-1 text-xs text-zinc-400">Ver playlist completa →</p>
                       </div>
                     </Link>
                   ))}
@@ -525,17 +535,19 @@ export default function CanalPage({ params }: { params: Promise<{ id: string }> 
                     <div>
                       <h3 className="mb-2 font-semibold text-zinc-400">Enlaces</h3>
                       <div className="space-y-2">
-                        {channelData.links.map((link: { name?: string; url: string }, index: number) => (
-                          <a
-                            key={index}
-                            href={link.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="block text-sm text-blue-400 hover:text-blue-300 hover:underline"
-                          >
-                            {link.name || link.url} →
-                          </a>
-                        ))}
+                        {channelData.links.map(
+                          (link: { name?: string; url: string }, index: number) => (
+                            <a
+                              key={index}
+                              href={link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block text-sm text-blue-400 hover:text-blue-300 hover:underline"
+                            >
+                              {link.name || link.url} →
+                            </a>
+                          )
+                        )}
                       </div>
                     </div>
                   )}

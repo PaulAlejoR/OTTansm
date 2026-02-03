@@ -2,7 +2,19 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { ListVideo, Plus, Search, Play, Lock, Globe, MoreVertical, Eye, Video, Clock, Loader2 } from 'lucide-react';
+import {
+  ListVideo,
+  Plus,
+  Search,
+  Play,
+  Lock,
+  Globe,
+  MoreVertical,
+  Eye,
+  Video,
+  Clock,
+  Loader2,
+} from 'lucide-react';
 import { useState, useMemo } from 'react';
 import Footer from '@/components/layout/Footer';
 import { useMyPlaylists, useCreatePlaylist, useDeletePlaylist } from '@/hooks/usePlaylist';
@@ -53,9 +65,11 @@ export default function PlaylistsPage() {
   const filteredPlaylists = useMemo(() => {
     const playlists = playlistsData?.data || [];
     return playlists.filter((playlist: IPlaylistResponse) => {
-      const matchesSearch = playlist.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                           (playlist.description?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false);
-      const matchesVisibility = filterVisibility === 'all' ||
+      const matchesSearch =
+        playlist.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (playlist.description?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false);
+      const matchesVisibility =
+        filterVisibility === 'all' ||
         (filterVisibility === 'public' && playlist.visibility === PlaylistVisibility.PUBLIC) ||
         (filterVisibility === 'private' && playlist.visibility === PlaylistVisibility.PRIVATE);
       return matchesSearch && matchesVisibility;
@@ -104,9 +118,9 @@ export default function PlaylistsPage() {
   // Estado de carga
   if (isLoading) {
     return (
-      <div className="w-full min-h-full bg-[#0a0a0a] text-white flex items-center justify-center">
+      <div className="flex min-h-full w-full items-center justify-center bg-[#0a0a0a] text-white">
         <div className="text-center">
-          <Loader2 className="h-12 w-12 animate-spin text-red-500 mx-auto mb-4" />
+          <Loader2 className="mx-auto mb-4 h-12 w-12 animate-spin text-red-500" />
           <p className="text-gray-400">Cargando playlists...</p>
         </div>
       </div>
@@ -116,13 +130,13 @@ export default function PlaylistsPage() {
   // Estado de error
   if (error) {
     return (
-      <div className="w-full min-h-full bg-[#0a0a0a] text-white flex items-center justify-center">
+      <div className="flex min-h-full w-full items-center justify-center bg-[#0a0a0a] text-white">
         <div className="text-center">
-          <ListVideo className="h-16 w-16 text-gray-600 mx-auto mb-4" />
-          <p className="text-red-400 mb-4">Error al cargar las playlists</p>
+          <ListVideo className="mx-auto mb-4 h-16 w-16 text-gray-600" />
+          <p className="mb-4 text-red-400">Error al cargar las playlists</p>
           <button
             onClick={() => refetch()}
-            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-500"
+            className="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-500"
           >
             Reintentar
           </button>
@@ -132,18 +146,19 @@ export default function PlaylistsPage() {
   }
 
   return (
-    <div className="w-full min-h-full bg-[#0a0a0a] text-white">
-      <div className="max-w-[2000px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 pt-20 sm:pt-24 pb-8 sm:pb-12 md:pb-16 lg:pb-20">
+    <div className="min-h-full w-full bg-[#0a0a0a] text-white">
+      <div className="mx-auto max-w-[2000px] px-3 pt-20 pb-8 sm:px-4 sm:pt-24 sm:pb-12 md:px-6 md:pb-16 lg:px-8 lg:pb-20 xl:px-12">
         {/* Header */}
         <div className="mb-6 sm:mb-8">
-          <div className="flex flex-col gap-3 sm:gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold">Mis Playlists</h1>
-              <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-zinc-400">
-                {filteredPlaylists.length} lista{filteredPlaylists.length !== 1 ? 's' : ''} de reproducción
+              <h1 className="text-2xl font-bold sm:text-3xl">Mis Playlists</h1>
+              <p className="mt-1 text-xs text-zinc-400 sm:mt-2 sm:text-sm">
+                {filteredPlaylists.length} lista{filteredPlaylists.length !== 1 ? 's' : ''} de
+                reproducción
               </p>
             </div>
-            <button className="flex items-center gap-2 rounded-lg bg-red-600 px-4 sm:px-6 py-2.5 sm:py-3 font-semibold text-white transition-colors hover:bg-red-500 text-sm sm:text-base">
+            <button className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-500 sm:px-6 sm:py-3 sm:text-base">
               <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
               Nueva Playlist
             </button>
@@ -154,13 +169,13 @@ export default function PlaylistsPage() {
         <div className="mb-6 space-y-4">
           {/* Search */}
           <div className="relative max-w-xl">
-            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-500" />
+            <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-zinc-500" />
             <input
               type="text"
               placeholder="Buscar playlists..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-900/50 py-3 pl-10 pr-4 text-white placeholder-zinc-500 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/20"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-900/50 py-3 pr-4 pl-10 text-white placeholder-zinc-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none"
             />
           </div>
 
@@ -203,7 +218,7 @@ export default function PlaylistsPage() {
 
         {/* Playlists Grid */}
         {filteredPlaylists.length > 0 ? (
-          <div className="grid gap-4 sm:gap-5 md:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 md:gap-6 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {filteredPlaylists.map((playlist) => (
               <div
                 key={playlist.id}
@@ -230,10 +245,12 @@ export default function PlaylistsPage() {
                       </div>
                     </div>
                     {/* Visibility Badge */}
-                    <div className="absolute right-2 top-2">
-                      <div className={`flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium backdrop-blur-sm ${
-                        getVisibilityColor(playlist.visibility)
-                      }`}>
+                    <div className="absolute top-2 right-2">
+                      <div
+                        className={`flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium backdrop-blur-sm ${getVisibilityColor(
+                          playlist.visibility
+                        )}`}
+                      >
                         {getVisibilityIcon(playlist.visibility)}
                         {getVisibilityLabel(playlist.visibility)}
                       </div>
@@ -263,13 +280,13 @@ export default function PlaylistsPage() {
                         </>
                       )}
                       <span>•</span>
-                      <span>{formatRelativeDate(playlist.updatedAt)}</span>
+                      <span>{formatRelativeDate(String(playlist.updatedAt))}</span>
                     </div>
                   </div>
                 </Link>
 
                 {/* Actions Menu */}
-                <div className="absolute right-2 top-2 opacity-0 transition-opacity group-hover:opacity-100">
+                <div className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100">
                   <button className="rounded-lg bg-black/60 p-2 text-white backdrop-blur-sm transition-colors hover:bg-black/80">
                     <MoreVertical className="h-4 w-4" />
                   </button>
@@ -282,11 +299,11 @@ export default function PlaylistsPage() {
             <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-zinc-800">
               <ListVideo className="h-10 w-10 text-zinc-600" />
             </div>
-            <h3 className="text-lg font-semibold text-white">
-              No se encontraron playlists
-            </h3>
+            <h3 className="text-lg font-semibold text-white">No se encontraron playlists</h3>
             <p className="mt-2 text-sm text-zinc-400">
-              {searchQuery ? 'Intenta con otro término de búsqueda' : 'Crea tu primera playlist para organizar tus videos'}
+              {searchQuery
+                ? 'Intenta con otro término de búsqueda'
+                : 'Crea tu primera playlist para organizar tus videos'}
             </p>
             {!searchQuery && (
               <button className="mt-6 inline-flex items-center gap-2 rounded-lg bg-red-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-red-500">
@@ -300,12 +317,13 @@ export default function PlaylistsPage() {
         {/* Info Card */}
         <div className="mt-8 rounded-xl border border-blue-900/50 bg-blue-950/30 p-4">
           <div className="flex gap-3">
-            <ListVideo className="h-5 w-5 text-blue-400 flex-shrink-0 mt-0.5" />
+            <ListVideo className="mt-0.5 h-5 w-5 flex-shrink-0 text-blue-400" />
             <div>
               <h3 className="font-semibold text-blue-400">Organiza tus videos</h3>
               <p className="mt-1 text-sm text-blue-300/80">
-                Las playlists te permiten agrupar videos por temas, guardar tus favoritos y compartir colecciones con otros usuarios.
-                Puedes hacer tus playlists públicas, privadas o no listadas.
+                Las playlists te permiten agrupar videos por temas, guardar tus favoritos y
+                compartir colecciones con otros usuarios. Puedes hacer tus playlists públicas,
+                privadas o no listadas.
               </p>
             </div>
           </div>

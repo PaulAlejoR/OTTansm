@@ -204,13 +204,24 @@ export interface IWatchHistory {
   watchTimeSeconds: number;
   completed: boolean;
   lastWatchedAt: string;
+  updatedAt?: string; // Alias for lastWatchedAt
   sessionId?: string;
   deviceType?: DeviceType;
   video?: {
     id: string;
     title: string;
     thumbnail?: string;
+    thumbnailUrl?: string; // Alias for thumbnail
+    slug?: string;
     duration: number;
+    channel?: {
+      id: string;
+      name: string;
+    };
+    category?: {
+      id: string;
+      name: string;
+    };
   };
 }
 
@@ -574,6 +585,7 @@ export interface IEventsResponse {
  */
 export interface IWatchHistoryResponse {
   data: IWatchHistory[];
+  history?: IWatchHistory[]; // Alias for data
   total: number;
   page: number;
   limit: number;

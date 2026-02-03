@@ -214,6 +214,7 @@ export interface CategorySummary {
   description: string | null;
   thumbnailUrl: string | null;
   iconUrl: string | null;
+  imageUrl?: string | null; // Alias for thumbnailUrl
   displayOrder: number;
   isActive: boolean;
   videoCount?: number;

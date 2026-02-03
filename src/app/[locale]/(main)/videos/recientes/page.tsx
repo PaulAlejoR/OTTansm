@@ -2,10 +2,9 @@
 
 import React from 'react';
 import { Clock, Calendar, Eye, Loader2 } from 'lucide-react';
-import { VideoGrid, VideoCard } from '@/components/features/video';
+import { VideoGrid } from '@/components/features/video';
 import { useVideos } from '@/hooks/useVideo';
 import { VideoStatus, VideoVisibility, VideoSortBy, SortOrder } from '@/types/video.types';
-import { cn } from '@/lib/utils';
 
 export default function RecientesPage() {
   const { data, isLoading, error } = useVideos({
@@ -16,7 +15,7 @@ export default function RecientesPage() {
     limit: 50,
   });
 
-  const videos = data?.data ?? [];
+  const videos = React.useMemo(() => data?.data ?? [], [data?.data]);
 
   // Group videos by date
   const groupedVideos = React.useMemo(() => {
@@ -76,7 +75,9 @@ export default function RecientesPage() {
         </div>
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Videos Recientes</h1>
-          <p className="text-gray-500 dark:text-gray-400">Las últimas publicaciones de nuestra plataforma</p>
+          <p className="text-gray-500 dark:text-gray-400">
+            Las últimas publicaciones de nuestra plataforma
+          </p>
         </div>
       </div>
 
@@ -105,11 +106,7 @@ export default function RecientesPage() {
                     ({groupVideos.length} {groupVideos.length === 1 ? 'video' : 'videos'})
                   </span>
                 </div>
-                <VideoGrid>
-                  {groupVideos.map((video) => (
-                    <VideoCard key={video.id} video={video} showChannel showViews />
-                  ))}
-                </VideoGrid>
+                <VideoGrid videos={groupVideos} showChannel />
               </section>
             );
           })}

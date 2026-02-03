@@ -3,12 +3,11 @@
  * Hook para gestionar la autenticación en componentes React
  */
 
-import { useCallback, useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import authService from '@/services/auth/auth.service';
 
 // Refresh token 5 minutes before expiration (check every minute)
 const TOKEN_REFRESH_INTERVAL = 60 * 1000; // 1 minute
-const TOKEN_REFRESH_BUFFER = 5 * 60 * 1000; // 5 minutes before expiration
 import type {
   LoginDto,
   RegisterDto,
@@ -45,9 +44,10 @@ interface UseAuthActions {
   loginWithGoogle: () => void;
   loginWithFacebook: () => void;
   clearError: () => void;
+  getToken: () => string | null;
 }
 
-export type UseAuthReturn = UseAuthState & UseAuthActions;
+export type UseAuthReturn = UseAuthState & UseAuthActions & { token: string | null };
 
 /**
  * Hook para gestionar autenticación
@@ -401,9 +401,20 @@ export function useAuth(): UseAuthReturn {
     setState((prev) => ({ ...prev, error: null }));
   }, []);
 
+  /**
+   * Get Token
+   */
+  const getToken = useCallback((): string | null => {
+    return authService.getAccessToken();
+  }, []);
+
+  // Computed token value
+  const token = state.isAuthenticated ? authService.getAccessToken() : null;
+
   return {
     // State
     ...state,
+    token,
 
     // Actions
     login,
@@ -422,6 +433,7 @@ export function useAuth(): UseAuthReturn {
     loginWithGoogle,
     loginWithFacebook,
     clearError,
+    getToken,
   };
 }
 

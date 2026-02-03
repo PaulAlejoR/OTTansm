@@ -32,7 +32,7 @@ export interface CreateChannelDto {
   bannerUrl?: string;
   trailerVideoId?: string; // UUID del video trailer
   socialLinks?: SocialLinksDto;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 /**
@@ -47,7 +47,7 @@ export interface UpdateChannelDto {
   bannerUrl?: string;
   trailerVideoId?: string;
   socialLinks?: SocialLinksDto;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 /**
@@ -190,12 +190,24 @@ export interface Channel {
   totalViews: number;
   totalLikes: number;
   socialLinks?: SocialLinks;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   createdAt: string; // ISO 8601
   updatedAt: string; // ISO 8601
   deletedAt?: string; // ISO 8601
   isSubscribed?: boolean; // Si el usuario actual está suscrito
   user?: ChannelUser; // Información del usuario (si includeUser=true)
+
+  // Aliases and additional properties for compatibility
+  ownerId?: string; // Alias for userId
+  subscriberCount?: number; // Alias for subscribersCount
+  videoCount?: number; // Alias for videosCount
+  location?: string;
+  contactEmail?: string;
+  websiteUrl?: string; // Alias for website
+  country?: string;
+  language?: string;
+  team?: unknown[];
+  achievements?: unknown[];
 }
 
 /**
@@ -275,6 +287,7 @@ export interface PopularChannel {
   videosCount: number;
   totalViews: number;
   growthRate?: number; // Tasa de crecimiento en el período
+  description?: string;
 }
 
 // ==================== Respuestas ====================
@@ -282,12 +295,12 @@ export interface PopularChannel {
 /**
  * Respuesta paginada de canales
  */
-export interface PaginatedChannelsResponse extends PaginatedResponse<Channel> {}
+export type PaginatedChannelsResponse = PaginatedResponse<Channel>;
 
 /**
  * Respuesta paginada de suscripciones
  */
-export interface PaginatedSubscriptionsResponse extends PaginatedResponse<ChannelSubscription> {}
+export type PaginatedSubscriptionsResponse = PaginatedResponse<ChannelSubscription>;
 
 /**
  * Respuesta de eliminación de canal
