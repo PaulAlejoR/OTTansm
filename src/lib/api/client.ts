@@ -141,7 +141,7 @@ export class ApiClient {
               // Update the header with new token
               this.setAuthToken(newToken);
               // Retry the original request with new token
-              const retryHeaders = { ...headers, Authorization: `Bearer ${newToken}` };
+              const retryHeaders: Record<string, string> = { ...headers, Authorization: `Bearer ${newToken}` };
               const retryOptions: RequestInit = {
                 method,
                 headers: retryHeaders,
