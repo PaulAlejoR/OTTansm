@@ -248,20 +248,20 @@ export function TVGuide({ channels, timeSlotMinutes = 30, visibleHours = 3 }: TV
               <div className="sticky left-0 z-10 flex w-32 shrink-0 items-center justify-center border-r border-zinc-800/50 bg-[#1a1a1a] p-3">
                 <div className="flex flex-col items-center gap-2">
                   {/* Logo del canal */}
-                  <div className="relative flex h-16 w-16 items-center justify-center rounded-xl border border-blue-500/50 bg-gradient-to-br from-blue-600 to-blue-700 shadow-lg">
+                  <div className="relative flex h-20 w-20 items-center justify-center">
                     {channel.logo ? (
                       <img
                         src={channel.logo}
                         alt={channel.name}
-                        className="h-14 w-14 rounded-lg object-contain"
+                        className="h-20 w-20 object-contain"
                       />
                     ) : (
-                      <span className="text-lg font-black text-white">
+                      <span className="text-xl font-black text-white">
                         {channel.number.replace('CH-', '')}
                       </span>
                     )}
                     {channel.isHD && (
-                      <span className="absolute -top-1 -right-1 rounded bg-blue-500 px-1.5 py-0.5 text-[8px] font-bold text-white">
+                      <span className="absolute top-0 right-0 rounded bg-red-500 px-1 py-0.5 text-xs leading-none font-bold text-white">
                         HD
                       </span>
                     )}
