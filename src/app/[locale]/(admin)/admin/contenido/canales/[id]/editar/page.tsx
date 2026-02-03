@@ -311,7 +311,7 @@ export default function AdminEditChannelPage({ params }: { params: Promise<{ id:
         avatarUrl: channel.avatarUrl || '',
         bannerUrl: channel.bannerUrl || '',
         isActive: channel.isActive ?? true,
-        category: channel.metadata?.category || '',
+        category: (channel.metadata?.category as string) || '',
         website: channel.socialLinks?.website || '',
         youtube: channel.socialLinks?.youtube || '',
         twitter: channel.socialLinks?.twitter || '',

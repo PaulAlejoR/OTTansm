@@ -395,7 +395,7 @@ export default function ChannelsPage() {
     
     channelCategories.forEach(cat => {
       categorized[cat.slug] = channelsData.data.filter((channel: Channel) => {
-        const categoryMatch = channel.metadata?.category?.toLowerCase() === cat.slug.toLowerCase();
+        const categoryMatch = (channel.metadata?.category as string | undefined)?.toLowerCase() === cat.slug.toLowerCase();
         const nameMatch = channel.name.toLowerCase().includes(cat.slug.toLowerCase());
         const descMatch = channel.description?.toLowerCase().includes(cat.slug.toLowerCase());
         return categoryMatch || nameMatch || descMatch;

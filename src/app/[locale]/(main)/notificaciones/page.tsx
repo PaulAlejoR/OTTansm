@@ -25,14 +25,14 @@ import { NotificationType } from '@/types/notification.types';
 const getNotificationConfig = (type: NotificationType) => {
   const configs: Record<string, { icon: typeof Video; color: string }> = {
     [NotificationType.NEW_VIDEO]: { icon: Video, color: 'bg-blue-500/20 text-blue-400' },
-    [NotificationType.VIDEO_LIKE]: { icon: Heart, color: 'bg-red-500/20 text-red-400' },
-    [NotificationType.COMMENT]: { icon: MessageCircle, color: 'bg-purple-500/20 text-purple-400' },
+    [NotificationType.VIDEO_LIKED]: { icon: Heart, color: 'bg-red-500/20 text-red-400' },
+    [NotificationType.VIDEO_COMMENTED]: { icon: MessageCircle, color: 'bg-purple-500/20 text-purple-400' },
     [NotificationType.COMMENT_REPLY]: {
       icon: MessageCircle,
       color: 'bg-purple-500/20 text-purple-400',
     },
-    [NotificationType.NEW_SUBSCRIBER]: { icon: UserPlus, color: 'bg-green-500/20 text-green-400' },
-    [NotificationType.STREAM_LIVE]: { icon: Tv, color: 'bg-orange-500/20 text-orange-400' },
+    [NotificationType.NEW_FOLLOWER]: { icon: UserPlus, color: 'bg-green-500/20 text-green-400' },
+    [NotificationType.LIVE_STARTED]: { icon: Tv, color: 'bg-orange-500/20 text-orange-400' },
     [NotificationType.REMINDER]: { icon: Calendar, color: 'bg-yellow-500/20 text-yellow-400' },
   };
   return configs[type] || { icon: Bell, color: 'bg-zinc-500/20 text-zinc-400' };
@@ -248,7 +248,7 @@ export default function NotificacionesPage() {
                         </div>
 
                         {/* Special Badge for Live */}
-                        {notification.type === NotificationType.STREAM_LIVE && (
+                        {notification.type === NotificationType.LIVE_STARTED && (
                           <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-red-600 px-2 py-1 text-xs font-bold text-white">
                             <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
                             EN VIVO
