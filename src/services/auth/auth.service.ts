@@ -33,8 +33,8 @@ const STORAGE_KEYS = {
 const COOKIE_CONFIG = {
   ACCESS_TOKEN: 'accessToken',
   REFRESH_TOKEN: 'refreshToken',
-  MAX_AGE_ACCESS: 15 * 60, // 15 minutos
-  MAX_AGE_REFRESH: 7 * 24 * 60 * 60, // 7 días
+  MAX_AGE_ACCESS: 30 * 24 * 60 * 60, // 30 días (la cookie persiste, el token se refresca automáticamente)
+  MAX_AGE_REFRESH: 30 * 24 * 60 * 60, // 30 días
 } as const;
 
 /**
@@ -129,6 +129,7 @@ class TokenStorage {
 
   /**
    * Verificar si el token ha expirado
+   * Nota: Devuelve false si no hay expiresAt, para no forzar logout innecesario
    */
   isTokenExpired(): boolean {
     if (typeof window === 'undefined') return true;
@@ -137,6 +138,38 @@ class TokenStorage {
     if (!expiresAt) return false;
 
     return Date.now() >= parseInt(expiresAt, 10);
+  }
+
+  /**
+   * Verificar si hay tokens guardados (access o refresh)
+   */
+  hasTokens(): boolean {
+    if (typeof window === 'undefined') return false;
+    return !!(this.getAccessToken() || this.getRefreshToken());
+  }
+
+  /**
+   * Verificar si hay refresh token disponible
+   */
+  hasRefreshToken(): boolean {
+    if (typeof window === 'undefined') return false;
+    return !!this.getRefreshToken();
+  }
+
+  /**
+   * Verificar si el token está próximo a expirar (dentro del buffer)
+   * @param bufferMs - Tiempo buffer en milisegundos (default: 5 minutos)
+   */
+  isTokenExpiringSoon(bufferMs: number = 5 * 60 * 1000): boolean {
+    if (typeof window === 'undefined') return true;
+
+    const expiresAt = localStorage.getItem(STORAGE_KEYS.EXPIRES_AT);
+    if (!expiresAt) return false;
+
+    const expirationTime = parseInt(expiresAt, 10);
+    const bufferTime = Date.now() + bufferMs;
+
+    return bufferTime >= expirationTime;
   }
 
   /**
@@ -290,10 +323,34 @@ export class AuthService {
 
   /**
    * Verificar si el usuario está autenticado
+   * Devuelve true si hay access token válido O si hay refresh token disponible
    */
   isAuthenticated(): boolean {
-    const token = tokenStorage.getAccessToken();
-    return !!token && !tokenStorage.isTokenExpired();
+    const accessToken = tokenStorage.getAccessToken();
+    const refreshToken = tokenStorage.getRefreshToken();
+
+    // Si hay access token y no ha expirado, está autenticado
+    if (accessToken && !tokenStorage.isTokenExpired()) {
+      return true;
+    }
+
+    // Si el access token expiró pero hay refresh token, aún está autenticado
+    // (el token se refrescará automáticamente)
+    if (refreshToken) {
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * Verificar si el token necesita refresh
+   * Devuelve true si el token ya expiró O si está próximo a expirar (dentro del buffer)
+   */
+  needsTokenRefresh(): boolean {
+    if (!tokenStorage.hasRefreshToken()) return false;
+    // Refresh if expired or expiring within 5 minutes
+    return tokenStorage.isTokenExpired() || tokenStorage.isTokenExpiringSoon(5 * 60 * 1000);
   }
 
   /**
@@ -388,6 +445,20 @@ export class AuthService {
     } else {
       console.log('[AuthService] No hay token para inicializar');
     }
+
+    // Configurar handler de refresh automático para el API client
+    apiClient.setRefreshTokenHandler(async () => {
+      try {
+        const refreshSuccess = await this.refreshToken();
+        if (refreshSuccess) {
+          return tokenStorage.getAccessToken();
+        }
+        return null;
+      } catch (error) {
+        console.error('[AuthService] Error en refresh handler:', error);
+        return null;
+      }
+    });
   }
 }
 

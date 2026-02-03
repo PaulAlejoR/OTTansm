@@ -5,11 +5,12 @@
 
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Filter, Grid, List, SlidersHorizontal, TrendingUp } from 'lucide-react';
+import { Filter, Grid, List, SlidersHorizontal, TrendingUp, Loader2 } from 'lucide-react';
 import { VideoGrid } from '@/components/features/video';
 import { useVideos, useInfiniteVideos } from '@/hooks/useVideo';
+import { useCategories } from '@/hooks/useCategory';
 import { VideoStatus, VideoVisibility, VideoSortBy, SortOrder } from '@/types/video.types';
 import { cn } from '@/lib/utils';
 
@@ -53,16 +54,23 @@ export default function VideosPage() {
     }
   };
 
-  // Categorías de ejemplo (deberían venir del backend)
-  const categories = [
-    { id: 'all', name: 'Todos' },
-    { id: 'peliculas', name: 'Películas' },
-    { id: 'series', name: 'Series' },
-    { id: 'documentales', name: 'Documentales' },
-    { id: 'deportes', name: 'Deportes' },
-    { id: 'musica', name: 'Música' },
-    { id: 'noticias', name: 'Noticias' },
-  ];
+  // Cargar categorías del backend
+  const { data: categoriesData, isLoading: categoriesLoading } = useCategories({
+    limit: 20,
+    isActive: true
+  });
+
+  // Preparar categorías con opción "Todos" al inicio
+  const categories = useMemo(() => {
+    const baseCategories = [{ id: 'all', name: 'Todos' }];
+    if (categoriesData?.data) {
+      return [
+        ...baseCategories,
+        ...categoriesData.data.map(cat => ({ id: cat.id, name: cat.name }))
+      ];
+    }
+    return baseCategories;
+  }, [categoriesData]);
 
   if (error) {
     return (

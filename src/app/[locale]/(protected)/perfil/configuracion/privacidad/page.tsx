@@ -1,7 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { Loader2 } from 'lucide-react';
+import { userService } from '@/services/user';
+import type { UserPreferences } from '@/types/user.types';
 
 export default function PrivacidadPage() {
   const [settings, setSettings] = useState({
@@ -12,10 +15,70 @@ export default function PrivacidadPage() {
     compartirDatos: false,
     publicidadPersonalizada: true,
   });
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+
+  // Load privacy settings from backend
+  useEffect(() => {
+    const loadPrivacySettings = async () => {
+      try {
+        const prefs = await userService.getPreferences();
+        setSettings({
+          perfilPublico: prefs.privacy?.profileVisibility === 'public',
+          mostrarActividad: prefs.privacy?.showWatchHistory ?? true,
+          mostrarListas: prefs.privacy?.showPlaylists ?? false,
+          permitirSeguimiento: true, // Default, not in backend type yet
+          compartirDatos: false, // Default, not in backend type yet
+          publicidadPersonalizada: true, // Default, not in backend type yet
+        });
+      } catch (error) {
+        console.error('Error loading privacy settings:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadPrivacySettings();
+  }, []);
+
+  // Save privacy settings to backend
+  const handleSave = async () => {
+    setIsSaving(true);
+    setSaveError(null);
+    setSaveSuccess(false);
+
+    try {
+      await userService.updatePreferences({
+        privacy: {
+          profileVisibility: settings.perfilPublico ? 'public' : 'private',
+          showWatchHistory: settings.mostrarActividad,
+          showPlaylists: settings.mostrarListas,
+        },
+      });
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Error al guardar configuración');
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const toggleSetting = (key: string) => {
     setSettings({ ...settings, [key]: !settings[key as keyof typeof settings] });
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-black text-white pt-24 pb-20 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-purple-500 mx-auto mb-4" />
+          <p className="text-gray-400">Cargando configuración de privacidad...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-black text-white pt-24 pb-20">
@@ -208,9 +271,32 @@ export default function PrivacidadPage() {
           </div>
         </div>
 
+        {/* Status Messages */}
+        {saveError && (
+          <div className="bg-red-900/50 border border-red-500 text-red-200 px-4 py-3 rounded-xl mb-4">
+            {saveError}
+          </div>
+        )}
+        {saveSuccess && (
+          <div className="bg-green-900/50 border border-green-500 text-green-200 px-4 py-3 rounded-xl mb-4">
+            ¡Configuración guardada correctamente!
+          </div>
+        )}
+
         {/* Save Button */}
-        <button className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white py-4 rounded-xl font-bold text-lg transition-all duration-300 hover:scale-105 shadow-lg shadow-purple-500/50">
-          Guardar Configuración
+        <button
+          onClick={handleSave}
+          disabled={isSaving}
+          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white py-4 rounded-xl font-bold text-lg transition-all duration-300 hover:scale-105 shadow-lg shadow-purple-500/50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        >
+          {isSaving ? (
+            <>
+              <Loader2 className="h-5 w-5 animate-spin" />
+              Guardando...
+            </>
+          ) : (
+            'Guardar Configuración'
+          )}
         </button>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
+import authService from '@/services/auth/auth.service';
 
 export default function OAuthCallbackPage() {
   const router = useRouter();
@@ -13,9 +14,10 @@ export default function OAuthCallbackPage() {
 
   useEffect(() => {
     const processCallback = async () => {
-      const code = searchParams.get('code');
+      const accessToken = searchParams.get('accessToken');
+      const refreshToken = searchParams.get('refreshToken');
+      const expiresIn = searchParams.get('expiresIn');
       const error = searchParams.get('error');
-      const provider = searchParams.get('provider') || 'OAuth';
 
       if (error) {
         setStatus('error');
@@ -23,22 +25,40 @@ export default function OAuthCallbackPage() {
         return;
       }
 
-      if (!code) {
+      if (!accessToken || !refreshToken) {
         setStatus('error');
-        setMessage('No se recibió código de autorización');
+        setMessage('No se recibieron los tokens de autenticación');
         return;
       }
 
-      // Simulate OAuth token exchange
-      setTimeout(() => {
+      try {
+        // Store tokens using auth service
+        // Import tokenStorage to save tokens
+        const { tokenStorage } = await import('@/services/auth/auth.service');
+        tokenStorage.saveTokens(
+          accessToken,
+          refreshToken,
+          expiresIn ? parseInt(expiresIn, 10) : undefined
+        );
+
+        // Initialize auth service with new token
+        authService.initialize();
+
+        // Get current user to validate tokens
+        await authService.getCurrentUser();
+
         setStatus('success');
-        setMessage(`Autenticación exitosa con ${provider}`);
-        
-        // Redirect to dashboard after 2 seconds
+        setMessage('Autenticación exitosa');
+
+        // Redirect to dashboard after 1.5 seconds
         setTimeout(() => {
           router.push('/inicio');
-        }, 2000);
-      }, 1500);
+        }, 1500);
+      } catch (err) {
+        console.error('Error processing OAuth callback:', err);
+        setStatus('error');
+        setMessage('Error al procesar la autenticación');
+      }
     };
 
     processCallback();

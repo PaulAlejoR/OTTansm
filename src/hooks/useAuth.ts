@@ -3,8 +3,12 @@
  * Hook para gestionar la autenticación en componentes React
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import authService from '@/services/auth/auth.service';
+
+// Refresh token 5 minutes before expiration (check every minute)
+const TOKEN_REFRESH_INTERVAL = 60 * 1000; // 1 minute
+const TOKEN_REFRESH_BUFFER = 5 * 60 * 1000; // 5 minutes before expiration
 import type {
   LoginDto,
   RegisterDto,
@@ -61,6 +65,23 @@ export function useAuth(): UseAuthReturn {
     const initAuth = async () => {
       try {
         if (authService.isAuthenticated()) {
+          // Si el token necesita refresh, refrescarlo primero
+          if (authService.needsTokenRefresh()) {
+            console.log('[useAuth] Token expirado, intentando refrescar...');
+            const refreshSuccess = await authService.refreshToken();
+            if (!refreshSuccess) {
+              console.log('[useAuth] No se pudo refrescar el token');
+              setState({
+                user: null,
+                isAuthenticated: false,
+                isLoading: false,
+                error: null,
+              });
+              return;
+            }
+            console.log('[useAuth] Token refrescado exitosamente');
+          }
+
           const user = await authService.getCurrentUser();
           setState({
             user,
@@ -77,6 +98,7 @@ export function useAuth(): UseAuthReturn {
           });
         }
       } catch (_error) {
+        console.error('[useAuth] Error en inicialización:', _error);
         setState({
           user: null,
           isAuthenticated: false,
@@ -88,6 +110,28 @@ export function useAuth(): UseAuthReturn {
 
     initAuth();
   }, []);
+
+  // Periodic token refresh to keep session alive
+  useEffect(() => {
+    if (!state.isAuthenticated) return;
+
+    const checkAndRefreshToken = async () => {
+      try {
+        if (authService.needsTokenRefresh()) {
+          console.log('[useAuth] Token próximo a expirar, refrescando...');
+          await authService.refreshToken();
+        }
+      } catch (error) {
+        console.error('[useAuth] Error en refresh periódico:', error);
+      }
+    };
+
+    // Check immediately and then periodically
+    checkAndRefreshToken();
+    const intervalId = setInterval(checkAndRefreshToken, TOKEN_REFRESH_INTERVAL);
+
+    return () => clearInterval(intervalId);
+  }, [state.isAuthenticated]);
 
   /**
    * Login

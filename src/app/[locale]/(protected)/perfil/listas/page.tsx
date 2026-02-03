@@ -2,65 +2,71 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useMemo } from 'react';
+import { Loader2, ListVideo } from 'lucide-react';
+import { useMyPlaylists } from '@/hooks/usePlaylist';
+import type { IPlaylistResponse } from '@/types/playlist.types';
+
+// Colors for playlists without custom thumbnail
+const playlistColors = [
+  'from-purple-600 to-blue-600',
+  'from-red-600 to-orange-600',
+  'from-pink-600 to-purple-600',
+  'from-green-600 to-teal-600',
+  'from-yellow-600 to-amber-600',
+  'from-cyan-600 to-blue-600',
+];
+
+// Default emojis for playlists
+const playlistEmojis = ['📋', '🎬', '📺', '🎭', '⭐', '💫', '🔥', '❤️'];
 
 export default function ListasPage() {
   const router = useRouter();
-  const listas = [
-    {
-      id: '1',
-      nombre: 'Ver más tarde',
-      descripcion: 'Contenido que quiero ver próximamente',
-      itemCount: 12,
-      isPublic: false,
-      thumbnail: '⏰',
-      color: 'from-purple-600 to-blue-600',
-    },
-    {
-      id: '2',
-      nombre: 'Películas de acción',
-      descripcion: 'Las mejores películas de acción',
-      itemCount: 28,
-      isPublic: true,
-      thumbnail: '💥',
-      color: 'from-red-600 to-orange-600',
-    },
-    {
-      id: '3',
-      nombre: 'Series para maratonear',
-      descripcion: 'Series perfectas para ver en un fin de semana',
-      itemCount: 8,
-      isPublic: true,
-      thumbnail: '📺',
-      color: 'from-pink-600 to-purple-600',
-    },
-    {
-      id: '4',
-      nombre: 'Documentales',
-      descripcion: 'Documentales educativos e interesantes',
-      itemCount: 15,
-      isPublic: false,
-      thumbnail: '🎬',
-      color: 'from-green-600 to-teal-600',
-    },
-    {
-      id: '5',
-      nombre: 'Clásicos del cine',
-      descripcion: 'Películas clásicas que nunca pasan de moda',
-      itemCount: 22,
-      isPublic: true,
-      thumbnail: '🎭',
-      color: 'from-yellow-600 to-amber-600',
-    },
-    {
-      id: '6',
-      nombre: 'Comedia',
-      descripcion: 'Para reír un rato',
-      itemCount: 19,
-      isPublic: false,
-      thumbnail: '😂',
-      color: 'from-cyan-600 to-blue-600',
-    },
-  ];
+
+  // Fetch user playlists from backend
+  const { data: playlistsData, isLoading, error, refetch } = useMyPlaylists();
+
+  // Transform playlists for display
+  const listas = useMemo(() => {
+    const playlists = playlistsData?.data || [];
+    return playlists.map((playlist: IPlaylistResponse, index: number) => ({
+      id: playlist.id,
+      nombre: playlist.name,
+      descripcion: playlist.description || `Playlist con ${playlist.videoCount || 0} videos`,
+      itemCount: playlist.videoCount || 0,
+      isPublic: playlist.isPublic,
+      thumbnail: playlistEmojis[index % playlistEmojis.length],
+      color: playlistColors[index % playlistColors.length],
+    }));
+  }, [playlistsData]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-black text-white pt-24 pb-20 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-purple-500 mx-auto mb-4" />
+          <p className="text-gray-400">Cargando listas...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-black text-white pt-24 pb-20 flex items-center justify-center">
+        <div className="text-center">
+          <ListVideo className="h-16 w-16 text-gray-600 mx-auto mb-4" />
+          <p className="text-red-400 mb-4">Error al cargar las listas</p>
+          <button
+            onClick={() => refetch()}
+            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-500"
+          >
+            Reintentar
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-black text-white pt-24 pb-20">

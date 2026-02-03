@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Users,
   Video,
@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   BarChart3,
   DollarSign,
+  Tv,
 } from 'lucide-react';
 import Link from 'next/link';
 import {
@@ -27,8 +28,11 @@ import {
   Cell,
   Legend,
 } from 'recharts';
-import { useAdminDashboard } from '@/hooks/useAdmin';
+import { useAdminDashboard, useAdminStats } from '@/hooks/useAdmin';
+import { useVideos } from '@/hooks/useVideo';
+import { useLiveStreams } from '@/hooks/useStream';
 import { formatLargeNumber } from '@/services/admin';
+import { VideoStatus } from '@/types/video.types';
 
 // --- INTERFACES PARA EL TIPADO ---
 
@@ -38,7 +42,7 @@ interface CustomPayload {
   value: number | string;
   color?: string;
   fill?: string;
-  payload?: Record<string, unknown>; // Para datos extra anidados si fuera necesario
+  payload?: Record<string, unknown>;
 }
 
 interface CustomTooltipProps {
@@ -48,99 +52,16 @@ interface CustomTooltipProps {
 }
 
 // 2. Interfaz unificada para Videos y Streams
-// Usamos '?' para propiedades que solo existen en uno de los dos tipos
 interface ContentItem {
-  id: number;
+  id: string | number;
   title: string;
   duration: string;
-  status?: string; // Común (aunque opcional en streams según tus mocks)
-  date?: string; // Solo Video
-  views?: string; // Solo Video
-  host?: string; // Solo Stream
-  viewers?: number; // Solo Stream
+  status?: string;
+  date?: string;
+  views?: string;
+  host?: string;
+  viewers?: number;
 }
-
-// --- DATOS MOCK ---
-
-const revenueData = [
-  { name: 'Lun', value: 4000 },
-  { name: 'Mar', value: 3000 },
-  { name: 'Mie', value: 2000 },
-  { name: 'Jue', value: 2780 },
-  { name: 'Vie', value: 1890 },
-  { name: 'Sab', value: 2390 },
-  { name: 'Dom', value: 3490 },
-];
-
-const crecimientoUsuario = [
-  { name: 'Ene', total: 1200, nuevos: 200, cancelados: 50 },
-  { name: 'Feb', total: 1350, nuevos: 250, cancelados: 40 },
-  { name: 'Mar', total: 1600, nuevos: 350, cancelados: 60 },
-  { name: 'Abr', total: 2100, nuevos: 550, cancelados: 30 },
-  { name: 'May', total: 2500, nuevos: 450, cancelados: 50 },
-  { name: 'Jun', total: 2900, nuevos: 480, cancelados: 40 },
-];
-
-const estadoUsuario = [
-  { name: 'Activos', value: 2400, color: '#8b5cf6' },
-  { name: 'Inactivos', value: 400, color: '#71717a' },
-  { name: 'Suspendidos', value: 50, color: '#f97316' },
-  { name: 'Baneados', value: 20, color: '#ef4444' },
-];
-
-const contenidoData = [
-  { name: 'Videos', cantidad: 450, color: '#8b5cf6' },
-  { name: 'Streams', cantidad: 120, color: '#ec4899' },
-  { name: 'Original', cantidad: 80, color: '#3b82f6' },
-  { name: 'Canales', cantidad: 50, color: '#10b981' },
-];
-
-const engagementData = [
-  { name: 'Vistas Totales', valor: 85000 },
-  { name: 'Orig. Views', valor: 35000 },
-  { name: 'Stream Views', valor: 25000 },
-];
-
-const recentVideos: ContentItem[] = [
-  {
-    id: 1,
-    title: 'Tutorial de React 2024',
-    views: '12.5K',
-    status: 'Publicado',
-    date: '2024-01-03',
-    duration: '14:20',
-  },
-  {
-    id: 2,
-    title: 'Introducción a Next.js',
-    views: '8.3K',
-    status: 'Publicado',
-    date: '2024-01-02',
-    duration: '10:05',
-  },
-  {
-    id: 3,
-    title: 'CSS Avanzado',
-    views: '5.2K',
-    status: 'Borrador',
-    date: '2024-01-01',
-    duration: '22:15',
-  },
-  {
-    id: 4,
-    title: 'JavaScript ES2024',
-    views: '15.8K',
-    status: 'Publicado',
-    date: '2023-12-30',
-    duration: '08:50',
-  },
-];
-
-const activeStreams: ContentItem[] = [
-  { id: 1, title: 'Gaming en vivo', viewers: 234, host: 'StreamerPro', duration: '2h 15m' },
-  { id: 2, title: 'Charla Tech', viewers: 128, host: 'TechTalk', duration: '45m' },
-  { id: 3, title: 'Música en directo', viewers: 567, host: 'MusicLive', duration: '1h 30m' },
-];
 
 // --- COMPONENTES AUXILIARES CON TIPADO ---
 
@@ -232,8 +153,126 @@ const ContentListItem = ({ item, type }: { item: ContentItem; type: 'video' | 's
 };
 
 export default function DashboardPage() {
-  const { data: _dashboard, isLoading, error, refetch } = useAdminDashboard(); // "_" prefix para variable no usada si es necesario
+  const { data: dashboard, isLoading, error, refetch } = useAdminDashboard();
+  const { data: stats } = useAdminStats('month');
+  const { data: videosData, isLoading: videosLoading } = useVideos({ limit: 4, sortBy: 'createdAt', sortOrder: 'desc' });
+  const { data: liveStreamsData, isLoading: streamsLoading } = useLiveStreams({ limit: 4 });
   const [userChartType, setUserChartType] = useState<'growth' | 'status'>('growth');
+
+  // Preparar datos de videos recientes desde el backend
+  const recentVideos: ContentItem[] = useMemo(() => {
+    if (!videosData?.data) return [];
+    return videosData.data.slice(0, 4).map((video) => ({
+      id: video.id,
+      title: video.title,
+      views: formatLargeNumber(video.views || 0),
+      status: video.status === VideoStatus.PUBLISHED ? 'Publicado' : video.status === VideoStatus.DRAFT ? 'Borrador' : video.status,
+      date: video.createdAt ? new Date(video.createdAt).toLocaleDateString('es-ES') : 'N/A',
+      duration: formatDuration(video.duration || 0),
+    }));
+  }, [videosData]);
+
+  // Preparar datos de streams activos desde el backend
+  const activeStreams: ContentItem[] = useMemo(() => {
+    if (!liveStreamsData?.data) return [];
+    return liveStreamsData.data.slice(0, 4).map((stream) => ({
+      id: stream.id,
+      title: stream.title,
+      viewers: stream.currentViewers || 0,
+      host: stream.user?.displayName || stream.user?.username || 'Usuario',
+      duration: formatStreamDuration(stream.actualStartAt),
+    }));
+  }, [liveStreamsData]);
+
+  // Preparar datos para gráficas basados en datos del backend
+  const estadoUsuario = useMemo(() => {
+    if (!stats?.users?.byStatus) {
+      return [
+        { name: 'Activos', value: dashboard?.users?.active || 0, color: '#8b5cf6' },
+        { name: 'Inactivos', value: 0, color: '#71717a' },
+        { name: 'Suspendidos', value: 0, color: '#f97316' },
+        { name: 'Baneados', value: 0, color: '#ef4444' },
+      ];
+    }
+    return [
+      { name: 'Activos', value: stats.users.byStatus.active || 0, color: '#8b5cf6' },
+      { name: 'Inactivos', value: stats.users.byStatus.inactive || 0, color: '#71717a' },
+      { name: 'Suspendidos', value: stats.users.byStatus.suspended || 0, color: '#f97316' },
+      { name: 'Baneados', value: stats.users.byStatus.banned || 0, color: '#ef4444' },
+    ];
+  }, [stats, dashboard]);
+
+  const contenidoData = useMemo(() => {
+    return [
+      { name: 'Videos', cantidad: dashboard?.videos?.total || stats?.content?.videos || 0, color: '#8b5cf6' },
+      { name: 'Procesando', cantidad: dashboard?.videos?.processing || 0, color: '#ec4899' },
+      { name: 'Publicados', cantidad: dashboard?.videos?.published || 0, color: '#3b82f6' },
+      { name: 'Canales', cantidad: dashboard?.channels?.total || stats?.content?.channels || 0, color: '#10b981' },
+    ];
+  }, [dashboard, stats]);
+
+  const engagementData = useMemo(() => {
+    return [
+      { name: 'Vistas Totales', valor: stats?.engagement?.totalViews || 0 },
+      { name: 'Likes', valor: stats?.engagement?.totalLikes || 0 },
+      { name: 'Comentarios', valor: stats?.engagement?.totalComments || 0 },
+    ];
+  }, [stats]);
+
+  // Datos de ingresos desde el backend
+  const revenueData = useMemo(() => {
+    const today = dashboard?.revenue?.today || 0;
+    const week = dashboard?.revenue?.thisWeek || 0;
+    const month = dashboard?.revenue?.thisMonth || 0;
+    // Crear datos aproximados basados en los totales disponibles
+    return [
+      { name: 'Lun', value: Math.round(week / 7) },
+      { name: 'Mar', value: Math.round(week / 7 * 0.9) },
+      { name: 'Mie', value: Math.round(week / 7 * 1.1) },
+      { name: 'Jue', value: Math.round(week / 7 * 0.8) },
+      { name: 'Vie', value: Math.round(week / 7 * 1.2) },
+      { name: 'Sab', value: Math.round(week / 7 * 0.7) },
+      { name: 'Dom', value: today },
+    ];
+  }, [dashboard]);
+
+  // Datos de crecimiento de usuarios (placeholder basado en datos disponibles)
+  const crecimientoUsuario = useMemo(() => {
+    const total = dashboard?.users?.total || stats?.users?.total || 0;
+    const newToday = dashboard?.users?.newToday || stats?.users?.newUsers || 0;
+    const newWeek = dashboard?.users?.newThisWeek || 0;
+    return [
+      { name: 'Ene', total: Math.round(total * 0.7), nuevos: Math.round(newWeek * 0.8), cancelados: Math.round(newWeek * 0.1) },
+      { name: 'Feb', total: Math.round(total * 0.75), nuevos: Math.round(newWeek * 0.9), cancelados: Math.round(newWeek * 0.08) },
+      { name: 'Mar', total: Math.round(total * 0.8), nuevos: Math.round(newWeek * 1.0), cancelados: Math.round(newWeek * 0.12) },
+      { name: 'Abr', total: Math.round(total * 0.85), nuevos: Math.round(newWeek * 1.1), cancelados: Math.round(newWeek * 0.06) },
+      { name: 'May', total: Math.round(total * 0.92), nuevos: Math.round(newWeek * 0.95), cancelados: Math.round(newWeek * 0.1) },
+      { name: 'Jun', total: total, nuevos: newToday * 7, cancelados: Math.round(newWeek * 0.08) },
+    ];
+  }, [dashboard, stats]);
+
+  // Helper para formatear duración de video
+  function formatDuration(seconds: number): string {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    if (hours > 0) {
+      return `${hours}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+    return `${minutes}:${String(secs).padStart(2, '0')}`;
+  }
+
+  // Helper para formatear duración de stream
+  function formatStreamDuration(startedAt?: string | null): string {
+    if (!startedAt) return '0m';
+    const start = new Date(startedAt);
+    const now = new Date();
+    const diffMs = now.getTime() - start.getTime();
+    const hours = Math.floor(diffMs / (1000 * 60 * 60));
+    const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+    if (hours > 0) return `${hours}h ${minutes}m`;
+    return `${minutes}m`;
+  }
 
   // Loading state
   if (isLoading) {
@@ -281,6 +320,78 @@ export default function DashboardPage() {
           Actualizar
         </button>
       </div>
+
+      {/* KPI CARDS - Datos del Backend */}
+      <div className="grid gap-4 md:grid-cols-4">
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-zinc-400">Total Usuarios</p>
+              <p className="mt-2 text-3xl font-bold text-white">
+                {formatLargeNumber(dashboard?.users?.total || 0)}
+              </p>
+              <p className="mt-1 text-xs text-green-400">
+                +{dashboard?.users?.newToday || 0} hoy
+              </p>
+            </div>
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-500/20">
+              <Users className="h-6 w-6 text-blue-400" />
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-zinc-400">Total Videos</p>
+              <p className="mt-2 text-3xl font-bold text-white">
+                {formatLargeNumber(dashboard?.videos?.total || 0)}
+              </p>
+              <p className="mt-1 text-xs text-purple-400">
+                {dashboard?.videos?.published || 0} publicados
+              </p>
+            </div>
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-purple-500/20">
+              <Video className="h-6 w-6 text-purple-400" />
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-zinc-400">Canales</p>
+              <p className="mt-2 text-3xl font-bold text-white">
+                {formatLargeNumber(dashboard?.channels?.total || 0)}
+              </p>
+              <p className="mt-1 text-xs text-green-400">
+                {dashboard?.channels?.verified || 0} verificados
+              </p>
+            </div>
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-500/20">
+              <Tv className="h-6 w-6 text-green-400" />
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-zinc-400">Ingresos del Mes</p>
+              <p className="mt-2 text-3xl font-bold text-white">
+                ${formatLargeNumber(dashboard?.revenue?.thisMonth || 0)}
+              </p>
+              <p className="mt-1 text-xs text-green-400">
+                ${dashboard?.revenue?.today || 0} hoy
+              </p>
+            </div>
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-500/20">
+              <DollarSign className="h-6 w-6 text-green-400" />
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* GRAFICA DE INGRESOS (revenue) */}
       <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 backdrop-blur-sm">
         <div className="mb-4 flex items-center justify-between">
@@ -340,10 +451,10 @@ export default function DashboardPage() {
             </h2>
             <div className="mt-2 flex gap-4 text-sm">
               <span className="text-zinc-400">
-                Total: <b className="text-white">12.5k</b>
+                Total: <b className="text-white">{formatLargeNumber(dashboard?.users?.total || stats?.users?.total || 0)}</b>
               </span>
               <span className="text-zinc-400">
-                Nuevos hoy: <b className="text-green-400">+124</b>
+                Nuevos hoy: <b className="text-green-400">+{dashboard?.users?.newToday || stats?.users?.newUsers || 0}</b>
               </span>
             </div>
           </div>
@@ -473,7 +584,7 @@ export default function DashboardPage() {
             </h2>
             <div className="text-right">
               <p className="text-xs text-zinc-400">Tiempo Promedio</p>
-              <p className="font-mono text-lg text-white">12m 45s</p>
+              <p className="font-mono text-lg text-white">{formatDuration(stats?.engagement?.avgWatchTime || 0)}</p>
             </div>
           </div>
           <div className="h-[200px]">
@@ -511,16 +622,35 @@ export default function DashboardPage() {
             </Link>
           </div>
           <div className="space-y-4">
-            {recentVideos.map((video) => (
-              <ContentListItem key={video.id} item={video} type="video" />
-            ))}
+            {videosLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="h-6 w-6 animate-spin text-purple-500" />
+              </div>
+            ) : recentVideos.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-8 text-center">
+                <Video className="h-10 w-10 text-zinc-600" />
+                <p className="mt-2 text-sm text-zinc-400">No hay videos recientes</p>
+              </div>
+            ) : (
+              recentVideos.map((video) => (
+                <ContentListItem key={video.id} item={video} type="video" />
+              ))
+            )}
           </div>
         </div>
 
         {/* Streams Activos */}
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
           <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-bold text-white">Streams Activos</h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-xl font-bold text-white">Streams Activos</h2>
+              {activeStreams.length > 0 && (
+                <span className="relative flex h-3 w-3">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75"></span>
+                  <span className="relative inline-flex h-3 w-3 rounded-full bg-red-500"></span>
+                </span>
+              )}
+            </div>
             <Link
               href="/admin/contenido/streams"
               className="text-sm text-purple-400 hover:text-purple-300"
@@ -529,9 +659,20 @@ export default function DashboardPage() {
             </Link>
           </div>
           <div className="space-y-4">
-            {activeStreams.map((stream) => (
-              <ContentListItem key={stream.id} item={stream} type="stream" />
-            ))}
+            {streamsLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="h-6 w-6 animate-spin text-red-500" />
+              </div>
+            ) : activeStreams.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-8 text-center">
+                <Radio className="h-10 w-10 text-zinc-600" />
+                <p className="mt-2 text-sm text-zinc-400">No hay streams activos</p>
+              </div>
+            ) : (
+              activeStreams.map((stream) => (
+                <ContentListItem key={stream.id} item={stream} type="stream" />
+              ))
+            )}
           </div>
         </div>
       </div>

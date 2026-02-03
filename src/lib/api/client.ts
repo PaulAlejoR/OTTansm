@@ -13,12 +13,22 @@ export type { ApiResponse } from './types';
 export class ApiClient {
   private baseUrl: string;
   private defaultHeaders: Record<string, string>;
+  private refreshTokenHandler: (() => Promise<string | null>) | null = null;
+  private isRefreshing = false;
+  private refreshPromise: Promise<string | null> | null = null;
 
   constructor(baseUrl: string = process.env.NEXT_PUBLIC_API_URL || '/api') {
     this.baseUrl = baseUrl;
     this.defaultHeaders = {
       'Content-Type': 'application/json',
     };
+  }
+
+  /**
+   * Set refresh token handler for automatic token refresh on 401
+   */
+  setRefreshTokenHandler(handler: () => Promise<string | null>) {
+    this.refreshTokenHandler = handler;
   }
 
   /**
@@ -109,7 +119,56 @@ export class ApiClient {
       if (!response.ok) {
         // No mostrar error para logout - es esperado cuando no hay backend
         const isLogoutRequest = url.includes('/auth/logout');
-        
+        const isRefreshRequest = url.includes('/auth/refresh');
+
+        // Handle 401 - try to refresh token and retry (except for auth endpoints)
+        if (response.status === 401 && !isLogoutRequest && !isRefreshRequest && this.refreshTokenHandler) {
+          console.log('[ApiClient] 401 received, attempting token refresh...');
+
+          // Prevent multiple simultaneous refresh attempts
+          if (!this.isRefreshing) {
+            this.isRefreshing = true;
+            this.refreshPromise = this.refreshTokenHandler();
+          }
+
+          try {
+            const newToken = await this.refreshPromise;
+            this.isRefreshing = false;
+            this.refreshPromise = null;
+
+            if (newToken) {
+              console.log('[ApiClient] Token refreshed, retrying request...');
+              // Update the header with new token
+              this.setAuthToken(newToken);
+              // Retry the original request with new token
+              const retryHeaders = { ...headers, Authorization: `Bearer ${newToken}` };
+              const retryOptions: RequestInit = {
+                method,
+                headers: retryHeaders,
+                credentials: config?.withCredentials ? 'include' : 'same-origin',
+                signal: config?.signal,
+              };
+              if (data && method !== 'GET') {
+                if (data instanceof FormData) {
+                  delete retryHeaders['Content-Type'];
+                  retryOptions.body = data;
+                } else {
+                  retryOptions.body = JSON.stringify(data);
+                }
+              }
+              const retryResponse = await fetch(url, retryOptions);
+              const retryResult = await retryResponse.json();
+              if (retryResponse.ok) {
+                return retryResult;
+              }
+            }
+          } catch (refreshError) {
+            this.isRefreshing = false;
+            this.refreshPromise = null;
+            console.error('[ApiClient] Token refresh failed:', refreshError);
+          }
+        }
+
         if (!isLogoutRequest) {
           console.error('[ApiClient] Error response:', {
             status: response.status,

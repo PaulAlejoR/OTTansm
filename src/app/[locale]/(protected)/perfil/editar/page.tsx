@@ -1,19 +1,79 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { Loader2 } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { userService } from '@/services/user';
 
 export default function EditarPerfilPage() {
+  // Fetch current user data
+  const { user, isLoading, getCurrentUser } = useAuth();
+
   const [formData, setFormData] = useState({
-    nombre: 'Fabrizzio',
-    bio: 'Amante del cine y las series',
-    ubicacion: 'Madrid, España',
-    sitioWeb: 'https://fabri.dev',
-    generosFavoritos: ['Acción', 'Sci-Fi', 'Thriller'],
+    nombre: '',
+    bio: '',
+    ubicacion: '',
+    sitioWeb: '',
+    generosFavoritos: [] as string[],
   });
 
   const [selectedAvatar, setSelectedAvatar] = useState('😎');
   const [selectedColor, setSelectedColor] = useState('from-purple-600 to-blue-600');
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+
+  // Initialize form with user data
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        nombre: user.firstName || user.username || '',
+        bio: '', // User bio not in AuthUserResponse - would need extended profile
+        ubicacion: '', // Location not in AuthUserResponse
+        sitioWeb: '', // Website not in AuthUserResponse
+        generosFavoritos: [],
+      });
+      // Set avatar from user's avatar or first letter of name
+      if (user.avatarUrl) {
+        setSelectedAvatar('👤'); // Avatar URL exists
+      } else {
+        setSelectedAvatar((user.firstName?.[0] || user.username?.[0] || '👤'));
+      }
+    }
+  }, [user]);
+
+  // Handle form save
+  const handleSave = async () => {
+    setIsSaving(true);
+    setSaveError(null);
+    setSaveSuccess(false);
+
+    try {
+      await userService.updateCurrentUser({
+        firstName: formData.nombre,
+        // Note: Additional profile fields would need to be added to UpdateUserDto
+      });
+      setSaveSuccess(true);
+      getCurrentUser(); // Refresh user data
+      setTimeout(() => setSaveSuccess(false), 3000);
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Error al guardar los cambios');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="w-full min-h-full bg-[#0a0a0a] text-white pt-20 sm:pt-24 pb-12 sm:pb-20 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-purple-500 mx-auto mb-4" />
+          <p className="text-gray-400">Cargando perfil...</p>
+        </div>
+      </div>
+    );
+  }
 
   const avatarOptions = [
     '😎', '🎭', '🎨', '🎮', '🎸', '⚽', '🎬', '📚',
@@ -213,9 +273,30 @@ export default function EditarPerfilPage() {
         </div>
 
         {/* Actions */}
+        {saveError && (
+          <div className="bg-red-900/50 border border-red-500 text-red-200 px-4 py-3 rounded-xl mb-4">
+            {saveError}
+          </div>
+        )}
+        {saveSuccess && (
+          <div className="bg-green-900/50 border border-green-500 text-green-200 px-4 py-3 rounded-xl mb-4">
+            ¡Cambios guardados correctamente!
+          </div>
+        )}
         <div className="flex gap-4">
-          <button className="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white py-4 rounded-xl font-bold text-lg transition-all duration-300 hover:scale-105 shadow-lg shadow-purple-500/50">
-            Guardar Cambios
+          <button
+            onClick={handleSave}
+            disabled={isSaving}
+            className="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white py-4 rounded-xl font-bold text-lg transition-all duration-300 hover:scale-105 shadow-lg shadow-purple-500/50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          >
+            {isSaving ? (
+              <>
+                <Loader2 className="h-5 w-5 animate-spin" />
+                Guardando...
+              </>
+            ) : (
+              'Guardar Cambios'
+            )}
           </button>
           <Link
             href="/perfil"

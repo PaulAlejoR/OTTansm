@@ -1,27 +1,51 @@
 'use client';
 
 import Link from 'next/link';
+import { useMemo } from 'react';
+import { Loader2 } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { useMyStats, useMyActivity } from '@/hooks/useSocial';
+import { useMySubscription } from '@/hooks/useSubscription';
+import { useMyPlaylistStats } from '@/hooks/usePlaylist';
+
+// Avatar colors
+const avatarColors = ['#1E88E5', '#4CAF50', '#FFC107', '#9C27B0', '#F44336', '#00BCD4'];
 
 export default function PerfilPage() {
-  const userStats = {
-    name: 'Fabrizzio',
-    email: 'fabrizzio@ejemplo.com',
-    memberSince: 'Febrero 2020',
-    plan: 'Premium',
-    avatar: 'F',
-    color: '#1E88E5',
-    watchedHours: 1847,
-    favorites: 156,
-    lists: 8,
-    followers: 342,
-  };
+  // Fetch data from backend
+  const { user, isLoading: authLoading } = useAuth();
+  const { data: stats, isLoading: statsLoading } = useMyStats();
+  const { data: activityData, isLoading: activityLoading } = useMyActivity({ limit: 3 });
+  const { data: subscription, isLoading: subscriptionLoading } = useMySubscription();
+  const { data: playlistStats, isLoading: playlistLoading } = useMyPlaylistStats();
+
+  const isLoading = authLoading || statsLoading || activityLoading || subscriptionLoading || playlistLoading;
+
+  // Transform user data
+  const userStats = useMemo(() => {
+    const avatarIndex = user?.id ? user.id.charCodeAt(0) % avatarColors.length : 0;
+    const planName = subscription?.plan?.name || 'Básico';
+
+    return {
+      name: user?.firstName || user?.username || 'Usuario',
+      email: user?.email || '',
+      memberSince: user?.id ? 'Miembro activo' : '-',
+      plan: planName,
+      avatar: user?.avatarUrl || (user?.firstName?.[0] || user?.username?.[0] || 'U').toUpperCase(),
+      color: avatarColors[avatarIndex],
+      watchedHours: stats?.totalWatchTime ? Math.floor(stats.totalWatchTime / 3600) : 0,
+      favorites: stats?.favoritesCount || 0,
+      lists: playlistStats?.totalPlaylists || 0,
+      followers: stats?.followersCount || 0,
+    };
+  }, [user, stats, subscription, playlistStats]);
 
   const menuSections = [
     {
       title: 'Mi Contenido',
       items: [
         { href: '/perfil/favoritos', label: 'Favoritos', icon: '❤️', count: userStats.favorites },
-        { href: '/perfil/historial', label: 'Historial', icon: '🕐', count: '2.5K' },
+        { href: '/perfil/historial', label: 'Historial', icon: '🕐' },
         { href: '/perfil/listas', label: 'Mis Listas', icon: '📋', count: userStats.lists },
       ],
     },
@@ -29,7 +53,7 @@ export default function PerfilPage() {
       title: 'Cuenta',
       items: [
         { href: '/perfil/editar', label: 'Editar Perfil', icon: '👤' },
-        { href: '/suscripciones', label: 'Suscripción', icon: '💳', badge: userStats.plan },
+        { href: '/perfil/suscripciones', label: 'Suscripción', icon: '💳', badge: userStats.plan },
         { href: '/perfiles', label: 'Administrar Perfiles', icon: '👥' },
       ],
     },
@@ -45,11 +69,57 @@ export default function PerfilPage() {
     },
   ];
 
-  const recentActivity = [
-    { type: 'watch', title: 'El Último Horizonte', time: 'Hace 2 horas', thumbnail: '🎬' },
-    { type: 'favorite', title: 'Misterio en la Sombra', time: 'Hace 5 horas', thumbnail: '📺' },
-    { type: 'list', title: 'Agregó a "Ver después"', time: 'Ayer', thumbnail: '📋' },
-  ];
+  // Transform activity data
+  const recentActivity = useMemo(() => {
+    if (!activityData?.data) {
+      return [];
+    }
+    return activityData.data.slice(0, 3).map((activity) => ({
+      type: activity.type,
+      title: activity.content || activity.description || 'Actividad',
+      time: formatRelativeTime(activity.createdAt),
+      thumbnail: getActivityEmoji(activity.type),
+    }));
+  }, [activityData]);
+
+  if (isLoading) {
+    return (
+      <div className="w-full min-h-full bg-[#0a0a0a] text-white pt-20 sm:pt-24 pb-12 sm:pb-20 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-purple-500 mx-auto mb-4" />
+          <p className="text-gray-400">Cargando perfil...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Helper functions
+  function formatRelativeTime(date: string | Date): string {
+    const now = new Date();
+    const then = new Date(date);
+    const diffMs = now.getTime() - then.getTime();
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffHours < 1) return 'Hace unos minutos';
+    if (diffHours < 24) return `Hace ${diffHours} hora${diffHours !== 1 ? 's' : ''}`;
+    if (diffDays === 1) return 'Ayer';
+    if (diffDays < 7) return `Hace ${diffDays} días`;
+    return then.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  }
+
+  function getActivityEmoji(type: string): string {
+    const emojis: Record<string, string> = {
+      watch: '🎬',
+      favorite: '❤️',
+      list: '📋',
+      follow: '👤',
+      comment: '💬',
+      like: '👍',
+      share: '📤',
+    };
+    return emojis[type] || '📺';
+  }
 
   return (
     <div className="w-full min-h-full bg-[#0a0a0a] text-white pt-20 sm:pt-24 pb-12 sm:pb-20">

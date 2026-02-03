@@ -1,95 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
+import { Loader2 } from 'lucide-react';
+import { useSubscriptionPlans } from '@/hooks/useSubscription';
+import type { ISubscriptionPlan } from '@/types/subscription.types';
 
-const plans = [
-  {
-    id: 'free',
-    name: 'Gratuito',
-    price: 0,
-    period: 'Siempre gratis',
-    description: 'Perfecto para comenzar y explorar contenido básico',
-    icon: '🎯',
-    color: 'from-zinc-600 to-zinc-700',
-    borderColor: 'border-zinc-700',
-    features: [
-      { text: 'Contenido con publicidad', included: true },
-      { text: 'Calidad SD (480p)', included: true },
-      { text: 'Acceso a contenido limitado', included: true },
-      { text: 'Un dispositivo a la vez', included: true },
-      { text: 'Sin descargas offline', included: false },
-      { text: 'Soporte por email', included: false },
-    ],
-    cta: 'Plan Actual',
-    popular: false,
-  },
-  {
-    id: 'basic',
-    name: 'Básico',
-    price: 9.99,
-    period: 'mes',
-    description: 'Disfruta de contenido sin interrupciones',
-    icon: '📺',
-    color: 'from-blue-600 to-blue-700',
-    borderColor: 'border-blue-600',
-    features: [
-      { text: 'Sin publicidad', included: true },
-      { text: 'Calidad HD (720p)', included: true },
-      { text: 'Acceso a todo el catálogo', included: true },
-      { text: 'Dos dispositivos simultáneos', included: true },
-      { text: 'Descargas offline (5 títulos)', included: true },
-      { text: 'Soporte prioritario', included: false },
-    ],
-    cta: 'Suscribirse',
-    popular: false,
-  },
-  {
-    id: 'premium',
-    name: 'Premium',
-    price: 14.99,
-    period: 'mes',
-    description: 'La mejor experiencia de streaming',
-    icon: '⭐',
-    color: 'from-purple-600 to-purple-700',
-    borderColor: 'border-purple-600',
-    features: [
-      { text: 'Sin publicidad', included: true },
-      { text: 'Calidad Full HD (1080p)', included: true },
-      { text: 'Acceso a todo el catálogo', included: true },
-      { text: 'Cuatro dispositivos simultáneos', included: true },
-      { text: 'Descargas offline ilimitadas', included: true },
-      { text: 'Soporte prioritario 24/7', included: true },
-      { text: 'Contenido exclusivo', included: true },
-      { text: 'Acceso anticipado a estrenos', included: true },
-    ],
-    cta: 'Suscribirse',
-    popular: true,
-  },
-  {
-    id: 'family',
-    name: 'Familiar',
-    price: 19.99,
-    period: 'mes',
-    description: 'Perfecto para toda la familia',
-    icon: '👨‍👩‍👧‍👦',
-    color: 'from-rose-600 to-rose-700',
-    borderColor: 'border-rose-600',
-    features: [
-      { text: 'Sin publicidad', included: true },
-      { text: 'Calidad 4K Ultra HD', included: true },
-      { text: 'Acceso a todo el catálogo', included: true },
-      { text: 'Seis dispositivos simultáneos', included: true },
-      { text: 'Descargas offline ilimitadas', included: true },
-      { text: 'Soporte prioritario 24/7', included: true },
-      { text: 'Contenido exclusivo', included: true },
-      { text: 'Hasta 6 perfiles personalizados', included: true },
-      { text: 'Control parental avanzado', included: true },
-    ],
-    cta: 'Suscribirse',
-    popular: false,
-  },
-];
+// Plan display configuration by tier/slug
+const planConfig: Record<string, { icon: string; color: string; borderColor: string; popular: boolean }> = {
+  free: { icon: '🎯', color: 'from-zinc-600 to-zinc-700', borderColor: 'border-zinc-700', popular: false },
+  basic: { icon: '📺', color: 'from-blue-600 to-blue-700', borderColor: 'border-blue-600', popular: false },
+  premium: { icon: '⭐', color: 'from-purple-600 to-purple-700', borderColor: 'border-purple-600', popular: true },
+  family: { icon: '👨‍👩‍👧‍👦', color: 'from-rose-600 to-rose-700', borderColor: 'border-rose-600', popular: false },
+};
 
 const faqs = [
   {
@@ -122,6 +45,69 @@ export default function SuscripcionesPage() {
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>('monthly');
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
+  // Fetch plans from backend
+  const { data: plansData, isLoading, error } = useSubscriptionPlans({ isActive: true });
+
+  // Transform backend plans to display format
+  const plans = useMemo(() => {
+    if (!plansData) return [];
+
+    return plansData.map((plan: ISubscriptionPlan) => {
+      const config = planConfig[plan.slug] || planConfig['basic'];
+      const price = billingPeriod === 'monthly' ? (plan.priceMonthly || 0) : (plan.priceYearly || 0);
+      const isFree = price === 0 || plan.slug === 'free';
+
+      // Build features with included/not included based on plan properties
+      const features: { text: string; included: boolean }[] = plan.features.map(f => ({
+        text: f,
+        included: true,
+      }));
+
+      // Add standard feature flags from plan properties
+      if (!plan.adFree) {
+        features.push({ text: 'Contenido con publicidad', included: true });
+      } else {
+        features.unshift({ text: 'Sin publicidad', included: true });
+      }
+
+      if (plan.maxVideoQuality) {
+        const qualityText = `Calidad ${plan.maxVideoQuality}`;
+        if (!features.some(f => f.text.toLowerCase().includes('calidad'))) {
+          features.unshift({ text: qualityText, included: true });
+        }
+      }
+
+      if (plan.simultaneousStreams) {
+        const deviceText = plan.simultaneousStreams === 1
+          ? 'Un dispositivo a la vez'
+          : `${plan.simultaneousStreams} dispositivos simultáneos`;
+        if (!features.some(f => f.text.toLowerCase().includes('dispositivo'))) {
+          features.push({ text: deviceText, included: true });
+        }
+      }
+
+      if (!plan.offlineViewing) {
+        features.push({ text: 'Sin descargas offline', included: false });
+      } else {
+        features.push({ text: 'Descargas offline', included: true });
+      }
+
+      return {
+        id: plan.id,
+        name: plan.name,
+        price: billingPeriod === 'monthly' ? (plan.priceMonthly || 0) : (plan.priceYearly || 0) / 12,
+        period: isFree ? 'Siempre gratis' : 'mes',
+        description: plan.description || '',
+        icon: config.icon,
+        color: config.color,
+        borderColor: config.borderColor,
+        features: features.slice(0, 9), // Limit features for UI
+        cta: isFree ? 'Plan Actual' : 'Suscribirse',
+        popular: plan.isFeatured || config.popular,
+      };
+    }).sort((a, b) => a.price - b.price); // Sort by price ascending
+  }, [plansData, billingPeriod]);
+
   const getPrice = (price: number) => {
     if (price === 0) return 'Gratis';
     if (billingPeriod === 'yearly') {
@@ -130,6 +116,30 @@ export default function SuscripcionesPage() {
     }
     return `$${price.toFixed(2)}`;
   };
+
+  if (isLoading) {
+    return (
+      <main className="w-full min-h-full bg-gradient-to-b from-black via-zinc-950 to-black text-white flex items-center justify-center">
+        <div className="text-center pt-24">
+          <Loader2 className="h-12 w-12 animate-spin text-purple-500 mx-auto mb-4" />
+          <p className="text-gray-400">Cargando planes...</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="w-full min-h-full bg-gradient-to-b from-black via-zinc-950 to-black text-white flex items-center justify-center">
+        <div className="text-center pt-24">
+          <p className="text-red-400 mb-4">Error al cargar los planes de suscripción</p>
+          <Link href="/" className="text-purple-400 hover:text-purple-300">
+            Volver al inicio
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="w-full min-h-full bg-gradient-to-b from-black via-zinc-950 to-black text-white">

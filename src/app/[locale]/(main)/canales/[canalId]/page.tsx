@@ -6,9 +6,10 @@
 'use client';
 
 import Link from 'next/link';
-import { use, useState } from 'react';
+import { use, useState, useMemo } from 'react';
 import { useChannelBySlug, useSubscribeToChannel, useUnsubscribeFromChannel } from '@/hooks/useChannel';
-import { CheckCircle, Bell, Share2, Users, Video, Eye, Calendar, Loader2, Settings } from 'lucide-react';
+import { useChannelVideos } from '@/hooks/useVideo';
+import { CheckCircle, Bell, Share2, Users, Video, Eye, Calendar, Loader2, Settings, Play } from 'lucide-react';
 
 export default function CanalPage({ params }: { params: Promise<{ canalId: string; locale: string }> }) {
   const { canalId } = use(params);
@@ -24,6 +25,35 @@ export default function CanalPage({ params }: { params: Promise<{ canalId: strin
   // Mutations
   const subscribeMutation = useSubscribeToChannel();
   const unsubscribeMutation = useUnsubscribeFromChannel();
+
+  // Videos del canal
+  const { data: channelVideosData, isLoading: videosLoading } = useChannelVideos(
+    channel?.id || '',
+    { limit: 6 }
+  );
+
+  // Formatear duración
+  const formatDuration = (seconds: number): string => {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    if (hours > 0) {
+      return `${hours}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+    return `${minutes}:${String(secs).padStart(2, '0')}`;
+  };
+
+  // Preparar videos para mostrar
+  const recentVideos = useMemo(() => {
+    if (!channelVideosData?.data) return [];
+    return channelVideosData.data.map((video) => ({
+      id: video.id,
+      title: video.title,
+      thumbnail: video.thumbnailUrl || video.posterUrl || '',
+      duration: formatDuration(video.duration || 0),
+      views: video.views || 0,
+    }));
+  }, [channelVideosData]);
 
   // Generar color de gradiente basado en el ID
   const getGradient = (id: string) => {
@@ -253,38 +283,51 @@ export default function CanalPage({ params }: { params: Promise<{ canalId: strin
         <section className="pb-8 sm:pb-12">
           <h2 className="mb-4 text-xl font-bold text-white sm:mb-6 sm:text-2xl">Videos recientes</h2>
 
-          {/* Placeholder for videos - to be integrated with video API */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:gap-5 lg:grid-cols-4 lg:gap-6 xl:grid-cols-5 2xl:grid-cols-6">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="group cursor-pointer">
-                <div className="relative mb-2 aspect-video overflow-hidden rounded-lg bg-gradient-to-br from-zinc-800 to-zinc-900 sm:mb-3 sm:rounded-xl">
-                  <div className="absolute inset-0 flex items-center justify-center text-3xl sm:text-4xl md:text-5xl">
-                    🎬
-                  </div>
-                  <div className="absolute bottom-1.5 right-1.5 rounded bg-black/90 px-1.5 py-0.5 text-[10px] font-semibold sm:bottom-2 sm:right-2 sm:px-2 sm:py-1 sm:text-xs">
-                    12:34
-                  </div>
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-                    <div className="rounded-full bg-white/90 p-2 sm:p-3">
-                      <svg
-                        className="h-6 w-6 text-black sm:h-7 sm:w-7 md:h-8 md:w-8"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
-                      </svg>
+          {videosLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="h-6 w-6 animate-spin text-primary-500" />
+              <span className="ml-2 text-gray-400">Cargando videos...</span>
+            </div>
+          ) : recentVideos.length === 0 ? (
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-8 text-center">
+              <Video className="mx-auto h-12 w-12 text-zinc-600" />
+              <p className="mt-4 text-zinc-400">Este canal aún no tiene videos.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:gap-5 lg:grid-cols-4 lg:gap-6 xl:grid-cols-5 2xl:grid-cols-6">
+              {recentVideos.map((video) => (
+                <Link key={video.id} href={`/video/${video.id}`} className="group cursor-pointer">
+                  <div className="relative mb-2 aspect-video overflow-hidden rounded-lg bg-gradient-to-br from-zinc-800 to-zinc-900 sm:mb-3 sm:rounded-xl">
+                    {video.thumbnail ? (
+                      <img
+                        src={video.thumbnail}
+                        alt={video.title}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="absolute inset-0 flex items-center justify-center text-3xl sm:text-4xl md:text-5xl">
+                        🎬
+                      </div>
+                    )}
+                    <div className="absolute bottom-1.5 right-1.5 rounded bg-black/90 px-1.5 py-0.5 text-[10px] font-semibold sm:bottom-2 sm:right-2 sm:px-2 sm:py-1 sm:text-xs">
+                      {video.duration}
+                    </div>
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+                      <div className="rounded-full bg-white/90 p-2 sm:p-3">
+                        <Play className="h-6 w-6 text-black sm:h-7 sm:w-7 md:h-8 md:w-8" fill="currentColor" />
+                      </div>
                     </div>
                   </div>
-                </div>
-                <h3 className="mb-1 line-clamp-2 text-xs font-semibold text-white transition group-hover:text-blue-400 sm:text-sm md:text-base">
-                  Video del canal #{i}
-                </h3>
-                <p className="text-[10px] text-gray-400 sm:text-xs">
-                  {formatNumber(Math.floor(Math.random() * 100000))} visualizaciones
-                </p>
-              </div>
-            ))}
-          </div>
+                  <h3 className="mb-1 line-clamp-2 text-xs font-semibold text-white transition group-hover:text-blue-400 sm:text-sm md:text-base">
+                    {video.title}
+                  </h3>
+                  <p className="text-[10px] text-gray-400 sm:text-xs">
+                    {formatNumber(video.views)} visualizaciones
+                  </p>
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Channel Info Section */}

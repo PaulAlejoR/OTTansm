@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useState } from 'react';
+import { use, useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Play,
@@ -23,7 +23,12 @@ import {
   ChevronDown,
   ChevronUp,
   Send,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react';
+import { useVideo, useRelatedVideos, useRateVideo, useRecordView } from '@/hooks/useVideo';
+import { formatDistanceToNow } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 interface PageProps {
   params: Promise<{
@@ -42,8 +47,8 @@ interface Comment {
   replies: number;
 }
 
-interface RelatedVideo {
-  id: number;
+interface RelatedVideoUI {
+  id: string;
   title: string;
   channel: string;
   views: string;
@@ -60,124 +65,126 @@ export default function VideoPage({ params }: PageProps) {
   const [commentText, setCommentText] = useState('');
   const [sortComments, setSortComments] = useState<'top' | 'newest'>('top');
 
-  const videoData = {
-    title: 'Documental: Los Secretos del Océano Profundo',
-    channel: 'Canal Nature HD',
-    channelAvatar: 'CN',
-    subscribers: '2.5M',
-    isSubscribed: false,
-    views: '1,234,567',
-    uploadDate: '2 días',
-    likes: 45000,
-    dislikes: 320,
-    description:
-      'Sumérgete en las profundidades del océano y descubre las criaturas más extraordinarias que habitan en las zonas abisales. Este documental te llevará en un viaje fascinante a través de los ecosistemas marinos más desconocidos del planeta.\n\nEn este episodio exploraremos:\n- Las fosas oceánicas más profundas\n- Criaturas bioluminiscentes únicas\n- Los efectos de la presión extrema\n- Nuevos descubrimientos científicos\n\nProducido por Canal Nature HD con la colaboración de instituciones científicas de todo el mundo.\n\n#Documental #Océano #Naturaleza #Ciencia',
-    category: 'Documental',
-    tags: ['Naturaleza', 'Ciencia', 'Océano', 'Vida Marina'],
+  // Obtener datos del video desde el backend
+  const { data: video, isLoading, error } = useVideo(id);
+  const { data: relatedVideosData } = useRelatedVideos(id, 6);
+  const rateMutation = useRateVideo();
+  const recordViewMutation = useRecordView();
+
+  // Registrar vista al cargar
+  useEffect(() => {
+    if (id) {
+      recordViewMutation.mutate({ id, unique: true });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  // Formatear número de vistas
+  const formatViews = (views: number): string => {
+    if (views >= 1000000) return `${(views / 1000000).toFixed(1)}M`;
+    if (views >= 1000) return `${(views / 1000).toFixed(1)}K`;
+    return views.toString();
   };
 
-  const comments: Comment[] = [
-    {
-      id: 1,
-      author: 'María González',
-      avatar: 'MG',
-      content:
-        '¡Increíble documental! La fotografía submarina es espectacular. Me encantó la parte sobre las criaturas bioluminiscentes.',
-      timestamp: 'hace 2 horas',
-      likes: 234,
-      replies: 12,
-    },
-    {
-      id: 2,
-      author: 'Carlos Rodríguez',
-      avatar: 'CR',
-      content:
-        'La calidad de producción es excepcional. Se nota el trabajo de investigación detrás de cada escena.',
-      timestamp: 'hace 5 horas',
-      likes: 189,
-      replies: 8,
-    },
-    {
-      id: 3,
-      author: 'Ana Martínez',
-      avatar: 'AM',
-      content:
-        'Como bióloga marina, puedo confirmar que la información presentada es muy precisa. Excelente trabajo de divulgación científica.',
-      timestamp: 'hace 1 día',
-      likes: 567,
-      replies: 23,
-    },
-    {
-      id: 4,
-      author: 'Juan López',
-      avatar: 'JL',
-      content: '¿Cuándo subirán la segunda parte? Quedé fascinado con este episodio.',
-      timestamp: 'hace 1 día',
-      likes: 92,
-      replies: 5,
-    },
-    {
-      id: 5,
-      author: 'Laura Fernández',
-      avatar: 'LF',
-      content:
-        'La narración es perfecta, las imágenes son impresionantes. Uno de los mejores documentales que he visto este año.',
-      timestamp: 'hace 2 días',
-      likes: 421,
-      replies: 15,
-    },
-  ];
+  // Formatear duración
+  const formatDuration = (seconds: number): string => {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    if (hours > 0) {
+      return `${hours}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+    return `${minutes}:${String(secs).padStart(2, '0')}`;
+  };
 
-  const relatedVideos: RelatedVideo[] = [
-    {
-      id: 1,
-      title: 'Documental: Vida en el Ártico',
-      channel: 'Canal Nature HD',
-      views: '890K',
-      duration: '52:30',
-      thumbnail: 'AR',
-    },
-    {
-      id: 2,
-      title: 'Los Misterios de la Selva Amazónica',
-      channel: 'Canal Nature HD',
-      views: '1.2M',
-      duration: '48:15',
-      thumbnail: 'SA',
-    },
-    {
-      id: 3,
-      title: 'Grandes Migraciones Animales',
-      channel: 'Documentales HD',
-      views: '2.1M',
-      duration: '55:20',
-      thumbnail: 'GM',
-    },
-    {
-      id: 4,
-      title: 'El Universo: Agujeros Negros',
-      channel: 'Ciencia TV',
-      views: '1.5M',
-      duration: '45:00',
-      thumbnail: 'UN',
-    },
-    {
-      id: 5,
-      title: 'Documental: Volcanes del Mundo',
-      channel: 'Canal Nature HD',
-      views: '750K',
-      duration: '50:10',
-      thumbnail: 'VO',
-    },
-    {
-      id: 6,
-      title: 'Vida Microscópica: Un Mundo Invisible',
-      channel: 'Ciencia TV',
-      views: '920K',
-      duration: '42:30',
-      thumbnail: 'VM',
-    },
-  ];
+  // Preparar datos del video
+  const videoData = useMemo(() => {
+    if (!video) {
+      return {
+        title: 'Cargando...',
+        channel: '',
+        channelAvatar: '',
+        subscribers: '0',
+        isSubscribed: false,
+        views: '0',
+        uploadDate: '',
+        likes: 0,
+        dislikes: 0,
+        description: '',
+        category: '',
+        tags: [] as string[],
+        duration: 0,
+        thumbnailUrl: '',
+        videoUrl: '',
+      };
+    }
+    return {
+      title: video.title,
+      channel: video.channel?.name || 'Canal desconocido',
+      channelAvatar: video.channel?.avatarUrl || video.channel?.name?.substring(0, 2).toUpperCase() || 'CH',
+      subscribers: formatViews(video.channel?.subscribersCount || 0),
+      isSubscribed: false,
+      views: formatViews(video.views || 0),
+      uploadDate: video.createdAt ? formatDistanceToNow(new Date(video.createdAt), { locale: es }) : '',
+      likes: video.likeCount || 0,
+      dislikes: video.dislikeCount || 0,
+      description: video.description || '',
+      category: video.category?.name || '',
+      tags: video.tags || [],
+      duration: video.duration || 0,
+      thumbnailUrl: video.thumbnailUrl || video.posterUrl || '',
+      videoUrl: video.url || '',
+    };
+  }, [video]);
+
+  // Preparar videos relacionados
+  const relatedVideos: RelatedVideoUI[] = useMemo(() => {
+    if (!relatedVideosData) return [];
+    return relatedVideosData.map((v) => ({
+      id: v.id,
+      title: v.title,
+      channel: v.channel?.name || 'Canal',
+      views: formatViews(v.views || 0),
+      duration: formatDuration(v.duration || 0),
+      thumbnail: v.thumbnailUrl || v.posterUrl || v.title.substring(0, 2).toUpperCase(),
+    }));
+  }, [relatedVideosData]);
+
+  // Manejar like/dislike
+  const handleLike = () => {
+    rateMutation.mutate({ id, rating: 1 });
+  };
+
+  const handleDislike = () => {
+    rateMutation.mutate({ id, rating: -1 });
+  };
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#0a0a0a]">
+        <Loader2 className="h-8 w-8 animate-spin text-red-500" />
+        <span className="ml-3 text-zinc-400">Cargando video...</span>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error || !video) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#0a0a0a] text-white">
+        <AlertCircle className="h-16 w-16 text-red-500" />
+        <h2 className="mt-4 text-xl font-semibold">Video no encontrado</h2>
+        <p className="mt-2 text-zinc-400">El video que buscas no existe o fue eliminado.</p>
+        <Link href="/videos" className="mt-4 rounded-lg bg-red-600 px-6 py-2 font-medium hover:bg-red-500">
+          Ver otros videos
+        </Link>
+      </div>
+    );
+  }
+
+  // Comentarios placeholder (en el futuro vendrán del backend)
+  const comments: Comment[] = [];
 
   const handleComment = (e: React.FormEvent) => {
     e.preventDefault();
@@ -195,28 +202,37 @@ export default function VideoPage({ params }: PageProps) {
           <div>
             {/* Video Player */}
             <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
-              {/* Video placeholder */}
-              <div className="flex h-full items-center justify-center bg-gradient-to-br from-blue-950 to-purple-950">
-                <div className="text-center">
-                  <div className="mb-4 text-6xl font-bold text-white/20">VIDEO #{id}</div>
+              {/* Video with thumbnail fallback */}
+              {videoData.videoUrl && isPlaying ? (
+                <video
+                  src={videoData.videoUrl}
+                  poster={videoData.thumbnailUrl}
+                  className="h-full w-full object-contain"
+                  autoPlay
+                  controls={false}
+                />
+              ) : (
+                <div className="relative flex h-full items-center justify-center">
+                  {videoData.thumbnailUrl ? (
+                    <img
+                      src={videoData.thumbnailUrl}
+                      alt={videoData.title}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-950 to-purple-950">
+                      <div className="text-6xl font-bold text-white/20">VIDEO</div>
+                    </div>
+                  )}
                   <button
-                    onClick={() => setIsPlaying(!isPlaying)}
-                    className="flex items-center gap-3 rounded-full bg-red-600 px-8 py-4 text-lg font-semibold text-white transition-all hover:scale-105 hover:bg-red-500"
+                    onClick={() => setIsPlaying(true)}
+                    className="absolute flex items-center gap-3 rounded-full bg-red-600 px-8 py-4 text-lg font-semibold text-white transition-all hover:scale-105 hover:bg-red-500"
                   >
-                    {isPlaying ? (
-                      <>
-                        <Pause className="h-6 w-6" />
-                        Pausar
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-6 w-6" />
-                        Reproducir
-                      </>
-                    )}
+                    <Play className="h-6 w-6" />
+                    Reproducir
                   </button>
                 </div>
-              </div>
+              )}
 
               {/* Video Controls */}
               <div className="absolute right-0 bottom-0 left-0 bg-gradient-to-t from-black/90 to-transparent p-4">
@@ -234,7 +250,7 @@ export default function VideoPage({ params }: PageProps) {
                     >
                       {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
                     </button>
-                    <span className="text-sm text-white">20:15 / 52:30</span>
+                    <span className="text-sm text-white">0:00 / {formatDuration(videoData.duration)}</span>
                   </div>
                   <div className="flex items-center gap-4">
                     <button className="text-white transition-colors hover:text-red-500">
@@ -267,13 +283,21 @@ export default function VideoPage({ params }: PageProps) {
 
                 <div className="flex items-center gap-2">
                   <div className="flex items-center overflow-hidden rounded-full border border-zinc-700 bg-zinc-900">
-                    <button className="flex items-center gap-2 border-r border-zinc-700 px-4 py-2 transition-colors hover:bg-zinc-800">
+                    <button
+                      onClick={handleLike}
+                      disabled={rateMutation.isPending}
+                      className="flex items-center gap-2 border-r border-zinc-700 px-4 py-2 transition-colors hover:bg-zinc-800 disabled:opacity-50"
+                    >
                       <ThumbsUp className="h-4 w-4" />
                       <span className="text-sm font-semibold">
-                        {(videoData.likes / 1000).toFixed(1)}K
+                        {videoData.likes >= 1000 ? `${(videoData.likes / 1000).toFixed(1)}K` : videoData.likes}
                       </span>
                     </button>
-                    <button className="flex items-center gap-2 px-4 py-2 transition-colors hover:bg-zinc-800">
+                    <button
+                      onClick={handleDislike}
+                      disabled={rateMutation.isPending}
+                      className="flex items-center gap-2 px-4 py-2 transition-colors hover:bg-zinc-800 disabled:opacity-50"
+                    >
                       <ThumbsDown className="h-4 w-4" />
                     </button>
                   </div>
@@ -455,26 +479,34 @@ export default function VideoPage({ params }: PageProps) {
           <div>
             <h2 className="mb-4 text-lg font-bold">Videos relacionados</h2>
             <div className="space-y-3">
-              {relatedVideos.map((video) => (
+              {relatedVideos.map((relVideo) => (
                 <Link
-                  key={video.id}
-                  href={`/video/${video.id}`}
+                  key={relVideo.id}
+                  href={`/video/${relVideo.id}`}
                   className="group -m-2 flex gap-3 rounded-lg p-2 transition-all hover:bg-zinc-900/50"
                 >
                   <div className="relative h-24 w-40 flex-shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-blue-600 to-purple-600">
-                    <div className="flex h-full items-center justify-center text-2xl font-bold text-white/50">
-                      {video.thumbnail}
-                    </div>
+                    {relVideo.thumbnail.startsWith('http') ? (
+                      <img
+                        src={relVideo.thumbnail}
+                        alt={relVideo.title}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-2xl font-bold text-white/50">
+                        {relVideo.thumbnail}
+                      </div>
+                    )}
                     <div className="absolute right-1 bottom-1 rounded bg-black/80 px-1 py-0.5 text-xs font-semibold text-white">
-                      {video.duration}
+                      {relVideo.duration}
                     </div>
                   </div>
                   <div className="flex-1">
                     <h3 className="mb-1 line-clamp-2 text-sm font-semibold group-hover:text-red-500">
-                      {video.title}
+                      {relVideo.title}
                     </h3>
-                    <p className="text-xs text-zinc-400">{video.channel}</p>
-                    <p className="mt-1 text-xs text-zinc-500">{video.views} vistas</p>
+                    <p className="text-xs text-zinc-400">{relVideo.channel}</p>
+                    <p className="mt-1 text-xs text-zinc-500">{relVideo.views} vistas</p>
                   </div>
                 </Link>
               ))}

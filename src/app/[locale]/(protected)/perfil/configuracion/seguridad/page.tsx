@@ -1,41 +1,113 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { Loader2 } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import type { SessionInfo } from '@/types/auth.types';
 
 export default function SeguridadPage() {
+  const { getSessions, revokeSession, revokeAllSessions, isLoading: authLoading } = useAuth();
+
   const [settings, setSettings] = useState({
     autenticacion2FA: false,
     alertaInicioSesion: true,
-    sesionesActivas: 3,
+    sesionesActivas: 0,
   });
 
-  const sesiones = [
-    {
-      id: '1',
-      dispositivo: 'Windows PC',
-      ubicacion: 'Madrid, España',
-      ip: '192.168.1.1',
-      ultimaActividad: 'Activo ahora',
-      actual: true,
-    },
-    {
-      id: '2',
-      dispositivo: 'iPhone 14',
-      ubicacion: 'Madrid, España',
-      ip: '192.168.1.45',
-      ultimaActividad: 'Hace 2 horas',
-      actual: false,
-    },
-    {
-      id: '3',
-      dispositivo: 'Samsung Smart TV',
-      ubicacion: 'Madrid, España',
-      ip: '192.168.1.89',
-      ultimaActividad: 'Ayer',
-      actual: false,
-    },
-  ];
+  const [sesiones, setSesiones] = useState<Array<{
+    id: string;
+    dispositivo: string;
+    ubicacion: string;
+    ip: string;
+    ultimaActividad: string;
+    actual: boolean;
+  }>>([]);
+  const [isLoadingSessions, setIsLoadingSessions] = useState(true);
+  const [isRevoking, setIsRevoking] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  // Format relative time
+  const formatRelativeTime = (date: string | Date): string => {
+    const now = new Date();
+    const then = new Date(date);
+    const diffMs = now.getTime() - then.getTime();
+    const diffMins = Math.floor(diffMs / (1000 * 60));
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffMins < 5) return 'Activo ahora';
+    if (diffMins < 60) return `Hace ${diffMins} minutos`;
+    if (diffHours < 24) return `Hace ${diffHours} hora${diffHours !== 1 ? 's' : ''}`;
+    if (diffDays === 1) return 'Ayer';
+    return `Hace ${diffDays} días`;
+  };
+
+  // Load sessions from backend
+  const loadSessions = useCallback(async () => {
+    setIsLoadingSessions(true);
+    setError(null);
+    try {
+      const sessions = await getSessions();
+      const transformedSessions = sessions.map((session: SessionInfo) => ({
+        id: session.id,
+        dispositivo: session.deviceName || session.userAgent || 'Dispositivo desconocido',
+        ubicacion: session.location || 'Ubicación desconocida',
+        ip: session.ipAddress || 'IP desconocida',
+        ultimaActividad: session.lastActivity ? formatRelativeTime(session.lastActivity) : 'Desconocido',
+        actual: session.isCurrent || false,
+      }));
+      setSesiones(transformedSessions);
+      setSettings(prev => ({ ...prev, sesionesActivas: transformedSessions.length }));
+    } catch (err) {
+      setError('Error al cargar sesiones');
+      console.error('Error loading sessions:', err);
+    } finally {
+      setIsLoadingSessions(false);
+    }
+  }, [getSessions]);
+
+  // Load sessions on mount
+  useEffect(() => {
+    loadSessions();
+  }, [loadSessions]);
+
+  // Handle revoking a single session
+  const handleRevokeSession = async (sessionId: string) => {
+    setIsRevoking(sessionId);
+    try {
+      await revokeSession(sessionId);
+      await loadSessions();
+    } catch (err) {
+      setError('Error al cerrar sesión');
+    } finally {
+      setIsRevoking(null);
+    }
+  };
+
+  // Handle revoking all sessions
+  const handleRevokeAllSessions = async () => {
+    setIsRevoking('all');
+    try {
+      await revokeAllSessions();
+      await loadSessions();
+    } catch (err) {
+      setError('Error al cerrar todas las sesiones');
+    } finally {
+      setIsRevoking(null);
+    }
+  };
+
+  if (authLoading || isLoadingSessions) {
+    return (
+      <div className="min-h-screen bg-black text-white pt-24 pb-20 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-purple-500 mx-auto mb-4" />
+          <p className="text-gray-400">Cargando configuración de seguridad...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-black text-white pt-24 pb-20">
@@ -137,50 +209,71 @@ export default function SeguridadPage() {
           </div>
         </div>
 
+        {/* Error Message */}
+        {error && (
+          <div className="bg-red-900/50 border border-red-500 text-red-200 px-4 py-3 rounded-xl mb-6">
+            {error}
+          </div>
+        )}
+
         {/* Active Sessions */}
         <div className="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-8 mb-6">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-white">Sesiones Activas</h2>
-            <button className="bg-red-900/50 hover:bg-red-900 border border-red-800 text-white px-4 py-2 rounded-xl font-semibold transition-all duration-300">
+            <h2 className="text-2xl font-bold text-white">Sesiones Activas ({settings.sesionesActivas})</h2>
+            <button
+              onClick={handleRevokeAllSessions}
+              disabled={isRevoking === 'all' || sesiones.filter(s => !s.actual).length === 0}
+              className="bg-red-900/50 hover:bg-red-900 border border-red-800 text-white px-4 py-2 rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            >
+              {isRevoking === 'all' && <Loader2 className="h-4 w-4 animate-spin" />}
               Cerrar Todas
             </button>
           </div>
 
           <div className="space-y-4">
-            {sesiones.map((sesion) => (
-              <div
-                key={sesion.id}
-                className={`p-4 rounded-xl ${
-                  sesion.actual
-                    ? 'bg-purple-900/30 border border-purple-700/50'
-                    : 'bg-zinc-800/50 border border-transparent'
-                }`}
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <p className="font-semibold text-white">{sesion.dispositivo}</p>
-                      {sesion.actual && (
-                        <span className="bg-green-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">
-                          ACTUAL
-                        </span>
-                      )}
+            {sesiones.length === 0 ? (
+              <p className="text-gray-400 text-center py-4">No hay sesiones activas</p>
+            ) : (
+              sesiones.map((sesion) => (
+                <div
+                  key={sesion.id}
+                  className={`p-4 rounded-xl ${
+                    sesion.actual
+                      ? 'bg-purple-900/30 border border-purple-700/50'
+                      : 'bg-zinc-800/50 border border-transparent'
+                  }`}
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <p className="font-semibold text-white">{sesion.dispositivo}</p>
+                        {sesion.actual && (
+                          <span className="bg-green-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                            ACTUAL
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-sm text-gray-400 mb-1">
+                        📍 {sesion.ubicacion}
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        IP: {sesion.ip} • {sesion.ultimaActividad}
+                      </p>
                     </div>
-                    <p className="text-sm text-gray-400 mb-1">
-                      📍 {sesion.ubicacion}
-                    </p>
-                    <p className="text-sm text-gray-500">
-                      IP: {sesion.ip} • {sesion.ultimaActividad}
-                    </p>
+                    {!sesion.actual && (
+                      <button
+                        onClick={() => handleRevokeSession(sesion.id)}
+                        disabled={isRevoking === sesion.id}
+                        className="bg-red-900/50 hover:bg-red-900 border border-red-800 text-white px-4 py-2 rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 flex items-center gap-2"
+                      >
+                        {isRevoking === sesion.id && <Loader2 className="h-4 w-4 animate-spin" />}
+                        Cerrar
+                      </button>
+                    )}
                   </div>
-                  {!sesion.actual && (
-                    <button className="bg-red-900/50 hover:bg-red-900 border border-red-800 text-white px-4 py-2 rounded-xl font-semibold transition-all duration-300">
-                      Cerrar
-                    </button>
-                  )}
                 </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
 

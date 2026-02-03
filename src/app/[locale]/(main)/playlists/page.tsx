@@ -1,165 +1,135 @@
 'use client';
 
 import Link from 'next/link';
-import { ListVideo, Plus, Search, Play, Lock, Globe, MoreVertical, Eye, Video, Clock } from 'lucide-react';
-import { useState } from 'react';
+import Image from 'next/image';
+import { ListVideo, Plus, Search, Play, Lock, Globe, MoreVertical, Eye, Video, Clock, Loader2 } from 'lucide-react';
+import { useState, useMemo } from 'react';
 import Footer from '@/components/layout/Footer';
+import { useMyPlaylists, useCreatePlaylist, useDeletePlaylist } from '@/hooks/usePlaylist';
+import type { IPlaylistResponse } from '@/types/playlist.types';
+import { PlaylistVisibility } from '@/types/playlist.types';
 
-interface Playlist {
-  id: number;
-  name: string;
-  description: string;
-  videoCount: number;
-  totalDuration: string;
-  visibility: 'public' | 'private' | 'unlisted';
-  thumbnail: string;
-  views: string;
-  updatedAt: string;
-  channel: string;
-}
+// Formatear duración
+const formatDuration = (seconds: number): string => {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  if (hours > 0) {
+    return `${hours}h ${minutes}min`;
+  }
+  return `${minutes}min`;
+};
+
+// Formatear vistas
+const formatViews = (views: number): string => {
+  if (views >= 1000000) return `${(views / 1000000).toFixed(1)}M`;
+  if (views >= 1000) return `${(views / 1000).toFixed(1)}K`;
+  return views.toString();
+};
+
+// Formatear fecha relativa
+const formatRelativeDate = (dateString: string): string => {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 0) return 'Actualizada hoy';
+  if (diffDays === 1) return 'Hace 1 día';
+  if (diffDays < 7) return `Hace ${diffDays} días`;
+  if (diffDays < 30) return `Hace ${Math.floor(diffDays / 7)} semanas`;
+  return `Hace ${Math.floor(diffDays / 30)} meses`;
+};
 
 export default function PlaylistsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterVisibility, setFilterVisibility] = useState<'all' | 'public' | 'private'>('all');
 
-  const playlists: Playlist[] = [
-    {
-      id: 1,
-      name: 'Mis Videos Favoritos',
-      description: 'Los mejores videos que he encontrado',
-      videoCount: 24,
-      totalDuration: '8h 45min',
-      visibility: 'private',
-      thumbnail: 'MV',
-      views: '0',
-      updatedAt: 'Actualizada hoy',
-      channel: 'Mi Canal',
-    },
-    {
-      id: 2,
-      name: 'Documentales de Naturaleza',
-      description: 'Colección de documentales sobre vida salvaje',
-      videoCount: 45,
-      totalDuration: '32h 15min',
-      visibility: 'public',
-      thumbnail: 'DN',
-      views: '12.5K',
-      updatedAt: 'Hace 2 días',
-      channel: 'Mi Canal',
-    },
-    {
-      id: 3,
-      name: 'Tutoriales de Programación',
-      description: 'Aprende a programar desde cero',
-      videoCount: 67,
-      totalDuration: '45h 30min',
-      visibility: 'public',
-      thumbnail: 'TP',
-      views: '8.3K',
-      updatedAt: 'Hace 3 días',
-      channel: 'Mi Canal',
-    },
-    {
-      id: 4,
-      name: 'Música para Trabajar',
-      description: 'Música instrumental y ambiental',
-      videoCount: 89,
-      totalDuration: '72h 10min',
-      visibility: 'public',
-      thumbnail: 'MT',
-      views: '15.7K',
-      updatedAt: 'Hace 5 días',
-      channel: 'Mi Canal',
-    },
-    {
-      id: 5,
-      name: 'Recetas de Cocina',
-      description: 'Las mejores recetas y técnicas culinarias',
-      videoCount: 32,
-      totalDuration: '12h 20min',
-      visibility: 'unlisted',
-      thumbnail: 'RC',
-      views: '245',
-      updatedAt: 'Hace 1 semana',
-      channel: 'Mi Canal',
-    },
-    {
-      id: 6,
-      name: 'Series que Ver',
-      description: 'Lista de series pendientes',
-      videoCount: 18,
-      totalDuration: '24h 0min',
-      visibility: 'private',
-      thumbnail: 'SV',
-      views: '0',
-      updatedAt: 'Hace 1 semana',
-      channel: 'Mi Canal',
-    },
-    {
-      id: 7,
-      name: 'Ejercicios en Casa',
-      description: 'Rutinas de entrenamiento sin equipamiento',
-      videoCount: 28,
-      totalDuration: '9h 30min',
-      visibility: 'public',
-      thumbnail: 'EC',
-      views: '5.2K',
-      updatedAt: 'Hace 2 semanas',
-      channel: 'Mi Canal',
-    },
-    {
-      id: 8,
-      name: 'Películas Clásicas',
-      description: 'Cine clásico imperdible',
-      videoCount: 15,
-      totalDuration: '28h 45min',
-      visibility: 'private',
-      thumbnail: 'PC',
-      views: '0',
-      updatedAt: 'Hace 3 semanas',
-      channel: 'Mi Canal',
-    },
-  ];
+  // Queries
+  const { data: playlistsData, isLoading, error, refetch } = useMyPlaylists();
+  const createPlaylist = useCreatePlaylist();
+  const deletePlaylist = useDeletePlaylist();
 
-  const filteredPlaylists = playlists.filter(playlist => {
-    const matchesSearch = playlist.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         playlist.description.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesVisibility = filterVisibility === 'all' || playlist.visibility === filterVisibility;
-    return matchesSearch && matchesVisibility;
-  });
+  // Filtrar playlists
+  const filteredPlaylists = useMemo(() => {
+    const playlists = playlistsData?.data || [];
+    return playlists.filter((playlist: IPlaylistResponse) => {
+      const matchesSearch = playlist.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                           (playlist.description?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false);
+      const matchesVisibility = filterVisibility === 'all' ||
+        (filterVisibility === 'public' && playlist.visibility === PlaylistVisibility.PUBLIC) ||
+        (filterVisibility === 'private' && playlist.visibility === PlaylistVisibility.PRIVATE);
+      return matchesSearch && matchesVisibility;
+    });
+  }, [playlistsData, searchQuery, filterVisibility]);
 
-  const getVisibilityIcon = (visibility: Playlist['visibility']) => {
+  const getVisibilityIcon = (visibility: PlaylistVisibility) => {
     switch (visibility) {
-      case 'public':
+      case PlaylistVisibility.PUBLIC:
         return <Globe className="h-4 w-4" />;
-      case 'private':
+      case PlaylistVisibility.PRIVATE:
         return <Lock className="h-4 w-4" />;
-      case 'unlisted':
+      case PlaylistVisibility.UNLISTED:
         return <Eye className="h-4 w-4" />;
+      default:
+        return <Lock className="h-4 w-4" />;
     }
   };
 
-  const getVisibilityLabel = (visibility: Playlist['visibility']) => {
+  const getVisibilityLabel = (visibility: PlaylistVisibility) => {
     switch (visibility) {
-      case 'public':
+      case PlaylistVisibility.PUBLIC:
         return 'Pública';
-      case 'private':
+      case PlaylistVisibility.PRIVATE:
         return 'Privada';
-      case 'unlisted':
+      case PlaylistVisibility.UNLISTED:
         return 'No listada';
+      default:
+        return 'Privada';
     }
   };
 
-  const getVisibilityColor = (visibility: Playlist['visibility']) => {
+  const getVisibilityColor = (visibility: PlaylistVisibility) => {
     switch (visibility) {
-      case 'public':
+      case PlaylistVisibility.PUBLIC:
         return 'bg-green-500/20 text-green-400';
-      case 'private':
+      case PlaylistVisibility.PRIVATE:
         return 'bg-red-500/20 text-red-400';
-      case 'unlisted':
+      case PlaylistVisibility.UNLISTED:
         return 'bg-yellow-500/20 text-yellow-400';
+      default:
+        return 'bg-red-500/20 text-red-400';
     }
   };
+
+  // Estado de carga
+  if (isLoading) {
+    return (
+      <div className="w-full min-h-full bg-[#0a0a0a] text-white flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-red-500 mx-auto mb-4" />
+          <p className="text-gray-400">Cargando playlists...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Estado de error
+  if (error) {
+    return (
+      <div className="w-full min-h-full bg-[#0a0a0a] text-white flex items-center justify-center">
+        <div className="text-center">
+          <ListVideo className="h-16 w-16 text-gray-600 mx-auto mb-4" />
+          <p className="text-red-400 mb-4">Error al cargar las playlists</p>
+          <button
+            onClick={() => refetch()}
+            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-500"
+          >
+            Reintentar
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full min-h-full bg-[#0a0a0a] text-white">
@@ -281,19 +251,19 @@ export default function PlaylistsPage() {
                     <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-zinc-500">
                       <div className="flex items-center gap-1">
                         <Clock className="h-3 w-3" />
-                        {playlist.totalDuration}
+                        {formatDuration(playlist.totalDuration || 0)}
                       </div>
-                      {playlist.visibility === 'public' && (
+                      {playlist.visibility === PlaylistVisibility.PUBLIC && (
                         <>
                           <span>•</span>
                           <div className="flex items-center gap-1">
                             <Eye className="h-3 w-3" />
-                            {playlist.views} vistas
+                            {formatViews(playlist.viewCount || 0)} vistas
                           </div>
                         </>
                       )}
                       <span>•</span>
-                      <span>{playlist.updatedAt}</span>
+                      <span>{formatRelativeDate(playlist.updatedAt)}</span>
                     </div>
                   </div>
                 </Link>

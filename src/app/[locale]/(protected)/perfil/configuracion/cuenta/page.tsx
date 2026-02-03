@@ -1,17 +1,73 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { Loader2 } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { userService } from '@/services/user';
 
 export default function CuentaPage() {
+  const { user, isLoading: authLoading, getCurrentUser } = useAuth();
+
   const [formData, setFormData] = useState({
-    nombre: 'Fabrizzio',
-    apellido: 'García',
-    email: 'fabri@anesma.com',
-    telefono: '+34 612 345 678',
+    nombre: '',
+    apellido: '',
+    email: '',
+    telefono: '',
     pais: 'España',
     idioma: 'es',
   });
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+
+  // Initialize form with user data
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        nombre: user.firstName || '',
+        apellido: user.lastName || '',
+        email: user.email || '',
+        telefono: user.phone || '',
+        pais: user.country || 'España',
+        idioma: user.language || 'es',
+      });
+    }
+  }, [user]);
+
+  // Handle save
+  const handleSave = async () => {
+    setIsSaving(true);
+    setSaveError(null);
+    setSaveSuccess(false);
+
+    try {
+      await userService.updateCurrentUser({
+        firstName: formData.nombre,
+        lastName: formData.apellido,
+        phone: formData.telefono,
+        // country and language would need to be added to UpdateUserDto if supported
+      });
+      setSaveSuccess(true);
+      getCurrentUser(); // Refresh user data
+      setTimeout(() => setSaveSuccess(false), 3000);
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Error al guardar los cambios');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-black text-white pt-24 pb-20 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-purple-500 mx-auto mb-4" />
+          <p className="text-gray-400">Cargando...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-black text-white pt-24 pb-20">
@@ -186,9 +242,32 @@ export default function CuentaPage() {
           </div>
         </div>
 
+        {/* Status Messages */}
+        {saveError && (
+          <div className="bg-red-900/50 border border-red-500 text-red-200 px-4 py-3 rounded-xl mb-4">
+            {saveError}
+          </div>
+        )}
+        {saveSuccess && (
+          <div className="bg-green-900/50 border border-green-500 text-green-200 px-4 py-3 rounded-xl mb-4">
+            ¡Cambios guardados correctamente!
+          </div>
+        )}
+
         {/* Save Button */}
-        <button className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white py-4 rounded-xl font-bold text-lg transition-all duration-300 hover:scale-105 shadow-lg shadow-purple-500/50">
-          Guardar Cambios
+        <button
+          onClick={handleSave}
+          disabled={isSaving}
+          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white py-4 rounded-xl font-bold text-lg transition-all duration-300 hover:scale-105 shadow-lg shadow-purple-500/50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        >
+          {isSaving ? (
+            <>
+              <Loader2 className="h-5 w-5 animate-spin" />
+              Guardando...
+            </>
+          ) : (
+            'Guardar Cambios'
+          )}
         </button>
       </div>
     </div>

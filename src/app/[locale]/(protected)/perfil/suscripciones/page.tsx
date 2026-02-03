@@ -1,66 +1,97 @@
 'use client';
 
 import Link from 'next/link';
+import { useMemo } from 'react';
+import { Loader2, CreditCard } from 'lucide-react';
+import { useMySubscription, useBillingHistory, useSubscriptionPlans } from '@/hooks/useSubscription';
 
 export default function SuscripcionesPage() {
-  const currentPlan = {
-    name: 'Premium',
-    price: 12.99,
-    billing: 'mensual',
-    nextBilling: '15 de enero de 2025',
-    features: [
-      'Contenido ilimitado en 4K',
-      'Hasta 5 perfiles',
-      'Sin anuncios',
-      'Descargas offline',
-      'Acceso anticipado a estrenos',
-    ],
-  };
+  // Fetch data from backend
+  const { data: subscription, isLoading: subscriptionLoading } = useMySubscription();
+  const { data: billingData, isLoading: billingLoading } = useBillingHistory();
+  const { data: plans, isLoading: plansLoading } = useSubscriptionPlans({ isActive: true });
 
-  const billingHistory = [
-    {
-      id: '1',
-      date: '15 de diciembre de 2024',
-      amount: 12.99,
-      status: 'Pagado',
-      method: 'Visa •••• 4242',
-    },
-    {
-      id: '2',
-      date: '15 de noviembre de 2024',
-      amount: 12.99,
-      status: 'Pagado',
-      method: 'Visa •••• 4242',
-    },
-    {
-      id: '3',
-      date: '15 de octubre de 2024',
-      amount: 12.99,
-      status: 'Pagado',
-      method: 'Visa •••• 4242',
-    },
-  ];
+  const isLoading = subscriptionLoading || billingLoading || plansLoading;
 
-  const otherPlans = [
-    {
-      name: 'Básico',
-      price: 5.99,
-      features: ['Contenido en HD', '1 perfil', 'Con anuncios limitados'],
-      color: 'from-zinc-600 to-zinc-700',
-    },
-    {
-      name: 'Estándar',
-      price: 8.99,
-      features: ['Contenido en Full HD', 'Hasta 3 perfiles', 'Sin anuncios'],
-      color: 'from-blue-600 to-cyan-600',
-    },
-    {
-      name: 'Ultra',
-      price: 16.99,
-      features: ['Todo lo Premium', 'Audio espacial', 'Soporte prioritario', 'Hasta 8 perfiles'],
-      color: 'from-amber-600 to-orange-600',
-    },
-  ];
+  // Transform current plan data
+  const currentPlan = useMemo(() => {
+    if (!subscription?.plan) {
+      return {
+        name: 'Sin Plan',
+        price: 0,
+        billing: 'mensual',
+        nextBilling: '-',
+        features: [],
+      };
+    }
+
+    const plan = subscription.plan;
+    const nextBillingDate = subscription.currentPeriodEnd
+      ? new Date(subscription.currentPeriodEnd).toLocaleDateString('es-ES', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        })
+      : '-';
+
+    return {
+      name: plan.name,
+      price: plan.price,
+      billing: plan.billingPeriod === 'yearly' ? 'anual' : 'mensual',
+      nextBilling: nextBillingDate,
+      features: plan.features || [],
+    };
+  }, [subscription]);
+
+  // Transform billing history
+  const billingHistory = useMemo(() => {
+    if (!billingData?.payments) return [];
+
+    return billingData.payments.slice(0, 5).map((payment) => ({
+      id: payment.id,
+      date: new Date(payment.paidAt || payment.createdAt).toLocaleDateString('es-ES', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }),
+      amount: payment.amount,
+      status: payment.status === 'succeeded' ? 'Pagado' : payment.status,
+      method: payment.paymentMethod || 'Método de pago',
+    }));
+  }, [billingData]);
+
+  // Transform other plans (excluding current)
+  const otherPlans = useMemo(() => {
+    if (!plans) return [];
+
+    const planColors = [
+      'from-zinc-600 to-zinc-700',
+      'from-blue-600 to-cyan-600',
+      'from-amber-600 to-orange-600',
+      'from-green-600 to-emerald-600',
+    ];
+
+    return plans
+      .filter((p) => p.id !== subscription?.planId)
+      .slice(0, 3)
+      .map((plan, index) => ({
+        name: plan.name,
+        price: plan.price,
+        features: plan.features?.slice(0, 4) || [],
+        color: planColors[index % planColors.length],
+      }));
+  }, [plans, subscription]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-black text-white pt-24 pb-20 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-purple-500 mx-auto mb-4" />
+          <p className="text-gray-400">Cargando suscripción...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-black text-white pt-24 pb-20">

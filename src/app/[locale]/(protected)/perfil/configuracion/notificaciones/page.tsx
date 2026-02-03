@@ -1,9 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { Loader2 } from 'lucide-react';
+import { useGlobalNotificationPreferences, useUpdateGlobalNotificationPreferences } from '@/hooks/useSubscription';
 
 export default function NotificacionesPage() {
+  const { data: preferences, isLoading, error, refetch } = useGlobalNotificationPreferences();
+  const updatePreferences = useUpdateGlobalNotificationPreferences();
+
   const [settings, setSettings] = useState({
     emailNuevoContenido: true,
     emailPromociones: false,
@@ -13,10 +18,64 @@ export default function NotificacionesPage() {
     pushActividad: false,
     smsImportante: false,
   });
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  // Initialize settings from backend data
+  useEffect(() => {
+    if (preferences) {
+      setSettings({
+        emailNuevoContenido: preferences.emailNewContent ?? true,
+        emailPromociones: preferences.emailPromotions ?? false,
+        emailBoletines: preferences.emailNewsletter ?? true,
+        pushNuevoContenido: preferences.pushNewContent ?? true,
+        pushRecomendaciones: preferences.pushRecommendations ?? true,
+        pushActividad: preferences.pushActivity ?? false,
+        smsImportante: preferences.smsAlerts ?? false,
+      });
+    }
+  }, [preferences]);
 
   const toggleSetting = (key: string) => {
     setSettings({ ...settings, [key]: !settings[key as keyof typeof settings] });
   };
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    setSaveError(null);
+    setSaveSuccess(false);
+
+    try {
+      await updatePreferences.mutateAsync({
+        emailNewContent: settings.emailNuevoContenido,
+        emailPromotions: settings.emailPromociones,
+        emailNewsletter: settings.emailBoletines,
+        pushNewContent: settings.pushNuevoContenido,
+        pushRecommendations: settings.pushRecomendaciones,
+        pushActivity: settings.pushActividad,
+        smsAlerts: settings.smsImportante,
+      });
+      setSaveSuccess(true);
+      refetch();
+      setTimeout(() => setSaveSuccess(false), 3000);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Error al guardar preferencias');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-black text-white pt-24 pb-20 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-purple-500 mx-auto mb-4" />
+          <p className="text-gray-400">Cargando preferencias...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-black text-white pt-24 pb-20">
@@ -213,9 +272,32 @@ export default function NotificacionesPage() {
           </div>
         </div>
 
+        {/* Status Messages */}
+        {saveError && (
+          <div className="bg-red-900/50 border border-red-500 text-red-200 px-4 py-3 rounded-xl mb-4">
+            {saveError}
+          </div>
+        )}
+        {saveSuccess && (
+          <div className="bg-green-900/50 border border-green-500 text-green-200 px-4 py-3 rounded-xl mb-4">
+            ¡Preferencias guardadas correctamente!
+          </div>
+        )}
+
         {/* Save Button */}
-        <button className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white py-4 rounded-xl font-bold text-lg transition-all duration-300 hover:scale-105 shadow-lg shadow-purple-500/50">
-          Guardar Preferencias
+        <button
+          onClick={handleSave}
+          disabled={isSaving}
+          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white py-4 rounded-xl font-bold text-lg transition-all duration-300 hover:scale-105 shadow-lg shadow-purple-500/50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        >
+          {isSaving ? (
+            <>
+              <Loader2 className="h-5 w-5 animate-spin" />
+              Guardando...
+            </>
+          ) : (
+            'Guardar Preferencias'
+          )}
         </button>
       </div>
     </div>

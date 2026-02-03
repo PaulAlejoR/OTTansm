@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { ContentCard } from '@/components/ui/ContentCard';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { getVideoPlaceholder } from '@/lib/utils';
+import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { useTrendingVideos } from '@/hooks/useVideo';
+import { usePopularChannels } from '@/hooks/useChannel';
 
 interface CarouselItem {
   id: string;
@@ -19,112 +20,87 @@ interface CarouselItem {
   isNew?: boolean;
 }
 
-// Datos de ejemplo - esto debería venir de una API
-const initialItems: CarouselItem[] = [
-  {
-    id: '1',
-    title: 'El Último Horizonte',
-    type: 'movie',
-    thumbnailUrl: getVideoPlaceholder(400, 600),
-    category: 'Ciencia Ficción',
-    rating: 4.8,
-    views: '2.5M',
-    duration: '2h 15m',
-    year: 2024,
-    isNew: true,
-  },
-  {
-    id: '2',
-    title: 'Transmisión en Vivo - Deportes',
-    type: 'live',
-    thumbnailUrl: getVideoPlaceholder(400, 600),
-    category: 'Deportes',
-    views: '12.5K',
-    isLive: true,
-  },
-  {
-    id: '3',
-    title: 'Misterio en la Sombra',
-    type: 'series',
-    thumbnailUrl: getVideoPlaceholder(400, 600),
-    category: 'Thriller',
-    rating: 4.9,
-    views: '3.2M',
-    duration: '3 temporadas',
-    year: 2024,
-  },
-  {
-    id: '4',
-    title: 'Noticias en Vivo 24/7',
-    type: 'live',
-    thumbnailUrl: getVideoPlaceholder(400, 600),
-    category: 'Noticias',
-    views: '8.3K',
-    isLive: true,
-  },
-  {
-    id: '5',
-    title: 'Furia Nocturna',
-    type: 'movie',
-    thumbnailUrl: getVideoPlaceholder(400, 600),
-    category: 'Acción',
-    rating: 4.6,
-    views: '4.1M',
-    duration: '1h 58m',
-    year: 2024,
-  },
-  {
-    id: '6',
-    title: 'Concierto en Vivo',
-    type: 'live',
-    thumbnailUrl: getVideoPlaceholder(400, 600),
-    category: 'Música',
-    views: '5.7K',
-    isLive: true,
-  },
-  {
-    id: '7',
-    title: 'La Naturaleza Salvaje',
-    type: 'documentary',
-    thumbnailUrl: getVideoPlaceholder(400, 600),
-    category: 'Documental',
-    rating: 4.7,
-    views: '950K',
-    duration: '6 episodios',
-    year: 2024,
-  },
-  {
-    id: '8',
-    title: 'Gaming Stream',
-    type: 'live',
-    thumbnailUrl: getVideoPlaceholder(400, 600),
-    category: 'Gaming',
-    views: '3.2K',
-    isLive: true,
-  },
-];
-
 export function InfiniteCarousel() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [items, setItems] = useState<CarouselItem[]>(initialItems);
+  const [displayItems, setDisplayItems] = useState<CarouselItem[]>([]);
   const [isAutoScrolling, setIsAutoScrolling] = useState(true);
   const autoScrollIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Función para duplicar items y crear efecto infinito
+  // Fetch data from backend
+  const { data: trendingVideos, isLoading: trendingLoading } = useTrendingVideos({ limit: 8, period: 'week' });
+  const { data: popularChannels, isLoading: channelsLoading } = usePopularChannels({ limit: 4 });
+
+  const isLoading = trendingLoading && channelsLoading;
+
+  // Format views
+  const formatViews = (views: number): string => {
+    if (views >= 1000000) return `${(views / 1000000).toFixed(1)}M`;
+    if (views >= 1000) return `${(views / 1000).toFixed(1)}K`;
+    return views.toString();
+  };
+
+  // Combine trending videos and channels into carousel items
+  const initialItems: CarouselItem[] = useMemo(() => {
+    const items: CarouselItem[] = [];
+
+    // Add trending videos
+    if (trendingVideos) {
+      trendingVideos.forEach((video, index) => {
+        items.push({
+          id: video.id,
+          title: video.title,
+          type: 'video',
+          thumbnailUrl: video.thumbnailUrl || video.posterUrl || '',
+          category: video.category?.name || 'Video',
+          rating: video.likeCount ? Math.min(5, 3 + (video.likeCount / 1000)) : undefined,
+          views: video.views ? formatViews(video.views) : undefined,
+          duration: video.duration
+            ? video.duration >= 3600
+              ? `${Math.floor(video.duration / 3600)}h ${Math.floor((video.duration % 3600) / 60)}m`
+              : `${Math.floor(video.duration / 60)}m`
+            : undefined,
+          year: video.createdAt ? new Date(video.createdAt).getFullYear() : undefined,
+          isNew: index < 3,
+        });
+      });
+    }
+
+    // Intersperse channels as "live" items
+    if (popularChannels) {
+      popularChannels.forEach((channel, index) => {
+        // Insert channels at various positions
+        const insertPosition = Math.min((index + 1) * 2, items.length);
+        items.splice(insertPosition, 0, {
+          id: `channel-${channel.id}`,
+          title: channel.name,
+          type: 'live',
+          thumbnailUrl: channel.avatarUrl || '',
+          category: channel.isVerified ? 'Canal Verificado' : 'En Vivo',
+          views: channel.subscribersCount ? formatViews(channel.subscribersCount) : undefined,
+          isLive: true,
+        });
+      });
+    }
+
+    return items;
+  }, [trendingVideos, popularChannels]);
+
+  // Duplicate items for infinite scroll effect
   useEffect(() => {
-    // Duplicamos los items 3 veces para el scroll infinito
-    setItems([...initialItems, ...initialItems, ...initialItems]);
-  }, []);
+    if (initialItems.length > 0) {
+      setDisplayItems([...initialItems, ...initialItems, ...initialItems]);
+    }
+  }, [initialItems]);
 
   // Auto-scroll
   useEffect(() => {
-    if (!isAutoScrolling || !scrollContainerRef.current) return;
+    if (!isAutoScrolling || !scrollContainerRef.current || displayItems.length === 0) return;
 
     autoScrollIntervalRef.current = setInterval(() => {
       if (scrollContainerRef.current) {
         const container = scrollContainerRef.current;
         const itemWidth = container.children[0]?.clientWidth || 0;
-        const gap = 16; // gap-4 = 16px
+        const gap = 16;
         const scrollAmount = itemWidth + gap;
 
         container.scrollBy({
@@ -132,7 +108,7 @@ export function InfiniteCarousel() {
           behavior: 'smooth',
         });
 
-        // Reset cuando llegamos al final del primer set
+        // Reset when reaching end of first set
         if (container.scrollLeft >= (itemWidth + gap) * initialItems.length) {
           setTimeout(() => {
             container.scrollTo({
@@ -142,14 +118,14 @@ export function InfiniteCarousel() {
           }, 300);
         }
       }
-    }, 3000); // Cambia cada 3 segundos
+    }, 3000);
 
     return () => {
       if (autoScrollIntervalRef.current) {
         clearInterval(autoScrollIntervalRef.current);
       }
     };
-  }, [isAutoScrolling]);
+  }, [isAutoScrolling, displayItems.length, initialItems.length]);
 
   const scroll = (direction: 'left' | 'right') => {
     if (!scrollContainerRef.current) return;
@@ -157,7 +133,7 @@ export function InfiniteCarousel() {
     const container = scrollContainerRef.current;
     const itemWidth = container.children[0]?.clientWidth || 0;
     const gap = 16;
-    const scrollAmount = (itemWidth + gap) * 3; // Scroll 3 items
+    const scrollAmount = (itemWidth + gap) * 3;
 
     setIsAutoScrolling(false);
 
@@ -166,7 +142,6 @@ export function InfiniteCarousel() {
       behavior: 'smooth',
     });
 
-    // Reanudar auto-scroll después de 5 segundos
     setTimeout(() => setIsAutoScrolling(true), 5000);
   };
 
@@ -177,6 +152,26 @@ export function InfiniteCarousel() {
   const handleMouseLeave = () => {
     setIsAutoScrolling(true);
   };
+
+  if (isLoading) {
+    return (
+      <section className="relative mb-8 sm:mb-10 md:mb-12">
+        <div className="mb-4 flex items-center justify-between sm:mb-6">
+          <h2 className="flex items-center gap-2 text-xl font-bold text-white sm:text-2xl">
+            <span className="text-2xl">🔥</span>
+            Destacados y En Vivo
+          </h2>
+        </div>
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-red-500" />
+        </div>
+      </section>
+    );
+  }
+
+  if (displayItems.length === 0) {
+    return null;
+  }
 
   return (
     <section className="relative mb-8 sm:mb-10 md:mb-12">
@@ -213,14 +208,14 @@ export function InfiniteCarousel() {
           msOverflowStyle: 'none',
         }}
       >
-        {items.map((item, index) => (
+        {displayItems.map((item, index) => (
           <div
             key={`${item.id}-${index}`}
             className="flex-shrink-0"
             style={{ width: 'clamp(200px, 25vw, 280px)' }}
           >
             <ContentCard
-              id={item.id}
+              id={item.id.startsWith('channel-') ? item.id.replace('channel-', '') : item.id}
               title={item.title}
               type={item.type}
               thumbnailUrl={item.thumbnailUrl}
@@ -233,6 +228,7 @@ export function InfiniteCarousel() {
               isNew={item.isNew}
               aspectRatio="poster"
               showHoverInfo={true}
+              href={item.type === 'live' ? `/canales/${item.id.replace('channel-', '')}` : `/video/${item.id}`}
             />
           </div>
         ))}

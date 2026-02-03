@@ -1,10 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { use } from 'react';
-import { Calendar, ChevronLeft, Tv, Clock, Play, Bell, Share2 } from 'lucide-react';
+import Image from 'next/image';
+import { use, useMemo } from 'react';
+import { Calendar, ChevronLeft, Tv, Clock, Play, Bell, Share2, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import Footer from '@/components/layout/Footer';
+import { useCalendarEvents } from '@/hooks/useSchedule';
+import { usePopularChannels } from '@/hooks/useChannel';
+import { ScheduleStatus } from '@/types/schedule.types';
 
 interface PageProps {
   params: Promise<{
@@ -13,187 +17,105 @@ interface PageProps {
   }>;
 }
 
-interface Program {
-  id: number;
-  title: string;
-  channel: string;
-  channelLogo: string;
-  startTime: string;
-  endTime: string;
-  duration: string;
-  category: string;
-  description: string;
-  rating: string;
-  isLive: boolean;
-}
-
 export default function ProgramacionFechaPage({ params }: PageProps) {
   const { fecha } = use(params);
   const [selectedChannel, setSelectedChannel] = useState<string>('all');
 
-  // Format date from URL parameter
-  const formatDate = (dateParam: string) => {
-    // Example: "4-ene" -> "4 de Enero de 2026"
-    const parts = dateParam.split('-');
-    const day = parts[0];
-    const monthMap: Record<string, string> = {
-      'ene': 'Enero', 'feb': 'Febrero', 'mar': 'Marzo', 'abr': 'Abril',
-      'may': 'Mayo', 'jun': 'Junio', 'jul': 'Julio', 'ago': 'Agosto',
-      'sep': 'Septiembre', 'oct': 'Octubre', 'nov': 'Noviembre', 'dic': 'Diciembre'
+  // Parse date from URL parameter
+  const parsedDate = useMemo(() => {
+    // Example: "4-ene-2026" or "4-ene"
+    const parts = fecha.split('-');
+    const day = parseInt(parts[0], 10);
+    const monthMap: Record<string, number> = {
+      'ene': 0, 'feb': 1, 'mar': 2, 'abr': 3,
+      'may': 4, 'jun': 5, 'jul': 6, 'ago': 7,
+      'sep': 8, 'oct': 9, 'nov': 10, 'dic': 11
     };
-    const month = monthMap[parts[1]] || parts[1];
-    return `${day} de ${month} de 2026`;
-  };
+    const month = monthMap[parts[1]] ?? new Date().getMonth();
+    const year = parts[2] ? parseInt(parts[2], 10) : new Date().getFullYear();
+    return new Date(year, month, day);
+  }, [fecha]);
 
-  const channels = [
-    { id: 'all', name: 'Todos los canales' },
-    { id: 'nature', name: 'Canal Nature' },
-    { id: 'news', name: 'Canal News' },
-    { id: 'cinema', name: 'Cinema HD' },
-    { id: 'sports', name: 'Deportes TV' },
-    { id: 'kids', name: 'Kids Channel' },
-  ];
+  // Format date for display
+  const formattedDate = useMemo(() => {
+    return parsedDate.toLocaleDateString('es-ES', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  }, [parsedDate]);
 
-  const programs: Program[] = [
-    {
-      id: 1,
-      title: 'Amanecer Informativo',
-      channel: 'Canal News',
-      channelLogo: 'CN',
-      startTime: '06:00',
-      endTime: '08:00',
-      duration: '120 min',
-      category: 'Noticias',
-      description: 'Las noticias más importantes para comenzar el día',
-      rating: 'TP',
-      isLive: false,
-    },
-    {
-      id: 2,
-      title: 'Aventuras Animadas',
-      channel: 'Kids Channel',
-      channelLogo: 'KC',
-      startTime: '08:00',
-      endTime: '10:00',
-      duration: '120 min',
-      category: 'Infantil',
-      description: 'Los mejores dibujos animados para niños',
-      rating: 'TP',
-      isLive: false,
-    },
-    {
-      id: 3,
-      title: 'Documental: Planeta Tierra',
-      channel: 'Canal Nature',
-      channelLogo: 'NT',
-      startTime: '11:00',
-      endTime: '12:30',
-      duration: '90 min',
-      category: 'Documental',
-      description: 'Explorando los ecosistemas más fascinantes del planeta',
-      rating: 'TP',
-      isLive: false,
-    },
-    {
-      id: 4,
-      title: 'Noticias Express',
-      channel: 'Canal News',
-      channelLogo: 'CN',
-      startTime: '13:00',
-      endTime: '14:00',
-      duration: '60 min',
-      category: 'Noticias',
-      description: 'Resumen rápido de las noticias del mediodía',
-      rating: 'TP',
-      isLive: false,
-    },
-    {
-      id: 5,
-      title: 'Partido de la Jornada',
-      channel: 'Deportes TV',
-      channelLogo: 'DT',
-      startTime: '15:00',
-      endTime: '17:00',
-      duration: '120 min',
-      category: 'Deportes',
-      description: 'Transmisión en vivo del encuentro más esperado',
-      rating: 'TP',
-      isLive: true,
-    },
-    {
-      id: 6,
-      title: 'Serie: Misterios Urbanos',
-      channel: 'Cinema HD',
-      channelLogo: 'CH',
-      startTime: '18:00',
-      endTime: '19:00',
-      duration: '60 min',
-      category: 'Serie',
-      description: 'Nuevo capítulo lleno de suspenso',
-      rating: '+13',
-      isLive: false,
-    },
-    {
-      id: 7,
-      title: 'Documental: Vida Salvaje',
-      channel: 'Canal Nature',
-      channelLogo: 'NT',
-      startTime: '20:00',
-      endTime: '21:00',
-      duration: '60 min',
-      category: 'Documental',
-      description: 'Los animales más impresionantes en su hábitat',
-      rating: 'TP',
-      isLive: true,
-    },
-    {
-      id: 8,
-      title: 'Noticias Prime',
-      channel: 'Canal News',
-      channelLogo: 'CN',
-      startTime: '21:00',
-      endTime: '22:00',
-      duration: '60 min',
-      category: 'Noticias',
-      description: 'El informativo de mayor audiencia',
-      rating: 'TP',
-      isLive: true,
-    },
-    {
-      id: 9,
-      title: 'Película: Acción Total',
-      channel: 'Cinema HD',
-      channelLogo: 'CH',
-      startTime: '22:00',
-      endTime: '00:30',
-      duration: '150 min',
-      category: 'Película',
-      description: 'Una aventura épica llena de acción y emoción',
-      rating: '+16',
-      isLive: false,
-    },
-    {
-      id: 10,
-      title: 'Documental: El Cosmos',
-      channel: 'Canal Nature',
-      channelLogo: 'NT',
-      startTime: '23:00',
-      endTime: '00:00',
-      duration: '60 min',
-      category: 'Documental',
-      description: 'Viaje por el universo y sus misterios',
-      rating: 'TP',
-      isLive: false,
-    },
-  ];
+  // Build query for calendar events
+  const calendarQuery = useMemo(() => {
+    const startDate = new Date(parsedDate);
+    startDate.setHours(0, 0, 0, 0);
+    const endDate = new Date(parsedDate);
+    endDate.setHours(23, 59, 59, 999);
+    return {
+      startDate: startDate.toISOString(),
+      endDate: endDate.toISOString(),
+      channelId: selectedChannel !== 'all' ? selectedChannel : undefined,
+    };
+  }, [parsedDate, selectedChannel]);
 
-  const filteredPrograms = programs.filter(program => {
-    if (selectedChannel === 'all') return true;
-    return program.channel.toLowerCase().includes(selectedChannel);
-  });
+  // Fetch events for the date from backend
+  const { data: calendarData, isLoading: eventsLoading, error: eventsError } = useCalendarEvents(calendarQuery);
+
+  // Fetch channels for filter
+  const { data: channelsData, isLoading: channelsLoading } = usePopularChannels({ limit: 20 });
+
+  const isLoading = eventsLoading || channelsLoading;
+
+  // Build channels list for filter
+  const channels = useMemo(() => {
+    const list = [{ id: 'all', name: 'Todos los canales' }];
+    if (channelsData) {
+      channelsData.forEach((channel) => {
+        list.push({ id: channel.id, name: channel.name });
+      });
+    }
+    return list;
+  }, [channelsData]);
+
+  // Transform backend data to display format
+  const programs = useMemo(() => {
+    if (!calendarData?.slots) return [];
+
+    const allEvents = calendarData.slots.flatMap((slot) => slot.events);
+
+    return allEvents.map((event) => ({
+      id: event.id,
+      title: event.title,
+      channel: event.channelName,
+      channelId: event.channelId,
+      channelLogo: event.channelName?.substring(0, 2).toUpperCase() || 'CH',
+      channelAvatar: event.hostAvatar,
+      startTime: new Date(event.scheduledAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+      endTime: event.duration
+        ? new Date(new Date(event.scheduledAt).getTime() + event.duration * 60000).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+        : '',
+      duration: event.duration ? `${event.duration} min` : '',
+      category: event.type || 'general',
+      description: event.description || '',
+      rating: 'TP', // Default rating, could be extended in backend
+      isLive: event.status === ScheduleStatus.LIVE,
+      thumbnail: event.thumbnail,
+    })).sort((a, b) => a.startTime.localeCompare(b.startTime));
+  }, [calendarData]);
+
+  // Filter programs by channel
+  const filteredPrograms = useMemo(() => {
+    if (selectedChannel === 'all') return programs;
+    return programs.filter(program => program.channelId === selectedChannel);
+  }, [programs, selectedChannel]);
 
   const getCategoryColor = (category: string) => {
     const colors: Record<string, string> = {
+      'video': 'bg-blue-500/20 text-blue-400 border-blue-500/30',
+      'stream': 'bg-red-500/20 text-red-400 border-red-500/30',
+      'premiere': 'bg-purple-500/20 text-purple-400 border-purple-500/30',
+      'event': 'bg-green-500/20 text-green-400 border-green-500/30',
       'Documental': 'bg-blue-500/20 text-blue-400 border-blue-500/30',
       'Noticias': 'bg-red-500/20 text-red-400 border-red-500/30',
       'Película': 'bg-purple-500/20 text-purple-400 border-purple-500/30',
@@ -215,6 +137,33 @@ export default function ProgramacionFechaPage({ params }: PageProps) {
     return colors[rating] || 'bg-zinc-500/20 text-zinc-400';
   };
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#0a0a0a] text-white">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="h-8 w-8 animate-spin text-red-500" />
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (eventsError) {
+    return (
+      <div className="min-h-screen bg-[#0a0a0a] text-white">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="text-center py-20">
+            <h2 className="text-xl font-semibold">Error al cargar la programación</h2>
+            <p className="text-zinc-400 mt-2">Por favor, inténtalo de nuevo más tarde.</p>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -230,9 +179,9 @@ export default function ProgramacionFechaPage({ params }: PageProps) {
           <div className="mt-4 flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold">Programación del Día</h1>
-              <p className="mt-2 flex items-center gap-2 text-lg text-zinc-400">
+              <p className="mt-2 flex items-center gap-2 text-lg text-zinc-400 capitalize">
                 <Calendar className="h-5 w-5" />
-                {formatDate(fecha)}
+                {formattedDate}
               </p>
             </div>
             <button className="flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900/50 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-800">
@@ -286,9 +235,20 @@ export default function ProgramacionFechaPage({ params }: PageProps) {
 
                 {/* Channel Logo */}
                 <div className="flex-shrink-0">
-                  <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-purple-600 text-2xl font-bold text-white shadow-lg">
-                    {program.channelLogo}
-                  </div>
+                  {program.channelAvatar ? (
+                    <div className="relative h-20 w-20 overflow-hidden rounded-xl shadow-lg">
+                      <Image
+                        src={program.channelAvatar}
+                        alt={program.channel}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-purple-600 text-2xl font-bold text-white shadow-lg">
+                      {program.channelLogo}
+                    </div>
+                  )}
                   <div className="mt-2 text-center text-xs text-zinc-400">{program.channel}</div>
                 </div>
 
@@ -347,7 +307,7 @@ export default function ProgramacionFechaPage({ params }: PageProps) {
             <Tv className="mx-auto h-16 w-16 text-zinc-600" />
             <h3 className="mt-4 text-xl font-semibold">No hay programas disponibles</h3>
             <p className="mt-2 text-sm text-zinc-400">
-              No se encontraron programas para los filtros seleccionados
+              No se encontraron programas para esta fecha
             </p>
           </div>
         )}
