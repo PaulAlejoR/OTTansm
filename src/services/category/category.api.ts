@@ -4,7 +4,7 @@
  * Base URL: http://localhost:4000/api
  */
 
-import { apiClient, ApiClient } from '@/lib/api/client';
+import { apiClient } from '@/lib/api/client';
 import { extractData } from '@/lib/api/helpers';
 import type {
   Category,
@@ -29,10 +29,8 @@ import type {
   DeleteCategoryResponse,
 } from '@/types/category.types';
 
-// API Client configurado para el backend
-const categoryApiClient = new ApiClient(
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api'
-);
+// Usar el apiClient singleton que tiene el refreshTokenHandler configurado
+const categoryApiClient = apiClient;
 
 // Función para obtener el token del localStorage y configurarlo
 function ensureAuthToken() {
@@ -49,7 +47,10 @@ function ensureAuthToken() {
         try {
           const parsed = JSON.parse(authState);
           token = parsed?.state?.accessToken;
-          console.log('🔑 [ensureAuthToken] Parsed token from auth-storage:', token ? 'Found' : 'Not found');
+          console.log(
+            '🔑 [ensureAuthToken] Parsed token from auth-storage:',
+            token ? 'Found' : 'Not found'
+          );
         } catch (error) {
           console.error('Error parsing auth token:', error);
         }
@@ -154,7 +155,7 @@ export const categoryApi = {
       totalVideos: number;
       categoriesWithVideos: number;
     }>('/categories/stats');
-    
+
     // Mapear la respuesta del backend al formato esperado por el frontend
     const data = response as unknown as {
       totalCategories: number;
@@ -163,16 +164,15 @@ export const categoryApi = {
       totalVideos: number;
       categoriesWithVideos: number;
     };
-    
+
     return {
       total: data.totalCategories,
       active: data.activeCategories,
       inactive: data.totalCategories - data.activeCategories,
       withVideos: data.categoriesWithVideos,
       totalVideos: data.totalVideos,
-      avgVideosPerCategory: data.totalCategories > 0 
-        ? Math.round(data.totalVideos / data.totalCategories) 
-        : 0,
+      avgVideosPerCategory:
+        data.totalCategories > 0 ? Math.round(data.totalVideos / data.totalCategories) : 0,
     };
   },
 
@@ -329,5 +329,3 @@ export function removeCategoryAuthToken() {
 
 export { categoryApiClient };
 export default categoryApi;
-
-

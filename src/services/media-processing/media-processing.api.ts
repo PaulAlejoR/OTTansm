@@ -4,7 +4,7 @@
  * Base URL: http://localhost:4000/api
  */
 
-import { apiClient, ApiClient } from '@/lib/api/client';
+import { apiClient } from '@/lib/api/client';
 import type {
   // Entities
   TranscodingJobEntity,
@@ -29,10 +29,8 @@ import type {
   PaginatedPipelinesResponse,
 } from '@/types/media-processing.types';
 
-// API Client configurado para el backend
-const mediaProcessingApiClient = new ApiClient(
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api'
-);
+// Usar el apiClient singleton que tiene el refreshTokenHandler configurado
+const mediaProcessingApiClient = apiClient;
 
 /**
  * Convierte params a Record<string, string | number | boolean | null | undefined>
@@ -180,7 +178,10 @@ export const mediaProcessingApi = {
    * Listar pipelines
    * GET /media-processing/pipelines
    */
-  async getPipelines(params?: { page?: number; limit?: number }): Promise<PaginatedPipelinesResponse> {
+  async getPipelines(params?: {
+    page?: number;
+    limit?: number;
+  }): Promise<PaginatedPipelinesResponse> {
     const response = await mediaProcessingApiClient.get<PaginatedPipelinesResponse>(
       '/media-processing/pipelines',
       toQueryParams(params)
@@ -341,5 +342,3 @@ export const mediaProcessingApi = {
 };
 
 export default mediaProcessingApi;
-
-

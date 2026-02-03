@@ -4,7 +4,7 @@
  * Base URL: http://localhost:4000/api
  */
 
-import { apiClient, ApiClient } from '@/lib/api/client';
+import { apiClient } from '@/lib/api/client';
 import type {
   DashboardStats,
   SystemStats,
@@ -36,10 +36,8 @@ import type {
   PaginatedAuditLogsResponse,
 } from '@/types/admin.types';
 
-// API Client configurado para el backend de administración
-const adminApiClient = new ApiClient(
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api'
-);
+// Usar el apiClient singleton que tiene el refreshTokenHandler configurado
+const adminApiClient = apiClient;
 
 /**
  * Configurar el token de autenticación en el cliente de admin
@@ -220,10 +218,7 @@ export const adminApi = {
    */
   async updateUserStatus(userId: string, data: UpdateUserStatusDto): Promise<AdminUser> {
     ensureAdminAuthToken();
-    const response = await adminApiClient.patch<AdminUser>(
-      `/admin/users/${userId}/status`,
-      data
-    );
+    const response = await adminApiClient.patch<AdminUser>(`/admin/users/${userId}/status`, data);
     return response as unknown as AdminUser;
   },
 
@@ -234,10 +229,7 @@ export const adminApi = {
    */
   async banUser(userId: string, data: BanUserDto): Promise<AdminUser> {
     ensureAdminAuthToken();
-    const response = await adminApiClient.post<AdminUser>(
-      `/admin/users/${userId}/ban`,
-      data
-    );
+    const response = await adminApiClient.post<AdminUser>(`/admin/users/${userId}/ban`, data);
     return response as unknown as AdminUser;
   },
 
@@ -262,10 +254,7 @@ export const adminApi = {
    */
   async suspendUser(userId: string, data: SuspendUserDto): Promise<AdminUser> {
     ensureAdminAuthToken();
-    const response = await adminApiClient.post<AdminUser>(
-      `/admin/users/${userId}/suspend`,
-      data
-    );
+    const response = await adminApiClient.post<AdminUser>(`/admin/users/${userId}/suspend`, data);
     return response as unknown as AdminUser;
   },
 
@@ -455,5 +444,3 @@ export const adminApi = {
 };
 
 export default adminApi;
-
-

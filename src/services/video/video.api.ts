@@ -4,7 +4,7 @@
  * Base URL: http://localhost:4000/api
  */
 
-import { apiClient, ApiClient } from '@/lib/api/client';
+import { apiClient } from '@/lib/api/client';
 import { extractData, extractOptionalData } from '@/lib/api/helpers';
 import type {
   Video,
@@ -32,10 +32,8 @@ import type {
   ProcessingStatus,
 } from '@/types/video.types';
 
-// API Client configurado para el backend
-const videoApiClient = new ApiClient(
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api'
-);
+// Usar el apiClient singleton que tiene el refreshTokenHandler configurado
+const videoApiClient = apiClient;
 
 /**
  * Convierte params a Record<string, string | number | boolean | null | undefined>
@@ -556,6 +554,3 @@ export const videoApi = {
 };
 
 export default videoApi;
-
-
-

@@ -4,7 +4,7 @@
  * Base URL: http://localhost:4000/api
  */
 
-import { apiClient, ApiClient } from '@/lib/api/client';
+import { apiClient } from '@/lib/api/client';
 import type {
   Channel,
   ChannelStats,
@@ -27,10 +27,8 @@ import type {
   PopularChannel,
 } from '@/types/channel.types';
 
-// API Client configurado para el backend
-const channelApiClient = new ApiClient(
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api'
-);
+// Usar el apiClient singleton que tiene el refreshTokenHandler configurado
+const channelApiClient = apiClient;
 
 // Función para obtener el token del localStorage y configurarlo
 function ensureAuthToken() {
@@ -101,10 +99,12 @@ export const channelApi = {
       const response = await channelApiClient.get<PaginatedChannelsResponse>(
         `/channels${params.toString() ? `?${params.toString()}` : ''}`
       );
-      return response as unknown as PaginatedChannelsResponse ?? {
-        data: [],
-        meta: { page: 1, limit: 10, total: 0, totalPages: 0 },
-      };
+      return (
+        (response as unknown as PaginatedChannelsResponse) ?? {
+          data: [],
+          meta: { page: 1, limit: 10, total: 0, totalPages: 0 },
+        }
+      );
     } catch (error) {
       console.error('[channelApi.getChannels] Error:', error);
       return {
@@ -147,12 +147,14 @@ export const channelApi = {
   async getChannelStats(): Promise<ChannelStats> {
     try {
       const response = await channelApiClient.get<ChannelStats>('/channels/stats');
-      return response as unknown as ChannelStats ?? {
-        totalChannels: 0,
-        verifiedChannels: 0,
-        monetizedChannels: 0,
-        totalSubscriptions: 0,
-      };
+      return (
+        (response as unknown as ChannelStats) ?? {
+          totalChannels: 0,
+          verifiedChannels: 0,
+          monetizedChannels: 0,
+          totalSubscriptions: 0,
+        }
+      );
     } catch (error) {
       console.error('[channelApi.getChannelStats] Error:', error);
       return {
@@ -234,10 +236,7 @@ export const channelApi = {
    * Suscribirse a un canal
    * POST /channels/:id/subscribe
    */
-  async subscribeToChannel(
-    id: string,
-    data?: SubscribeChannelDto
-  ): Promise<ChannelSubscription> {
+  async subscribeToChannel(id: string, data?: SubscribeChannelDto): Promise<ChannelSubscription> {
     ensureAuthToken();
     const response = await channelApiClient.post<ChannelSubscription>(
       `/channels/${id}/subscribe`,
@@ -262,10 +261,7 @@ export const channelApi = {
    * Actualizar configuración de suscripción
    * PATCH /channels/:id/subscribe
    */
-  async updateSubscription(
-    id: string,
-    data: UpdateSubscriptionDto
-  ): Promise<ChannelSubscription> {
+  async updateSubscription(id: string, data: UpdateSubscriptionDto): Promise<ChannelSubscription> {
     ensureAuthToken();
     const response = await channelApiClient.patch<ChannelSubscription>(
       `/channels/${id}/subscribe`,
@@ -384,13 +380,9 @@ export const channelApi = {
    */
   async deleteChannelAdmin(id: string): Promise<DeleteChannelResponse> {
     ensureAuthToken();
-    const response = await channelApiClient.delete<DeleteChannelResponse>(
-      `/channels/admin/${id}`
-    );
+    const response = await channelApiClient.delete<DeleteChannelResponse>(`/channels/admin/${id}`);
     return response as unknown as DeleteChannelResponse;
   },
 };
 
 export default channelApi;
-
-

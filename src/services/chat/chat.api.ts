@@ -3,7 +3,7 @@
  * Basado en docs/model/CHAT.md
  */
 
-import { apiClient, ApiClient } from '@/lib/api/client';
+import { apiClient } from '@/lib/api/client';
 import type {
   // Interfaces
   IChatRoom,
@@ -29,12 +29,10 @@ import type {
 } from '@/types/chat.types';
 
 // =============================================================================
-// API Client
+// API Client - usar singleton con refreshTokenHandler configurado
 // =============================================================================
 
-const chatApiClient = new ApiClient(
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api'
-);
+const chatApiClient = apiClient;
 
 /**
  * Función para obtener el token del localStorage y configurarlo
@@ -120,7 +118,9 @@ export const chatApi = {
    */
   async getRooms(params?: QueryRoomsDto): Promise<PaginatedRoomsResponse> {
     ensureAuthToken();
-    const queryString = params ? buildQueryString(params as unknown as Record<string, unknown>) : '';
+    const queryString = params
+      ? buildQueryString(params as unknown as Record<string, unknown>)
+      : '';
     const response = await chatApiClient.get<PaginatedRoomsResponse>(`${ROOMS_URL}${queryString}`);
     return response.data!;
   },
@@ -169,10 +169,10 @@ export const chatApi = {
    */
   async sendMessage(roomId: string, data: Omit<CreateMessageDto, 'roomId'>): Promise<IChatMessage> {
     ensureAuthToken();
-    const response = await chatApiClient.post<IChatMessage>(
-      `${ROOMS_URL}/${roomId}/messages`,
-      { ...data, roomId }
-    );
+    const response = await chatApiClient.post<IChatMessage>(`${ROOMS_URL}/${roomId}/messages`, {
+      ...data,
+      roomId,
+    });
     return response.data!;
   },
 
@@ -181,7 +181,9 @@ export const chatApi = {
    */
   async getMessages(roomId: string, params?: QueryMessagesDto): Promise<MessagesResponse> {
     ensureAuthToken();
-    const queryString = params ? buildQueryString(params as unknown as Record<string, unknown>) : '';
+    const queryString = params
+      ? buildQueryString(params as unknown as Record<string, unknown>)
+      : '';
     const response = await chatApiClient.get<MessagesResponse>(
       `${ROOMS_URL}/${roomId}/messages${queryString}`
     );
@@ -224,7 +226,11 @@ export const chatApi = {
   /**
    * Actualizar participante
    */
-  async updateParticipant(roomId: string, odot: string, data: UpdateParticipantDto): Promise<IChatParticipant> {
+  async updateParticipant(
+    roomId: string,
+    odot: string,
+    data: UpdateParticipantDto
+  ): Promise<IChatParticipant> {
     ensureAuthToken();
     const response = await chatApiClient.put<IChatParticipant>(
       `${ROOMS_URL}/${roomId}/participants/${odot}`,
@@ -300,7 +306,9 @@ export const chatApi = {
    */
   async getStats(params?: ChatStatsQueryDto): Promise<ChatStats> {
     ensureAuthToken();
-    const queryString = params ? buildQueryString(params as unknown as Record<string, unknown>) : '';
+    const queryString = params
+      ? buildQueryString(params as unknown as Record<string, unknown>)
+      : '';
     const response = await chatApiClient.get<ChatStats>(`${ADMIN_CHAT_URL}/stats${queryString}`);
     return response.data!;
   },
@@ -310,7 +318,9 @@ export const chatApi = {
    */
   async getAllRooms(params?: QueryRoomsDto): Promise<PaginatedRoomsResponse> {
     ensureAuthToken();
-    const queryString = params ? buildQueryString(params as unknown as Record<string, unknown>) : '';
+    const queryString = params
+      ? buildQueryString(params as unknown as Record<string, unknown>)
+      : '';
     const response = await chatApiClient.get<PaginatedRoomsResponse>(
       `${ADMIN_CHAT_URL}/rooms${queryString}`
     );
@@ -359,5 +369,3 @@ export const chatApi = {
 };
 
 export default chatApi;
-
-

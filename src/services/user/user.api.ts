@@ -4,7 +4,7 @@
  * Base URL: http://localhost:4000/api
  */
 
-import { apiClient, ApiClient } from '@/lib/api/client';
+import { apiClient } from '@/lib/api/client';
 import type {
   User,
   UserStats,
@@ -38,10 +38,8 @@ import type {
   GroupedPermissions,
 } from '@/types/user.types';
 
-// API Client configurado para el backend
-const userApiClient = new ApiClient(
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api'
-);
+// Usar el apiClient singleton que tiene el refreshTokenHandler configurado
+const userApiClient = apiClient;
 
 /**
  * Configurar el token de autenticación en el cliente de usuarios
@@ -277,7 +275,10 @@ export const userApi = {
    * Obtener seguidores de un usuario
    * GET /users/:id/followers
    */
-  async getFollowers(id: string, params?: { page?: number; limit?: number }): Promise<PaginatedFollowersResponse> {
+  async getFollowers(
+    id: string,
+    params?: { page?: number; limit?: number }
+  ): Promise<PaginatedFollowersResponse> {
     const response = await userApiClient.get<PaginatedFollowersResponse>(
       `/users/${id}/followers`,
       toQueryParams(params)
@@ -289,7 +290,10 @@ export const userApi = {
    * Obtener seguidos de un usuario
    * GET /users/:id/following
    */
-  async getFollowing(id: string, params?: { page?: number; limit?: number }): Promise<PaginatedFollowersResponse> {
+  async getFollowing(
+    id: string,
+    params?: { page?: number; limit?: number }
+  ): Promise<PaginatedFollowersResponse> {
     const response = await userApiClient.get<PaginatedFollowersResponse>(
       `/users/${id}/following`,
       toQueryParams(params)
@@ -315,7 +319,9 @@ export const userApi = {
    * POST /users/:id/block
    */
   async blockUser(id: string, reason?: string): Promise<{ message: string }> {
-    const response = await userApiClient.post<{ message: string }>(`/users/${id}/block`, { reason });
+    const response = await userApiClient.post<{ message: string }>(`/users/${id}/block`, {
+      reason,
+    });
     return response as unknown as { message: string };
   },
 
@@ -332,7 +338,10 @@ export const userApi = {
    * Obtener lista de usuarios bloqueados
    * GET /users/me/blocked
    */
-  async getBlockedUsers(params?: { page?: number; limit?: number }): Promise<PaginatedBlockedUsersResponse> {
+  async getBlockedUsers(params?: {
+    page?: number;
+    limit?: number;
+  }): Promise<PaginatedBlockedUsersResponse> {
     const response = await userApiClient.get<PaginatedBlockedUsersResponse>(
       '/users/me/blocked',
       toQueryParams(params)
@@ -635,5 +644,3 @@ export const userApi = {
     return response as unknown as PaginatedAuditLogsResponse;
   },
 };
-
-

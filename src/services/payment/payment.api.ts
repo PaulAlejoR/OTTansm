@@ -4,7 +4,7 @@
  * Base URL: http://localhost:4000/api
  */
 
-import { apiClient, ApiClient } from '@/lib/api/client';
+import { apiClient } from '@/lib/api/client';
 import type {
   Payment,
   PaymentMethod,
@@ -43,10 +43,8 @@ import type {
   PaymentMessageResponse,
 } from '@/types/payment.types';
 
-// API Client configurado para el backend
-const paymentApiClient = new ApiClient(
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api'
-);
+// Usar el apiClient singleton que tiene el refreshTokenHandler configurado
+const paymentApiClient = apiClient;
 
 /**
  * Función para obtener el token del localStorage y configurarlo
@@ -561,5 +559,3 @@ export const paymentApi = {
 };
 
 export default paymentApi;
-
-

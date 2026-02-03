@@ -3,7 +3,7 @@
  * Basado en docs/model/BILLING.md
  */
 
-import { apiClient, ApiClient } from '@/lib/api/client';
+import { apiClient } from '@/lib/api/client';
 import type {
   // Types
   Invoice,
@@ -48,12 +48,10 @@ import type {
 } from '@/types/billing.types';
 
 // =============================================================================
-// API Client
+// API Client - usar singleton con refreshTokenHandler configurado
 // =============================================================================
 
-const billingApiClient = new ApiClient(
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api'
-);
+const billingApiClient = apiClient;
 
 /**
  * Función para obtener el token del localStorage y configurarlo
@@ -128,7 +126,9 @@ export const billingApi = {
    */
   async getMyInvoices(params?: QueryInvoicesDto): Promise<PaginatedInvoicesResponse> {
     ensureAuthToken();
-    const queryString = params ? buildQueryString(params as unknown as Record<string, unknown>) : '';
+    const queryString = params
+      ? buildQueryString(params as unknown as Record<string, unknown>)
+      : '';
     const response = await billingApiClient.get<PaginatedInvoicesResponse>(
       `${USER_BILLING_URL}/invoices${queryString}`
     );
@@ -140,9 +140,7 @@ export const billingApi = {
    */
   async getInvoiceById(id: string): Promise<Invoice> {
     ensureAuthToken();
-    const response = await billingApiClient.get<Invoice>(
-      `${USER_BILLING_URL}/invoices/${id}`
-    );
+    const response = await billingApiClient.get<Invoice>(`${USER_BILLING_URL}/invoices/${id}`);
     return response.data!;
   },
 
@@ -166,7 +164,9 @@ export const billingApi = {
    */
   async getMyPayments(params?: QueryBillingPaymentsDto): Promise<PaginatedBillingPaymentsResponse> {
     ensureAuthToken();
-    const queryString = params ? buildQueryString(params as unknown as Record<string, unknown>) : '';
+    const queryString = params
+      ? buildQueryString(params as unknown as Record<string, unknown>)
+      : '';
     const response = await billingApiClient.get<PaginatedBillingPaymentsResponse>(
       `${USER_BILLING_URL}/payments${queryString}`
     );
@@ -214,7 +214,9 @@ export const billingApi = {
   /**
    * Agregar método de pago
    */
-  async addPaymentMethod(data: Omit<CreateBillingPaymentMethodDto, 'userId'>): Promise<BillingPaymentMethod> {
+  async addPaymentMethod(
+    data: Omit<CreateBillingPaymentMethodDto, 'userId'>
+  ): Promise<BillingPaymentMethod> {
     ensureAuthToken();
     const response = await billingApiClient.post<BillingPaymentMethod>(
       `${USER_BILLING_URL}/payment-methods`,
@@ -237,7 +239,10 @@ export const billingApi = {
   /**
    * Actualizar método de pago
    */
-  async updatePaymentMethod(id: string, data: UpdateBillingPaymentMethodDto): Promise<BillingPaymentMethod> {
+  async updatePaymentMethod(
+    id: string,
+    data: UpdateBillingPaymentMethodDto
+  ): Promise<BillingPaymentMethod> {
     ensureAuthToken();
     const response = await billingApiClient.patch<BillingPaymentMethod>(
       `${USER_BILLING_URL}/payment-methods/${id}`,
@@ -274,9 +279,7 @@ export const billingApi = {
    */
   async getBillingSummary(): Promise<UserBillingSummary> {
     ensureAuthToken();
-    const response = await billingApiClient.get<UserBillingSummary>(
-      `${USER_BILLING_URL}/summary`
-    );
+    const response = await billingApiClient.get<UserBillingSummary>(`${USER_BILLING_URL}/summary`);
     return response.data!;
   },
 
@@ -289,7 +292,9 @@ export const billingApi = {
    */
   async getAllInvoices(params?: QueryInvoicesDto): Promise<PaginatedInvoicesResponse> {
     ensureAuthToken();
-    const queryString = params ? buildQueryString(params as unknown as Record<string, unknown>) : '';
+    const queryString = params
+      ? buildQueryString(params as unknown as Record<string, unknown>)
+      : '';
     const response = await billingApiClient.get<PaginatedInvoicesResponse>(
       `${ADMIN_BILLING_URL}/invoices${queryString}`
     );
@@ -301,10 +306,7 @@ export const billingApi = {
    */
   async createInvoice(data: CreateInvoiceDto): Promise<Invoice> {
     ensureAuthToken();
-    const response = await billingApiClient.post<Invoice>(
-      `${ADMIN_BILLING_URL}/invoices`,
-      data
-    );
+    const response = await billingApiClient.post<Invoice>(`${ADMIN_BILLING_URL}/invoices`, data);
     return response.data!;
   },
 
@@ -313,9 +315,7 @@ export const billingApi = {
    */
   async getInvoiceByIdAdmin(id: string): Promise<Invoice> {
     ensureAuthToken();
-    const response = await billingApiClient.get<Invoice>(
-      `${ADMIN_BILLING_URL}/invoices/${id}`
-    );
+    const response = await billingApiClient.get<Invoice>(`${ADMIN_BILLING_URL}/invoices/${id}`);
     return response.data!;
   },
 
@@ -362,9 +362,13 @@ export const billingApi = {
   /**
    * Listar todos los pagos (Admin)
    */
-  async getAllPayments(params?: QueryBillingPaymentsDto): Promise<PaginatedBillingPaymentsResponse> {
+  async getAllPayments(
+    params?: QueryBillingPaymentsDto
+  ): Promise<PaginatedBillingPaymentsResponse> {
     ensureAuthToken();
-    const queryString = params ? buildQueryString(params as unknown as Record<string, unknown>) : '';
+    const queryString = params
+      ? buildQueryString(params as unknown as Record<string, unknown>)
+      : '';
     const response = await billingApiClient.get<PaginatedBillingPaymentsResponse>(
       `${ADMIN_BILLING_URL}/payments${queryString}`
     );
@@ -439,7 +443,9 @@ export const billingApi = {
    */
   async getAllRefunds(params?: QueryBillingRefundsDto): Promise<PaginatedBillingRefundsResponse> {
     ensureAuthToken();
-    const queryString = params ? buildQueryString(params as unknown as Record<string, unknown>) : '';
+    const queryString = params
+      ? buildQueryString(params as unknown as Record<string, unknown>)
+      : '';
     const response = await billingApiClient.get<PaginatedBillingRefundsResponse>(
       `${ADMIN_BILLING_URL}/refunds${queryString}`
     );
@@ -476,9 +482,13 @@ export const billingApi = {
   /**
    * Listar todas las transacciones (Admin)
    */
-  async getAllTransactions(params?: QueryBillingTransactionsDto): Promise<PaginatedBillingTransactionsResponse> {
+  async getAllTransactions(
+    params?: QueryBillingTransactionsDto
+  ): Promise<PaginatedBillingTransactionsResponse> {
     ensureAuthToken();
-    const queryString = params ? buildQueryString(params as unknown as Record<string, unknown>) : '';
+    const queryString = params
+      ? buildQueryString(params as unknown as Record<string, unknown>)
+      : '';
     const response = await billingApiClient.get<PaginatedBillingTransactionsResponse>(
       `${ADMIN_BILLING_URL}/transactions${queryString}`
     );
@@ -563,5 +573,3 @@ export const billingApi = {
 };
 
 export default billingApi;
-
-

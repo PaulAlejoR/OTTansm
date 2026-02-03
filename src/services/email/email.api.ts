@@ -3,7 +3,7 @@
  * Basado en docs/model/EMAIL.md
  */
 
-import { ApiClient } from '@/lib/api/client';
+import { apiClient } from '@/lib/api/client';
 import type {
   // Types
   EmailEntity,
@@ -45,12 +45,10 @@ import type {
 } from '@/types/email.types';
 
 // =============================================================================
-// API Client
+// API Client - usar singleton con refreshTokenHandler configurado
 // =============================================================================
 
-const emailApiClient = new ApiClient(
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api'
-);
+const emailApiClient = apiClient;
 
 /**
  * Función para obtener el token del localStorage y configurarlo
@@ -126,10 +124,7 @@ export const emailApi = {
    */
   async sendEmail(data: SendEmailDto): Promise<SendEmailResponse> {
     ensureAuthToken();
-    const response = await emailApiClient.post<SendEmailResponse>(
-      `${EMAILS_URL}/send`,
-      data
-    );
+    const response = await emailApiClient.post<SendEmailResponse>(`${EMAILS_URL}/send`, data);
     return response.data!;
   },
 
@@ -218,7 +213,9 @@ export const emailApi = {
   /**
    * Enviar confirmación de suscripción (Admin, SuperAdmin)
    */
-  async sendSubscriptionConfirmation(data: SendSubscriptionConfirmationDto): Promise<SendEmailResponse> {
+  async sendSubscriptionConfirmation(
+    data: SendSubscriptionConfirmationDto
+  ): Promise<SendEmailResponse> {
     ensureAuthToken();
     const response = await emailApiClient.post<SendEmailResponse>(
       `${EMAILS_URL}/send/subscription-confirmation`,
@@ -248,10 +245,7 @@ export const emailApi = {
    */
   async sendBulkEmail(data: SendBulkEmailDto): Promise<BulkEmailResponse> {
     ensureAuthToken();
-    const response = await emailApiClient.post<BulkEmailResponse>(
-      `${EMAILS_URL}/send/bulk`,
-      data
-    );
+    const response = await emailApiClient.post<BulkEmailResponse>(`${EMAILS_URL}/send/bulk`, data);
     return response.data!;
   },
 
@@ -276,7 +270,9 @@ export const emailApi = {
    */
   async getEmails(params?: QueryEmailsDto): Promise<PaginatedEmailsResponse> {
     ensureAuthToken();
-    const queryString = params ? buildQueryString(params as unknown as Record<string, unknown>) : '';
+    const queryString = params
+      ? buildQueryString(params as unknown as Record<string, unknown>)
+      : '';
     const response = await emailApiClient.get<PaginatedEmailsResponse>(
       `${EMAILS_URL}${queryString}`
     );
@@ -288,9 +284,7 @@ export const emailApi = {
    */
   async getEmailById(id: string): Promise<EmailEntity> {
     ensureAuthToken();
-    const response = await emailApiClient.get<EmailEntity>(
-      `${EMAILS_URL}/${id}`
-    );
+    const response = await emailApiClient.get<EmailEntity>(`${EMAILS_URL}/${id}`);
     return response.data!;
   },
 
@@ -300,9 +294,7 @@ export const emailApi = {
   async getEmailStats(params: EmailStatsQueryDto): Promise<EmailStats> {
     ensureAuthToken();
     const queryString = buildQueryString(params as unknown as Record<string, unknown>);
-    const response = await emailApiClient.get<EmailStats>(
-      `${EMAILS_URL}/stats${queryString}`
-    );
+    const response = await emailApiClient.get<EmailStats>(`${EMAILS_URL}/stats${queryString}`);
     return response.data!;
   },
 
@@ -337,7 +329,10 @@ export const emailApi = {
   /**
    * Marcar email como entregado (Admin)
    */
-  async markEmailDelivered(id: string, data?: Omit<MarkEmailDeliveredDto, 'emailId'>): Promise<EmailEntity> {
+  async markEmailDelivered(
+    id: string,
+    data?: Omit<MarkEmailDeliveredDto, 'emailId'>
+  ): Promise<EmailEntity> {
     ensureAuthToken();
     const response = await emailApiClient.put<EmailEntity>(
       `${EMAILS_URL}/${id}/delivered`,
@@ -349,12 +344,12 @@ export const emailApi = {
   /**
    * Marcar email como rebotado (Admin)
    */
-  async markEmailBounced(id: string, data: Omit<MarkEmailBouncedDto, 'emailId'>): Promise<EmailEntity> {
+  async markEmailBounced(
+    id: string,
+    data: Omit<MarkEmailBouncedDto, 'emailId'>
+  ): Promise<EmailEntity> {
     ensureAuthToken();
-    const response = await emailApiClient.put<EmailEntity>(
-      `${EMAILS_URL}/${id}/bounced`,
-      data
-    );
+    const response = await emailApiClient.put<EmailEntity>(`${EMAILS_URL}/${id}/bounced`, data);
     return response.data!;
   },
 
@@ -385,7 +380,9 @@ export const emailApi = {
    */
   async getTemplates(params?: QueryEmailTemplatesDto): Promise<PaginatedEmailTemplatesResponse> {
     ensureAuthToken();
-    const queryString = params ? buildQueryString(params as unknown as Record<string, unknown>) : '';
+    const queryString = params
+      ? buildQueryString(params as unknown as Record<string, unknown>)
+      : '';
     const response = await emailApiClient.get<PaginatedEmailTemplatesResponse>(
       `${TEMPLATES_URL}${queryString}`
     );
@@ -397,9 +394,7 @@ export const emailApi = {
    */
   async getTemplateById(id: string): Promise<EmailTemplateEntity> {
     ensureAuthToken();
-    const response = await emailApiClient.get<EmailTemplateEntity>(
-      `${TEMPLATES_URL}/${id}`
-    );
+    const response = await emailApiClient.get<EmailTemplateEntity>(`${TEMPLATES_URL}/${id}`);
     return response.data!;
   },
 
@@ -408,9 +403,7 @@ export const emailApi = {
    */
   async getTemplateByName(name: string): Promise<EmailTemplateEntity> {
     ensureAuthToken();
-    const response = await emailApiClient.get<EmailTemplateEntity>(
-      `${TEMPLATES_URL}/name/${name}`
-    );
+    const response = await emailApiClient.get<EmailTemplateEntity>(`${TEMPLATES_URL}/name/${name}`);
     return response.data!;
   },
 
@@ -419,10 +412,7 @@ export const emailApi = {
    */
   async createTemplate(data: CreateEmailTemplateDto): Promise<EmailTemplateEntity> {
     ensureAuthToken();
-    const response = await emailApiClient.post<EmailTemplateEntity>(
-      TEMPLATES_URL,
-      data
-    );
+    const response = await emailApiClient.post<EmailTemplateEntity>(TEMPLATES_URL, data);
     return response.data!;
   },
 
@@ -451,17 +441,19 @@ export const emailApi = {
    */
   async toggleTemplateStatus(id: string, isActive: boolean): Promise<EmailTemplateEntity> {
     ensureAuthToken();
-    const response = await emailApiClient.patch<EmailTemplateEntity>(
-      `${TEMPLATES_URL}/${id}`,
-      { isActive }
-    );
+    const response = await emailApiClient.patch<EmailTemplateEntity>(`${TEMPLATES_URL}/${id}`, {
+      isActive,
+    });
     return response.data!;
   },
 
   /**
    * Preview de plantilla
    */
-  async previewTemplate(id: string, context?: Record<string, unknown>): Promise<{ html: string; text?: string }> {
+  async previewTemplate(
+    id: string,
+    context?: Record<string, unknown>
+  ): Promise<{ html: string; text?: string }> {
     ensureAuthToken();
     const response = await emailApiClient.post<{ html: string; text?: string }>(
       `${TEMPLATES_URL}/${id}/preview`,

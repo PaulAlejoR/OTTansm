@@ -7,7 +7,7 @@
  * devuelve los datos directamente
  */
 
-import { apiClient, ApiClient } from '@/lib/api/client';
+import { apiClient } from '@/lib/api/client';
 import type {
   RegisterDto,
   LoginDto,
@@ -30,11 +30,8 @@ import type {
   RequestEmailVerificationResponse,
 } from '@/types/auth.types';
 
-// API Client configurado para el backend de autenticación
-// Usa la misma URL que el resto de la API
-const authApiClient = new ApiClient(
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api'
-);
+// Usar el apiClient singleton que tiene el refreshTokenHandler configurado
+const authApiClient = apiClient;
 
 /**
  * Auth API Endpoints
@@ -45,10 +42,7 @@ export const authApi = {
    * POST /auth/register
    */
   async register(data: RegisterDto): Promise<RegisterResponse> {
-    const response = await authApiClient.post<RegisterResponse>(
-      '/auth/register',
-      data
-    );
+    const response = await authApiClient.post<RegisterResponse>('/auth/register', data);
     return response as unknown as RegisterResponse;
   },
 
@@ -59,10 +53,7 @@ export const authApi = {
   async login(data: LoginDto): Promise<LoginResponse> {
     console.log('[Auth API] Intentando login con:', { email: data.email });
 
-    const response = await authApiClient.post<LoginResponse>(
-      '/auth/login',
-      data
-    );
+    const response = await authApiClient.post<LoginResponse>('/auth/login', data);
     const loginResponse = response as unknown as LoginResponse;
     console.log('[Auth API] Respuesta del servidor:', loginResponse);
 
@@ -79,10 +70,7 @@ export const authApi = {
    * POST /auth/refresh
    */
   async refreshToken(data: RefreshTokenDto): Promise<RefreshTokenResponse> {
-    const response = await authApiClient.post<RefreshTokenResponse>(
-      '/auth/refresh',
-      data
-    );
+    const response = await authApiClient.post<RefreshTokenResponse>('/auth/refresh', data);
     const refreshResponse = response as unknown as RefreshTokenResponse;
 
     // Actualizar token automáticamente
@@ -138,10 +126,7 @@ export const authApi = {
    * POST /auth/reset-password
    */
   async resetPassword(data: ResetPasswordDto): Promise<ResetPasswordResponse> {
-    const response = await authApiClient.post<ResetPasswordResponse>(
-      '/auth/reset-password',
-      data
-    );
+    const response = await authApiClient.post<ResetPasswordResponse>('/auth/reset-password', data);
     return response as unknown as ResetPasswordResponse;
   },
 
@@ -242,5 +227,3 @@ export const authApi = {
 };
 
 export default authApi;
-
-
