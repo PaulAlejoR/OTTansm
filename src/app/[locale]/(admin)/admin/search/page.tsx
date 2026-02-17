@@ -31,39 +31,52 @@ import {
   useTrendingSearches,
   useAdminReindex,
 } from '@/hooks/useSearch';
+import { useAuth } from '@/hooks/useAuth';
 import { TrendingPeriod, TrendDirection } from '@/types/search.types';
 
-// Mock token for demo - replace with actual auth
-const ADMIN_TOKEN = 'admin-token';
-
 export default function AdminSearchPage() {
+  const { token } = useAuth();
   const [period, setPeriod] = useState<TrendingPeriod>(TrendingPeriod.DAY);
-  
+
   // Queries
-  const { data: stats, isLoading: statsLoading, error: statsError, refetch: refetchStats } = 
-    useAdminSearchStats(ADMIN_TOKEN);
-  const { data: analytics, isLoading: analyticsLoading } = 
-    useAdminSearchAnalytics({ period, limit: 100 }, ADMIN_TOKEN);
-  const { data: noResults, isLoading: noResultsLoading } = 
-    useAdminNoResultsQueries({ period, limit: 100 }, ADMIN_TOKEN);
-  const { data: trending, isLoading: trendingLoading } = 
-    useTrendingSearches({ period, limit: 100 });
-  
+  const {
+    data: stats,
+    isLoading: statsLoading,
+    error: statsError,
+    refetch: refetchStats,
+  } = useAdminSearchStats(token ?? undefined);
+  const { data: analytics, isLoading: analyticsLoading } = useAdminSearchAnalytics(
+    { period, limit: 100 },
+    token ?? undefined
+  );
+  const { data: noResults, isLoading: noResultsLoading } = useAdminNoResultsQueries(
+    { period, limit: 100 },
+    token ?? undefined
+  );
+  const { data: trending, isLoading: trendingLoading } = useTrendingSearches({
+    period,
+    limit: 100,
+  });
+
   // Mutations
   const reindexMutation = useAdminReindex();
 
   const handleReindex = async () => {
-    if (confirm('¿Estás seguro de que deseas reindexar todo el contenido? Este proceso puede tardar varios minutos.')) {
+    if (
+      confirm(
+        '¿Estás seguro de que deseas reindexar todo el contenido? Este proceso puede tardar varios minutos.'
+      )
+    ) {
       try {
-        await reindexMutation.mutateAsync(ADMIN_TOKEN);
+        await reindexMutation.mutateAsync(token!);
         alert('Reindexación iniciada correctamente');
-      } catch (error) {
+      } catch (_error) {
         alert('Error al iniciar reindexación');
       }
     }
   };
 
-  const isLoading = statsLoading || analyticsLoading || noResultsLoading || trendingLoading;
+  const _isLoading = statsLoading || analyticsLoading || noResultsLoading || trendingLoading;
 
   if (statsLoading) {
     return (
@@ -139,7 +152,7 @@ export default function AdminSearchPage() {
             <option value={TrendingPeriod.WEEK}>Esta semana</option>
             <option value={TrendingPeriod.MONTH}>Este mes</option>
           </select>
-          
+
           {/* Reindex button */}
           <button
             onClick={handleReindex}
@@ -260,7 +273,9 @@ export default function AdminSearchPage() {
               ) : (
                 <AlertCircle className="h-5 w-5 text-yellow-500" />
               )}
-              <span className={`font-medium capitalize ${getIndexHealthColor(stats?.indexHealth?.status)}`}>
+              <span
+                className={`font-medium capitalize ${getIndexHealthColor(stats?.indexHealth?.status)}`}
+              >
                 {stats?.indexHealth?.status ?? 'Desconocido'}
               </span>
             </div>
@@ -317,8 +332,11 @@ export default function AdminSearchPage() {
                     <span className="text-sm text-zinc-400">{formatNumber(item.count)}</span>
                     {getTrendIcon(item.trend)}
                     {item.changePercent !== undefined && (
-                      <span className={`text-xs ${item.changePercent > 0 ? 'text-green-500' : item.changePercent < 0 ? 'text-red-500' : 'text-zinc-400'}`}>
-                        {item.changePercent > 0 ? '+' : ''}{item.changePercent}%
+                      <span
+                        className={`text-xs ${item.changePercent > 0 ? 'text-green-500' : item.changePercent < 0 ? 'text-red-500' : 'text-zinc-400'}`}
+                      >
+                        {item.changePercent > 0 ? '+' : ''}
+                        {item.changePercent}%
                       </span>
                     )}
                   </div>
@@ -394,7 +412,9 @@ export default function AdminSearchPage() {
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-white">{formatNumber(item.count)}</p>
-                      <p className="text-xs text-zinc-500">CTR: {(item.clickThroughRate * 100).toFixed(1)}%</p>
+                      <p className="text-xs text-zinc-500">
+                        CTR: {(item.clickThroughRate * 100).toFixed(1)}%
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -405,15 +425,16 @@ export default function AdminSearchPage() {
             <div>
               <h3 className="mb-3 text-sm font-medium text-zinc-400">Búsquedas por Tipo</h3>
               <div className="space-y-2">
-                {analytics?.searchesByType && Object.entries(analytics.searchesByType).map(([type, count]) => (
-                  <div
-                    key={type}
-                    className="flex items-center justify-between rounded-lg bg-zinc-800/50 p-3"
-                  >
-                    <span className="capitalize text-white">{type}</span>
-                    <span className="text-sm text-zinc-400">{formatNumber(count as number)}</span>
-                  </div>
-                ))}
+                {analytics?.searchesByType &&
+                  Object.entries(analytics.searchesByType).map(([type, count]) => (
+                    <div
+                      key={type}
+                      className="flex items-center justify-between rounded-lg bg-zinc-800/50 p-3"
+                    >
+                      <span className="text-white capitalize">{type}</span>
+                      <span className="text-sm text-zinc-400">{formatNumber(count as number)}</span>
+                    </div>
+                  ))}
               </div>
             </div>
           </div>

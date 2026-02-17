@@ -6,7 +6,16 @@
       "Bash(pnpm add:*)",
       "Bash(pnpm type-check:*)",
       "Bash(del \"c:\\Users\\Fabri\\Desktop\\proyectos-Emprsa\\version-ott\\frontend\\src\\types\\swiper.d.ts\")",
-      "Bash(dir:*)"
+      "Bash(dir:*)",
+      "Bash(git fetch:*)",
+      "Bash(git pull:*)",
+      "Bash(npm install:*)",
+      "Bash(npx tsc:*)",
+      "Bash(pnpm install:*)",
+      "Bash(findstr:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)"
     ]
   }
 }

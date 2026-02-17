@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAdminNoResultsQueries } from '@/hooks/useSearch';
+import { useAuth } from '@/hooks/useAuth';
 import { TrendingPeriod } from '@/types/search.types';
 
 const PERIOD_OPTIONS = [
@@ -23,10 +24,8 @@ const PERIOD_OPTIONS = [
   { value: TrendingPeriod.MONTH, label: 'Este mes' },
 ];
 
-// Mock admin token - replace with actual auth
-const ADMIN_TOKEN = 'admin-token';
-
 export default function NoResultsQueriesPage() {
+  const { token } = useAuth();
   const [period, setPeriod] = useState<TrendingPeriod>(TrendingPeriod.WEEK);
   const [limit, setLimit] = useState(50);
   const [searchFilter, setSearchFilter] = useState('');
@@ -35,7 +34,7 @@ export default function NoResultsQueriesPage() {
     data: noResults,
     isLoading,
     refetch,
-  } = useAdminNoResultsQueries({ period, limit }, ADMIN_TOKEN);
+  } = useAdminNoResultsQueries({ period, limit }, token ?? undefined);
 
   const filteredData = noResults?.data?.filter((item) =>
     item.query.toLowerCase().includes(searchFilter.toLowerCase())
@@ -125,14 +124,14 @@ export default function NoResultsQueriesPage() {
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-4 rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+        <div className="relative min-w-[200px] flex-1">
+          <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
             type="text"
             value={searchFilter}
             onChange={(e) => setSearchFilter(e.target.value)}
             placeholder="Filtrar queries..."
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 py-2 pl-10 pr-4 text-white placeholder-zinc-400 focus:border-purple-500 focus:outline-none"
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 py-2 pr-4 pl-10 text-white placeholder-zinc-400 focus:border-purple-500 focus:outline-none"
           />
         </div>
 
@@ -190,9 +189,7 @@ export default function NoResultsQueriesPage() {
                 <th className="px-6 py-4 text-center text-sm font-semibold text-white">
                   Última búsqueda
                 </th>
-                <th className="px-6 py-4 text-center text-sm font-semibold text-white">
-                  Acciones
-                </th>
+                <th className="px-6 py-4 text-center text-sm font-semibold text-white">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -279,8 +276,8 @@ export default function NoResultsQueriesPage() {
             <div>
               <h4 className="font-medium text-white">Mejorar sinónimos</h4>
               <p className="text-sm text-zinc-400">
-                Configura sinónimos en el índice de búsqueda para capturar variantes de
-                términos populares.
+                Configura sinónimos en el índice de búsqueda para capturar variantes de términos
+                populares.
               </p>
             </div>
           </div>
@@ -291,8 +288,8 @@ export default function NoResultsQueriesPage() {
             <div>
               <h4 className="font-medium text-white">Revisar errores de ortografía</h4>
               <p className="text-sm text-zinc-400">
-                Algunas queries pueden ser errores tipográficos. Considera implementar
-                corrección automática de ortografía.
+                Algunas queries pueden ser errores tipográficos. Considera implementar corrección
+                automática de ortografía.
               </p>
             </div>
           </div>

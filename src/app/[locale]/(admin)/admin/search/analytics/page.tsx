@@ -21,6 +21,7 @@ import {
   useAdminNoResultsQueries,
   useAdminSearchStats,
 } from '@/hooks/useSearch';
+import { useAuth } from '@/hooks/useAuth';
 import { TrendingPeriod } from '@/types/search.types';
 
 const PERIOD_OPTIONS = [
@@ -30,20 +31,19 @@ const PERIOD_OPTIONS = [
   { value: TrendingPeriod.MONTH, label: 'Este mes' },
 ];
 
-// Mock admin token - replace with actual auth
-const ADMIN_TOKEN = 'admin-token';
-
 export default function SearchAnalyticsPage() {
+  const { token } = useAuth();
   const [period, setPeriod] = useState<TrendingPeriod>(TrendingPeriod.DAY);
 
-  const { data: stats, isLoading: statsLoading } = useAdminSearchStats(ADMIN_TOKEN);
-  const { data: analytics, isLoading: analyticsLoading, refetch } = useAdminSearchAnalytics(
-    { period, limit: 20 },
-    ADMIN_TOKEN
-  );
+  const { data: stats, isLoading: statsLoading } = useAdminSearchStats(token ?? undefined);
+  const {
+    data: analytics,
+    isLoading: analyticsLoading,
+    refetch,
+  } = useAdminSearchAnalytics({ period, limit: 20 }, token ?? undefined);
   const { data: noResults, isLoading: noResultsLoading } = useAdminNoResultsQueries(
     { period, limit: 20 },
-    ADMIN_TOKEN
+    token ?? undefined
   );
 
   const isLoading = statsLoading || analyticsLoading || noResultsLoading;
@@ -119,7 +119,11 @@ export default function SearchAnalyticsPage() {
             />
             <MetricCard
               title="Resultados Promedio"
-              value={(analytics?.averageResultsPerQuery ?? stats?.averageResultsPerQuery ?? 0).toFixed(1)}
+              value={(
+                analytics?.averageResultsPerQuery ??
+                stats?.averageResultsPerQuery ??
+                0
+              ).toFixed(1)}
               icon={Eye}
               color="from-purple-600 to-pink-600"
             />
@@ -148,8 +152,8 @@ export default function SearchAnalyticsPage() {
                     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-600 text-sm font-bold text-white">
                       {index + 1}
                     </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-white truncate">{item.query}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium text-white">{item.query}</p>
                       <div className="flex items-center gap-4 text-sm text-zinc-400">
                         <span>{formatNumber(item.count)} búsquedas</span>
                         <span>Pos. prom: {item.averagePosition.toFixed(1)}</span>
@@ -187,7 +191,7 @@ export default function SearchAnalyticsPage() {
                     return (
                       <div key={type}>
                         <div className="mb-1 flex items-center justify-between">
-                          <span className="capitalize text-white">{type}</span>
+                          <span className="text-white capitalize">{type}</span>
                           <span className="text-sm text-zinc-400">
                             {formatNumber(count as number)} ({percentage.toFixed(1)}%)
                           </span>
@@ -212,7 +216,7 @@ export default function SearchAnalyticsPage() {
                 <Calendar className="h-5 w-5 text-green-500" />
                 Búsquedas por Hora
               </h2>
-              <div className="flex items-end gap-1 h-48">
+              <div className="flex h-48 items-end gap-1">
                 {Array.from({ length: 24 }, (_, hour) => {
                   const data = analytics.searchesByHour.find((h) => h.hour === hour);
                   const count = data?.count ?? 0;
@@ -220,12 +224,9 @@ export default function SearchAnalyticsPage() {
                   const height = maxCount > 0 ? (count / maxCount) * 100 : 0;
 
                   return (
-                    <div
-                      key={hour}
-                      className="flex-1 flex flex-col items-center gap-1"
-                    >
+                    <div key={hour} className="flex flex-1 flex-col items-center gap-1">
                       <div
-                        className="w-full bg-gradient-to-t from-purple-600 to-blue-600 rounded-t transition-all hover:from-purple-500 hover:to-blue-500"
+                        className="w-full rounded-t bg-gradient-to-t from-purple-600 to-blue-600 transition-all hover:from-purple-500 hover:to-blue-500"
                         style={{ height: `${height}%`, minHeight: count > 0 ? '4px' : '0' }}
                         title={`${hour}:00 - ${formatNumber(count)} búsquedas`}
                       />
