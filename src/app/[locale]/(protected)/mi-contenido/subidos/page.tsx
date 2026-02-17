@@ -105,7 +105,7 @@ export default function SubidosPage() {
   // Handle delete
   const handleDelete = async (videoId: string) => {
     try {
-      await deleteVideoMutation.mutateAsync(videoId);
+      await deleteVideoMutation.mutateAsync({ id: videoId });
       setShowDeleteModal(null);
       refetch();
     } catch (error) {
@@ -214,9 +214,9 @@ export default function SubidosPage() {
                           <Video className="h-10 w-10 text-white/50" />
                         </div>
                       )}
-                      {video.durationSeconds && (
+                      {video.duration > 0 && (
                         <span className="absolute right-2 bottom-2 rounded bg-black/80 px-1.5 py-0.5 text-xs">
-                          {formatDuration(video.durationSeconds)}
+                          {formatDuration(video.duration)}
                         </span>
                       )}
                     </Link>
@@ -284,7 +284,7 @@ export default function SubidosPage() {
                         </span>
                         <span className="flex items-center gap-1">
                           <Heart className="h-3.5 w-3.5" />
-                          {formatNumber(video.likeCount || video.likesCount || 0)}
+                          {formatNumber(video.likeCount || video.likes || 0)}
                         </span>
                         <span className="flex items-center gap-1">
                           <MessageCircle className="h-3.5 w-3.5" />

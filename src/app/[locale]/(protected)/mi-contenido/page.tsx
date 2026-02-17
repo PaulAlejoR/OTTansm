@@ -81,10 +81,7 @@ export default function MiContenidoPage() {
     const publishedVideos = videos.filter((v) => v.status === VideoStatus.PUBLISHED).length;
     const draftVideos = videos.filter((v) => v.status === VideoStatus.DRAFT).length;
     const totalViews = videos.reduce((acc, v) => acc + (v.viewsCount || v.views || 0), 0);
-    const totalLikes = videos.reduce(
-      (acc, v) => acc + (v.likeCount || v.likesCount || v.likes || 0),
-      0
-    );
+    const totalLikes = videos.reduce((acc, v) => acc + (v.likeCount || v.likes || 0), 0);
 
     return {
       totalVideos,
@@ -249,9 +246,9 @@ export default function MiContenidoPage() {
                         <Video className="h-8 w-8 text-white/50" />
                       </div>
                     )}
-                    {video.durationSeconds && (
+                    {video.duration > 0 && (
                       <span className="absolute right-2 bottom-2 rounded bg-black/80 px-1.5 py-0.5 text-xs">
-                        {formatDuration(video.durationSeconds)}
+                        {formatDuration(video.duration)}
                       </span>
                     )}
                   </div>
@@ -266,7 +263,7 @@ export default function MiContenidoPage() {
                       </span>
                       <span className="flex items-center gap-1">
                         <Heart className="h-3 w-3" />
-                        {formatNumber(video.likeCount || video.likesCount || 0)}
+                        {formatNumber(video.likeCount || video.likes || 0)}
                       </span>
                     </div>
                   </div>

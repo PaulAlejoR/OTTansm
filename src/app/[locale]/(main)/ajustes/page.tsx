@@ -29,18 +29,12 @@ export default function AjustesPage() {
   const { user, isLoading: authLoading } = useAuth();
   const { data: subscription, isLoading: subLoading } = useMySubscription();
 
-  // Initialize state with user preferences or defaults
-  const [notificacionesActivas, setNotificacionesActivas] = useState(
-    () => user?.preferences?.notifications?.push ?? true
-  );
-  const [reproduccionAutomatica, setReproduccionAutomatica] = useState(
-    () => user?.preferences?.playback?.autoplay ?? true
-  );
+  // Initialize state with defaults (user preferences would come from a separate API)
+  const [notificacionesActivas, setNotificacionesActivas] = useState(true);
+  const [reproduccionAutomatica, setReproduccionAutomatica] = useState(true);
   const [calidadAuto, setCalidadAuto] = useState(true);
-  const [modoOscuro, setModoOscuro] = useState(() => user?.preferences?.theme !== 'light');
-  const [subtitulosActivos, setSubtitulosActivos] = useState(
-    () => user?.preferences?.playback?.subtitles ?? false
-  );
+  const [modoOscuro, setModoOscuro] = useState(true);
+  const [subtitulosActivos, setSubtitulosActivos] = useState(false);
 
   const isLoading = authLoading || subLoading;
 
@@ -54,13 +48,8 @@ export default function AjustesPage() {
         year: 'numeric',
       })
     : '-';
-  const memberSince = user?.createdAt
-    ? new Date(user.createdAt).toLocaleDateString('es-ES', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      })
-    : '-';
+  // Member since date - would come from user profile API
+  const memberSince = '-';
 
   const seccionesAjustes = [
     {

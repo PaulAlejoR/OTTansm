@@ -55,7 +55,7 @@ export default function BorradoresPage() {
   // Handle delete
   const handleDelete = async (videoId: string) => {
     try {
-      await deleteVideoMutation.mutateAsync(videoId);
+      await deleteVideoMutation.mutateAsync({ id: videoId });
       setShowDeleteModal(null);
       refetch();
     } catch (error) {
@@ -66,7 +66,7 @@ export default function BorradoresPage() {
   // Handle publish
   const handlePublish = async (videoId: string) => {
     try {
-      await publishVideoMutation.mutateAsync(videoId);
+      await publishVideoMutation.mutateAsync({ id: videoId });
       setShowPublishModal(null);
       refetch();
     } catch (error) {
